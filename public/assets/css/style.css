@@ -589,3 +589,54 @@ html{scrollbar-color:var(--navy) var(--steel)}
 .rebate .ended{margin-top:28px}
 
 .nw{white-space:nowrap}
+
+/* ---------- 23. Hero : mur de chantiers qui défile ---------- */
+.hero3{position:relative;background:var(--navy-900);color:#fff;overflow:hidden}
+.hero3-grid{display:grid;gap:32px;padding-top:clamp(44px,6vw,72px)}
+.hero3-copy{position:relative;z-index:2;padding-bottom:8px}
+.hero3-zone{font-weight:500;font-size:17px;color:rgba(255,255,255,.7);margin-bottom:16px}
+.hero3 h1{text-transform:uppercase;font-size:clamp(42px,5.4vw,82px);line-height:.98;margin-bottom:22px}
+.hero3 h1 em{font-style:normal;color:var(--orange)}
+.hero3-sub{color:rgba(255,255,255,.8);font-size:clamp(17px,1.3vw,20px);max-width:52ch;margin-bottom:28px}
+.hero3-facts{list-style:none;margin:28px 0 0;padding:20px 0 0;border-top:1px solid rgba(255,255,255,.14);display:flex;flex-wrap:wrap;gap:10px 28px;font-size:15px;color:rgba(255,255,255,.65)}
+.hero3-facts strong{font-family:var(--f-display);font-size:22px;font-weight:700;color:#fff;margin-right:4px}
+
+/* Le mur */
+.wall{position:relative;height:300px;margin:0 calc(var(--gut) * -1);overflow:hidden;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.wall-tilt{display:flex;flex-direction:column;gap:12px}
+.wall-col{overflow:visible}
+.wall-col--2,.wall-col--3{display:none}
+.wall-track{display:flex;gap:12px;width:max-content;animation:wallX 60s linear infinite}
+.wall-card{position:relative;margin:0;flex:none;height:280px;border-radius:6px;overflow:hidden;background:var(--navy-700);box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.wall-card img{width:100%;height:100%;object-fit:cover;display:block}
+.wall-card--p{width:210px}.wall-card--l{width:373px}.wall-card--w{width:520px}
+.wall-card figcaption{position:absolute;left:0;right:0;bottom:0;padding:28px 12px 10px;font-size:13px;font-weight:500;color:#fff;background:linear-gradient(0deg,rgba(6,14,28,.85),transparent)}
+@keyframes wallX{to{transform:translateX(-50%)}}
+@keyframes wallUp{to{transform:translateY(-50%)}}
+@keyframes wallDown{from{transform:translateY(-50%)}to{transform:translateY(0)}}
+
+@media(min-width:1024px){
+  .hero3-grid{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:40px;padding-top:0;min-height:min(88vh,820px);align-items:center}
+  .hero3-copy{padding:72px 0}
+  .wall{position:absolute;top:0;bottom:0;right:0;width:56%;height:auto;margin:0;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 18%),linear-gradient(0deg,transparent,#000 12%,#000 88%,transparent);
+    -webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 18%),linear-gradient(0deg,transparent,#000 12%,#000 88%,transparent);mask-composite:intersect}
+  .wall-tilt{position:absolute;inset:-18% -10% -18% 4%;flex-direction:row;gap:16px;transform:perspective(1600px) rotateX(10deg) rotateY(-14deg) rotateZ(-6deg)}
+  .wall-col{flex:1;display:block;overflow:hidden}
+  .wall-col--2,.wall-col--3{display:block}
+  .wall-track{flex-direction:column;width:auto;gap:16px;animation:wallUp 70s linear infinite}
+  .wall-col--2 .wall-track{animation:wallDown 82s linear infinite}
+  .wall-col--3 .wall-track{animation-duration:76s}
+  .wall-card,.wall-card--p,.wall-card--l,.wall-card--w{width:100%;height:auto}
+  .wall-card--p{aspect-ratio:3/4}.wall-card--l{aspect-ratio:4/3}.wall-card--w{aspect-ratio:16/9}
+}
+.wall:hover .wall-track,.wall.is-paused .wall-track{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.wall-track{animation:none!important}}
+@media(max-width:1023px){
+  .hero3-grid{padding-top:0;gap:0}
+  .wall{order:-1;height:214px;margin-top:0;padding-top:14px}
+  .wall-card{height:186px}
+  .wall-card--p{width:140px}.wall-card--l{width:248px}.wall-card--w{width:330px}
+  .hero3-copy{padding-top:28px;padding-bottom:40px}
+}

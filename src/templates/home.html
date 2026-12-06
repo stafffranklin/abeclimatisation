@@ -2,22 +2,43 @@
 {% from "partials.html" import certs_block, brands_block, cta_block with context %}
 {% block main %}
 
-<!-- Photo réelle pleine largeur + bloc de texte qui la chevauche -->
-<section class="hero2" aria-labelledby="t-hero">
-  <div class="hero2-photo">
-    <img src="/assets/img/flotte/camion-abe-rue.webp" alt="{{ T('Camion d’ABE Climatisation garé dans une rue résidentielle de Montréal', 'ABE Climatisation van parked on a residential street in Montréal') }}" width="1600" height="1200" fetchpriority="high">
-  </div>
-  <div class="w">
-    <div class="hero2-panel">
-      <h1 id="t-hero">{% if fr %}Thermopompes, chauffage et climatisation{% else %}Heat pumps, heating and air conditioning{% endif %}</h1>
-      <p class="hero2-sub">{{ T('À Montréal, Laval, sur la Rive-Sud et la Rive-Nord. Le propriétaire vient lui-même évaluer votre maison ou votre bâtiment et vous remet un prix garanti par écrit.', 'In Montréal, Laval, the South Shore and the North Shore. The owner comes to assess your home or building himself and gives you a written, guaranteed price.') }}</p>
+<!-- Hero : texte fixe + mur de vrais chantiers qui défile -->
+<section class="hero3" aria-labelledby="t-hero">
+  <div class="w hero3-grid">
+    <div class="hero3-copy">
+      <p class="hero3-zone">{{ T('Montréal, Laval, Rive-Sud et Rive-Nord', 'Montréal, Laval, South Shore and North Shore') }}</p>
+      <h1 id="t-hero">{% if fr %}Thermopompes, chauffage et <em>climatisation</em>{% else %}Heat pumps, heating and <em>air conditioning</em>{% endif %}</h1>
+      <p class="hero3-sub">{{ T('Vente, installation, entretien et réparation pour les maisons, les immeubles et les commerces. Techniciens certifiés RBQ, CMEQ et CCQ, meilleur prix garanti par écrit.', 'Sales, installation, maintenance and repair for homes, buildings and businesses. RBQ, CMEQ and CCQ certified technicians, best price guaranteed in writing.') }}</p>
       <div class="hero-actions">
         <a class="btn" href="{{ url('soumission') }}">{{ T('Soumission gratuite', 'Free quote') }}</a>
         <a class="btn btn--ghost" href="tel:{{ site.tel }}"><svg><use href="#i-phone"/></svg>{{ site.phone }}</a>
       </div>
-      <p class="hero2-facts">{{ T('Licence RBQ', 'RBQ licence') }} {{ site.rbq }} · {{ T('Urgences 24 h/24, 7 j/7', '24/7 emergency service') }}</p>
+      <ul class="hero3-facts">
+        <li><strong>RBQ</strong> {{ site.rbq }}</li>
+        <li><strong>24/7</strong> {{ T('urgences', 'emergencies') }}</li>
+        <li><strong>0 $</strong> {{ T('de commission', 'commission') }}</li>
+      </ul>
+    </div>
+    <div class="wall" aria-label="{{ T('Photos de nos chantiers', 'Photos from our job sites') }}">
+      <div class="wall-tilt">
+        {% for col in wall %}
+        <div class="wall-col wall-col--{{ loop.index }}">
+          <div class="wall-track">
+            {% for rep in [0,1] %}
+            {% for ph in col %}
+            <figure class="wall-card wall-card--{{ ph[2] }}"{% if rep %} aria-hidden="true"{% endif %}>
+              <img src="/assets/img/{{ ph[0] }}.webp" alt="{{ ph[1] if not rep else '' }}" loading="{{ 'eager' if loop.index < 3 and not rep else 'lazy' }}" decoding="async">
+              <figcaption>{{ ph[1] }}</figcaption>
+            </figure>
+            {% endfor %}
+            {% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
     </div>
   </div>
+  <div class="hero-stripe" aria-hidden="true"></div>
 </section>
 
 <!-- Présentation : texte + photo d'un technicien ABE -->

@@ -291,6 +291,26 @@ GALLERY = [  # fichier, catégorie, (fr, en), petite version disponible
  ('flotte/camion-abe-arriere', 'flo', ('Installation, réparation, entretien', 'Installation, repair, maintenance'), False),
 ]
 
+
+# Mur de photos du hero : 3 colonnes de vrais chantiers (fichier, légende, forme)
+WALL = [
+ [('realisations/toiture-chantier-hiver-vue-large-720', ('Toiture multilogement, Montréal', 'Multi-unit rooftop, Montréal'), 'l'),
+  ('realisations/thermopompe-gree-mur-brique-720', ('Thermopompe GREE résidentielle', 'Residential GREE heat pump'), 'p'),
+  ('flotte/camion-abe-rue-720', ('Camion ABE en route', 'ABE van on the road'), 'l'),
+  ('realisations/levage-grue-projet-commercial-720', ('Levage par grue', 'Crane lift'), 'p'),
+  ('realisations/climatiseur-gree-mural-salon', ('Climatiseur mural GREE', 'GREE wall unit'), 'l')],
+ [('realisations/thermopompe-support-toit-balcon-720', ('Thermopompe sur toit de balcon', 'Heat pump on a balcony roof'), 'p'),
+  ('realisations/toiture-rangees-unites-exterieures-720', ('Unités en toiture', 'Rooftop units'), 'l'),
+  ('realisations/zephyr-double-ventilateur-brique-720', ('Zephyr double ventilateur', 'Zephyr dual-fan unit'), 'p'),
+  ('flotte/camion-abe-nuit-service-24h', ('Service d’urgence de nuit', 'Night emergency call'), 'l'),
+  ('realisations/thermopompe-gree-hiver-mur-720', ('GREE installée en hiver', 'GREE installed in winter'), 'p')],
+ [('realisations/quatre-thermopompes-toit-plat-720', ('Quatre thermopompes sur toit plat', 'Four heat pumps on a flat roof'), 'w'),
+  ('realisations/levage-equipement-contre-soleil-720', ('Équipement commercial', 'Commercial equipment'), 'p'),
+  ('flotte/camion-abe-profil-720', ('La flotte ABE', 'The ABE fleet'), 'l'),
+  ('realisations/thermopompe-lg-mur-brique-720', ('Thermopompe LG', 'LG heat pump'), 'p'),
+  ('realisations/nettoyage-climatiseur-entretien', ('Entretien annuel', 'Annual maintenance'), 'l')],
+]
+
 HOME_GALLERY = [
  ('toiture-chantier-hiver-vue-large', ('Grand chantier en toiture', 'Large rooftop job')),
  ('levage-grue-projet-commercial', ('Levage par grue', 'Crane lift')),
@@ -313,7 +333,7 @@ QUOTE_SERVICES = [
 PAGES = {
  'home': dict(tpl='home.html', title=('ABE Climatisation | Thermopompes, chauffage et climatisation à Montréal', 'ABE Climatisation | Heat pumps, heating and air conditioning in Montréal'),
               desc=('Thermopompes, climatisation, chauffage et qualité de l’air à Montréal, Laval, Rive-Sud et Rive-Nord. Techniciens RBQ, CMEQ, CCQ. Meilleur prix garanti par écrit, urgences 24/7.', 'Heat pumps, air conditioning, heating and indoor air quality in Montréal, Laval, South and North Shore. RBQ, CMEQ, CCQ technicians. Best price guaranteed in writing, 24/7 emergencies.'),
-              preload='/assets/img/flotte/camion-abe-rue.webp'),
+              preload=None),
  'subventions': dict(tpl='subventions.html', scripts=['estimateur.js'], title=('Subventions thermopompe 2026 et estimateur LogisVert | ABE Climatisation', '2026 heat pump rebates and LogisVert estimator | ABE Climatisation'),
               desc=('Calculez votre aide LogisVert d’Hydro-Québec pour une thermopompe (taux 2026). Chauffez vert et CAMT : ce qui a pris fin. Accompagnement par ABE Climatisation.', 'Calculate your Hydro-Québec LogisVert heat pump rebate (2026 rates). Chauffez vert and OHPA: what has ended. Help from ABE Climatisation.')),
  'financement': dict(tpl='financement.html', title=('Financement 36 mois sans intérêts | ABE Climatisation', '36-month no-interest financing | ABE Climatisation'),
@@ -420,7 +440,7 @@ def build():
                        services=[dict(key=k, **svc[k]) for k in SERVICE_ORDER],
                        seasons_i18n=json.dumps(SEASONS[lang], ensure_ascii=False),
                        home_gallery=[(g[0], Lx(g[1], lang)) for g in HOME_GALLERY],
-                       gallery=gal, quote_services=Lx(QUOTE_SERVICES, lang))
+                       gallery=gal, quote_services=Lx(QUOTE_SERVICES, lang), wall=Lx(WALL, lang))
             if p['tpl'] == 'service':
                 pass
             if p['tpl'] == 'service.html':

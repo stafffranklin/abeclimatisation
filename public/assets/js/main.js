@@ -102,6 +102,14 @@
     });
   });
 
+  /* ---------- Mur de photos : pause hors écran et onglet caché ---------- */
+  var wall = d.querySelector('.wall');
+  if (wall && 'IntersectionObserver' in window) {
+    var vis = true;
+    new IntersectionObserver(function (es) { vis = es[0].isIntersecting; wall.classList.toggle('is-paused', !vis || d.hidden); }).observe(wall);
+    d.addEventListener('visibilitychange', function () { wall.classList.toggle('is-paused', !vis || d.hidden); });
+  }
+
   /* ---------- Année du pied de page ---------- */
   d.querySelectorAll('[data-year]').forEach(function (el) { el.textContent = new Date().getFullYear(); });
 })();
