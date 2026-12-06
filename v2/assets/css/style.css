@@ -76,7 +76,7 @@ html{scrollbar-color:var(--navy) var(--steel)}
 .sec--navy .lead{color:rgba(255,255,255,.78)}
 .head{display:grid;gap:14px;margin-bottom:clamp(32px,4vw,52px);max-width:760px}
 .head .lead{margin:0}
-.head--row{max-width:none;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:12px 30px}
+.head--row{max-width:none;margin-bottom:clamp(24px,3vw,40px);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:12px 30px}
 .head--row p{margin:0;color:var(--sub)}
 
 /* ---------- 4. Boutons ---------- */
@@ -535,3 +535,57 @@ html{scrollbar-color:var(--navy) var(--steel)}
 
 .prose .note{margin-top:14px}
 .opt span:not(:has(small)){min-height:56px;justify-content:center}
+
+/* ---------- 22. Version sans traces d'IA (décembre 2026) ---------- */
+/* Hero : photo réelle pleine largeur, bloc de texte qui la chevauche */
+.hero2{position:relative;background:#fff}
+.hero2-photo{position:relative;height:clamp(300px,60vh,620px);overflow:hidden;background:var(--navy-900)}
+.hero2-photo img{width:100%;height:100%;object-fit:cover;object-position:50% 55%}
+.hero2-photo::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;background:linear-gradient(90deg,var(--navy) 0 58%,var(--red) 58% 61%,var(--orange) 61%)}
+.hero2 .w{position:relative}
+.hero2-panel{position:relative;z-index:2;margin-top:-56px;background:var(--navy-900);color:#fff;padding:28px 22px 30px}
+.hero2-panel h1{text-transform:uppercase;font-size:clamp(36px,4.6vw,64px);line-height:1;margin-bottom:18px}
+.hero2-sub{color:rgba(255,255,255,.82);font-size:clamp(17px,1.25vw,20px);max-width:56ch;margin-bottom:26px}
+.hero2-facts{margin:20px 0 0;font-size:15px;color:rgba(255,255,255,.6)}
+@media(min-width:900px){.hero2-panel{margin-top:-190px;max-width:740px;padding:44px 52px 40px}}
+
+/* Présentation */
+.about{display:grid;gap:clamp(30px,5vw,72px);align-items:center}
+@media(min-width:960px){.about{grid-template-columns:1.15fr .85fr}}
+.about .prose h2{margin-bottom:20px}
+.about-img{margin:0}
+.about-img img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:var(--r)}
+.about-img figcaption{font-size:14px;color:var(--sub);padding-top:8px}
+
+/* Services : une carte vedette + une liste */
+.sec-title{margin-bottom:clamp(26px,3vw,40px)}
+.svc2{display:grid;gap:clamp(24px,3vw,44px);align-items:start}
+@media(min-width:960px){.svc2{grid-template-columns:1fr 1fr}}
+.svc2-main{display:block;background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;text-decoration:none;color:inherit}
+.svc2-main img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.svc2-main-txt{display:block;padding:22px 24px 26px}
+.svc2-main-txt h3{color:var(--navy);margin-bottom:8px}
+.svc2-main-txt span{display:block;color:var(--sub)}
+.svc2-main-txt b{display:inline-block;margin-top:14px;color:var(--navy);font-weight:600;text-decoration:underline;text-decoration-color:var(--orange);text-decoration-thickness:2px;text-underline-offset:5px}
+.svc2-main:hover h3,.svc2-main:hover b{color:var(--orange)}
+.svc2-list{list-style:none;margin:0;padding:0;border-top:2px solid var(--navy)}
+.svc2-list li{border-bottom:1px solid var(--line)}
+.svc2-list a{display:block;padding:22px 0;text-decoration:none;color:inherit}
+.svc2-list h3{color:var(--navy);margin-bottom:4px;transition:color .2s}
+.svc2-list span{color:var(--sub);font-size:17px}
+.svc2-list a:hover h3{color:var(--orange)}
+
+/* Bande d'urgence */
+.urgent{background:var(--orange);color:#fff}
+.urgent p{margin:0;padding:16px 0;font-size:18px}
+.urgent a{color:#fff;font-weight:700;white-space:nowrap}
+
+/* Divers */
+.narrow .prose{max-width:780px}
+.sec--top0{padding-top:0}
+.phero--plain{border-bottom:8px solid transparent;border-image:linear-gradient(90deg,var(--navy) 0 58%,var(--red) 58% 61%,var(--orange) 61%) 1}
+.phero--plain .w{padding-top:clamp(48px,6vw,84px);padding-bottom:clamp(44px,5vw,72px)}
+.rebate p{max-width:60ch}
+.rebate .ended{margin-top:28px}
+
+.nw{white-space:nowrap}

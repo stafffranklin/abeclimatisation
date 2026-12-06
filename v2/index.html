@@ -18,12 +18,13 @@
 <meta property="og:image" content="https://www.abeclimatisation.com/assets/img/og-abe-climatisation.jpg">
 <meta property="og:locale" content="fr_CA">
 <meta name="theme-color" content="#0c1d36">
-<link rel="icon" href="/v2/favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="/v2/assets/img/logo/favicon-32.png">
-<link rel="apple-touch-icon" href="/v2/assets/img/logo/apple-touch-icon.png">
+<link rel="icon" href="/v2/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/v2/assets/img/logo/favicon-32.png?v=2">
+<link rel="apple-touch-icon" href="/v2/assets/img/logo/apple-touch-icon.png?v=2">
+<link rel="manifest" href="/v2/site.webmanifest">
 <link rel="preload" href="/v2/assets/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/v2/assets/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" as="image" href="/v2/assets/img/hero/toiture-multilogement-thermopompes.webp" fetchpriority="high"><link rel="stylesheet" href="/v2/assets/css/style.css?v=20261206c">
+<link rel="preload" as="image" href="/v2/assets/img/flotte/camion-abe-rue.webp" fetchpriority="high"><link rel="stylesheet" href="/v2/assets/css/style.css?v=20261206d">
 <script>document.documentElement.classList.add('js')</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "HVACBusiness", "name": "ABE Climatisation Inc.", "url": "https://www.abeclimatisation.com/", "telephone": "+1-438-938-8530", "email": "info@abeclimatisation.com", "image": "https://www.abeclimatisation.com/assets/img/og-abe-climatisation.jpg", "logo": "https://www.abeclimatisation.com/assets/img/logo/abe-climatisation-logo.jpg", "address": {"@type": "PostalAddress", "streetAddress": "6245 Boulevard Métropolitain E", "addressLocality": "Montréal", "addressRegion": "QC", "postalCode": "H1P 1X7", "addressCountry": "CA"}, "areaServed": ["Montréal", "Laval", "Longueuil", "Rive-Sud", "Rive-Nord"], "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], "opens": "08:00", "closes": "18:00"}], "sameAs": ["https://www.facebook.com/AbeClimatisation/"], "identifier": "RBQ 5747-7218-01"}</script>
 </head>
@@ -128,159 +129,87 @@
 
 <main id="main">
 
-<!-- ================= HERO ================= -->
-<section class="hero" aria-labelledby="t-hero">
-  <div class="hero-grid">
-    <div class="hero-copy">
-      <div class="inner">
-        <p class="hero-zone">Montréal, Laval, Rive-Sud et Rive-Nord</p>
-        <h1 id="t-hero">Thermopompes, chauffage et <em>climatisation</em></h1>
-        <p class="hero-sub">Le propriétaire fait lui-même votre estimation et signe un prix garanti par écrit. Installation par des techniciens certifiés RBQ, CMEQ et CCQ, de la maison unifamiliale au grand chantier commercial.</p>
-        <div class="hero-actions">
-          <a class="btn" href="/v2/soumission/">Soumission gratuite</a>
-          <a class="btn btn--ghost" href="tel:+14389388530"><svg><use href="#i-phone"/></svg>438 938-8530</a>
-        </div>
+<!-- Photo réelle pleine largeur + bloc de texte qui la chevauche -->
+<section class="hero2" aria-labelledby="t-hero">
+  <div class="hero2-photo">
+    <img src="/v2/assets/img/flotte/camion-abe-rue.webp" alt="Camion d’ABE Climatisation garé dans une rue résidentielle de Montréal" width="1600" height="1200" fetchpriority="high">
+  </div>
+  <div class="w">
+    <div class="hero2-panel">
+      <h1 id="t-hero">Thermopompes, chauffage et climatisation</h1>
+      <p class="hero2-sub">À Montréal, Laval, sur la Rive-Sud et la Rive-Nord. Le propriétaire vient lui-même évaluer votre maison ou votre bâtiment et vous remet un prix garanti par écrit.</p>
+      <div class="hero-actions">
+        <a class="btn" href="/v2/soumission/">Soumission gratuite</a>
+        <a class="btn btn--ghost" href="tel:+14389388530"><svg><use href="#i-phone"/></svg>438 938-8530</a>
       </div>
-    </div>
-    <div class="hero-media">
-      <img src="/v2/assets/img/hero/toiture-multilogement-thermopompes.webp" alt="Dizaines d’unités extérieures de thermopompes installées par ABE sur le toit d’un immeuble à Montréal" width="2000" height="1500" fetchpriority="high">
-      <div class="hero-badge"><svg><use href="#i-shield"/></svg><div><small>Licence RBQ</small><strong>5747-7218-01</strong></div></div>
-      <p class="hero-caption">Chantier multilogement réalisé par ABE, Montréal</p>
+      <p class="hero2-facts">Licence RBQ 5747-7218-01 · Urgences 24 h/24, 7 j/7</p>
     </div>
   </div>
-  <div class="hero-stripe" aria-hidden="true"></div>
 </section>
 
-<!-- ================= FAITS ================= -->
-<section class="stats" aria-label="ABE en bref">
+<!-- Présentation : texte + photo d'un technicien ABE -->
+<section class="sec" aria-labelledby="t-about">
+  <div class="w about">
+    <div class="prose">
+      <h2 id="t-about">Le prix est signé par la personne qui vient chez vous</h2>
+      <p>Chez ABE Climatisation, ce n’est pas un vendeur qui fait l’estimation : c’est le propriétaire. Il regarde la maison, le panneau électrique et l’endroit prévu pour l’appareil, puis il vous remet un prix écrit. Il n’y a pas de commission à payer, et le meilleur prix est garanti par écrit.</p>
+      <p>L’équipe installe et entretient 16 marques, de GREE à Mitsubishi Electric, dans des maisons, des immeubles et des commerces. Selon le modèle, l’installation peut se faire en 48 heures. Pour une panne, un technicien répond jour et nuit, 7 jours sur 7.</p>
+      <p><a class="link" href="/v2/realisations/">Voir nos chantiers</a></p>
+    </div>
+    <figure class="about-img">
+      <img src="/v2/assets/img/realisations/technicien-installation-zephyr.webp" alt="Technicien d’ABE Climatisation à l’installation d’une thermopompe Zephyr" loading="lazy" width="1400" height="1867">
+      <figcaption>Installation d’une thermopompe Zephyr par un technicien ABE</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- Services : la thermopompe en vedette, les autres en liste -->
+<section class="sec sec--paper" aria-labelledby="t-svc">
   <div class="w">
-    <ul>
-      <li><strong>16</strong><span>marques installées et entretenues</span></li>
-      <li><strong>48 h</strong><span>délai d’installation possible</span></li>
-      <li><strong>24/7</strong><span>service d’urgence pour les pannes</span></li>
-      <li><strong>0 $</strong><span>de commission : vous traitez avec le propriétaire</span></li>
-    </ul>
-    <p class="zones"><strong>Territoire desservi :</strong> Montréal, Laval, Longueuil, Brossard, Rive-Sud, Rive-Nord, Terrebonne, Repentigny, Saint-Léonard, Anjou, Montréal-Nord, Rivière-des-Prairies</p>
-  </div>
-</section>
-
-<!-- ================= SERVICES ================= -->
-<section class="sec" aria-labelledby="t-svc">
-  <div class="w">
-    <div class="head">
-      <h2 id="t-svc">Nos services</h2>
-      <p class="lead">Vente, installation, entretien et réparation, en résidentiel, commercial et industriel. La même équipe s’occupe de la thermopompe d’un bungalow et de la chambre froide d’un supermarché.</p>
-    </div>
-    <div class="svc-grid">
-      <a class="svc-card svc-card--main" href="/v2/thermopompes/">
-        <span class="svc-img"><img src="/v2/assets/img/realisations/thermopompe-gree-mur-brique-720.webp" alt="" loading="lazy" width="720" height="540"></span>
-        <span class="svc-txt">
-          <h3>Thermopompes</h3>
-          <span>Murales ou centrales, ENERGY STAR et climat froid. Chauffent l’hiver, climatisent l’été.</span>
+    <h2 id="t-svc" class="sec-title">Ce que nous faisons</h2>
+    <div class="svc2">
+      <a class="svc2-main" href="/v2/thermopompes/">
+        <img src="/v2/assets/img/realisations/thermopompe-gree-mur-brique-720.webp" alt="Thermopompe GREE installée par ABE sur un mur de brique" loading="lazy" width="720" height="960">
+        <span class="svc2-main-txt">
+          <h3>Thermopompes murales et centrales</h3>
+          <span>Le service le plus demandé. Un seul appareil chauffe l’hiver et climatise l’été, avec l’aide LogisVert d’Hydro-Québec.</span>
+          <b>Voir le service</b>
         </span>
       </a>
-      <a class="svc-card" href="/v2/climatisation/">
-        <span class="svc-img"><img src="/v2/assets/img/realisations/climatiseur-gree-mural-salon.webp" alt="" loading="lazy" width="720" height="540"></span>
-        <span class="svc-txt">
-          <h3>Climatisation</h3>
-          <span>Climatiseurs muraux et centraux, installation rapide avant les chaleurs.</span>
-        </span>
-      </a>
-      <a class="svc-card" href="/v2/chauffage/">
-        <span class="svc-img"><img src="/v2/assets/img/realisations/thermopompe-centrale-gree-sous-sol.webp" alt="" loading="lazy" width="720" height="540"></span>
-        <span class="svc-txt">
-          <h3>Chauffage</h3>
-          <span>Gaz, électrique, conversion du mazout. Réparation et entretien.</span>
-        </span>
-      </a>
-      <a class="svc-card" href="/v2/qualite-de-l-air/">
-        <span class="svc-img"><img src="/v2/assets/img/services/technicien-fournaise-humidificateur.webp" alt="" loading="lazy" width="720" height="540"></span>
-        <span class="svc-txt">
-          <h3>Qualité de l’air</h3>
-          <span>Échangeurs d’air VRC et VRE, humidificateurs, diagnostic.</span>
-        </span>
-      </a>
-      <a class="svc-card" href="/v2/refrigeration/">
-        <span class="svc-img"><img src="/v2/assets/img/services/chambre-froide-commerce.webp" alt="" loading="lazy" width="720" height="540"></span>
-        <span class="svc-txt">
-          <h3>Réfrigération</h3>
-          <span>Chambres froides et systèmes de réfrigération pour commerces et restaurants.</span>
-        </span>
-      </a>
+      <ul class="svc2-list">
+        <li><a href="/v2/climatisation/"><h3>Climatisation</h3><span>Climatiseurs muraux et centraux, installation rapide avant les chaleurs.</span></a></li>
+        <li><a href="/v2/chauffage/"><h3>Chauffage</h3><span>Gaz, électrique, conversion du mazout. Réparation et entretien.</span></a></li>
+        <li><a href="/v2/qualite-de-l-air/"><h3>Qualité de l’air</h3><span>Échangeurs d’air VRC et VRE, humidificateurs, diagnostic.</span></a></li>
+        <li><a href="/v2/refrigeration/"><h3>Réfrigération</h3><span>Chambres froides et systèmes de réfrigération pour commerces et restaurants.</span></a></li>
+      </ul>
     </div>
   </div>
 </section>
 
-<!-- ================= QUATRE SAISONS ================= -->
-<section class="seasons sec" aria-labelledby="t-seasons" data-i18n='{&#34;cold&#34;: {&#34;label&#34;: &#34;Chauffage + appoint&#34;, &#34;text&#34;: &#34;Par grand froid, la thermopompe climat froid continue de chauffer et le système d’appoint (plinthes ou fournaise) complète au besoin.&#34;}, &#34;heat&#34;: {&#34;label&#34;: &#34;Chauffage&#34;, &#34;text&#34;: &#34;La thermopompe capte la chaleur de l’air extérieur et la transfère dans la maison. C’est la saison où elle fait baisser la facture.&#34;}, &#34;idle&#34;: {&#34;label&#34;: &#34;Ventilation&#34;, &#34;text&#34;: &#34;Entre les saisons, l’appareil fait circuler l’air doucement, sans chauffer ni refroidir.&#34;}, &#34;cool&#34;: {&#34;label&#34;: &#34;Climatisation&#34;, &#34;text&#34;: &#34;Le cycle s’inverse : la chaleur de la maison est rejetée dehors. Le même appareil remplace le climatiseur.&#34;}}'>
-  <div class="w">
-    <div class="seasons-grid">
-      <div>
-        <h2 id="t-seasons">Une seule machine pour toute l’année</h2>
-        <p class="lead">Glissez la température extérieure pour voir ce que fait la thermopompe.</p>
-        <div class="temp-box">
-          <div class="temp-read" aria-hidden="true"><span data-temp>−5</span> °C</div>
-          <p class="temp-mode" data-mode><i></i><span></span></p>
-        </div>
-        <p class="temp-text" data-text aria-live="polite"></p>
-        <div class="range">
-          <label class="sr-only" for="temp">Température extérieure</label>
-          <input id="temp" type="range" min="-30" max="35" step="1" value="-5">
-          <div class="range-scale" aria-hidden="true"><span>−30 °C</span><span>0 °C</span><span>+35 °C</span></div>
-        </div>
-        <p class="seasons-note">Illustration générale. La performance réelle dépend du modèle choisi et de votre maison ; on vous l’indique lors de la visite.</p>
-      </div>
-      <figure class="seasons-unit">
-        <img src="/v2/assets/img/realisations/thermopompe-gree-hiver-mur.webp" alt="Thermopompe GREE installée par ABE, en hiver" loading="lazy" width="1400" height="1050">
-      </figure>
-    </div>
-  </div>
-</section>
-
-<!-- ================= SUBVENTIONS ================= -->
-<section class="sec sec--paper" aria-labelledby="t-reb">
+<!-- Subventions -->
+<section class="sec" aria-labelledby="t-reb">
   <div class="w rebate">
     <div>
-      <h2 id="t-reb">Votre aide LogisVert, calculée en 30 secondes</h2>
-      <p class="lead">Hydro-Québec verse l’aide selon la puissance de chauffage de la thermopompe mesurée à −8 °C. Un modèle ENERGY STAR climat froid donne plus du double d’un modèle ENERGY STAR standard.</p>
-      <a class="btn btn--navy" href="/v2/subventions/#estimateur">Ouvrir l’estimateur</a>
-      <p class="ended">Chauffez vert a pris fin le 31 mars 2026 et la CAMT n’accepte plus de demandes depuis le 31 juillet 2026. On vérifie avec vous ce qui s’applique encore à votre dossier.</p>
+      <h2 id="t-reb">Combien <span class="nw">Hydro-Québec</span> vous verse</h2>
+      <p>Avec LogisVert, l’aide dépend de la puissance de chauffage de la thermopompe, mesurée à −8 °C : 120 $ par 1 000 BTU/h pour un modèle ENERGY STAR climat froid, 50 $ pour un modèle ENERGY STAR standard. Notre estimateur fait le calcul pour votre appareil.</p>
+      <p>Le reste peut être financé sur 36 mois sans intérêts avec Abode Financial. <a class="link" href="/v2/financement/">Le financement</a></p>
+      <a class="btn btn--navy" href="/v2/subventions/#estimateur">Estimer mon aide</a>
+      <p class="ended">Chauffez vert a pris fin le 31 mars 2026 et la CAMT n’accepte plus de demandes depuis le 31 juillet 2026.</p>
     </div>
     <div class="rebate-card">
-      <p class="rebate-lbl">Exemple</p>
+      <p class="rebate-lbl">Exemple : thermopompe climat froid de 24 000 BTU/h</p>
       <p class="amount">2 880 $</p>
-      <p class="amount-sub">pour une thermopompe climat froid de 24 000 BTU/h</p>
-      <dl>
-        <div><dt>ENERGY STAR climat froid</dt><dd>120 $ / 1 000 BTU/h</dd></div>
-        <div><dt>ENERGY STAR standard</dt><dd>50 $ / 1 000 BTU/h</dd></div>
-      </dl>
       <p class="note">Taux du guide LogisVert d’Hydro-Québec, version du 30 novembre 2026. L’admissibilité est confirmée par Hydro-Québec.</p>
     </div>
   </div>
 </section>
 
-<section class="sec" aria-labelledby="t-steps">
-  <div class="w">
-    <div class="head">
-      <h2 id="t-steps">De votre appel à l’installation</h2>
-      <p class="lead">Le propriétaire fait lui-même les estimations : vous parlez à la personne qui signe le prix, sans vendeur à commission entre vous et le chantier.</p>
-    </div>
-    <ol class="steps">
-      <li class="step"><span class="step-n">1</span><h3>Appel ou demande en ligne</h3><p>Au 438 938-8530 ou par la soumission en ligne. Réponse sous 24 h.</p></li>
-      <li class="step"><span class="step-n">2</span><h3>Visite et prix écrit</h3><p>Le propriétaire évalue votre maison ou votre bâtiment et vous remet un prix garanti par écrit.</p></li>
-      <li class="step"><span class="step-n">3</span><h3>Installation</h3><p>Par nos techniciens titulaires des cartes CCQ, dans un délai possible de 48 h selon le modèle.</p></li>
-      <li class="step"><span class="step-n">4</span><h3>Subvention et suivi</h3><p>On vous remet les documents utiles pour LogisVert et on reste joignables pour l’entretien.</p></li>
-    </ol>
-  </div>
-</section>
-
-
-<!-- ================= RÉALISATIONS ================= -->
+<!-- Chantiers -->
 <section class="sec sec--paper" aria-labelledby="t-real">
   <div class="w">
-    <div class="head head--row">
-      <h2 id="t-real">Quelques chantiers récents</h2>
-      <a class="link" href="/v2/realisations/">Toutes les réalisations</a>
+    <div class="head--row">
+      <h2 id="t-real">Sur nos chantiers</h2>
+      <a class="link" href="/v2/realisations/">Toutes les photos</a>
     </div>
     <div class="mosaic mosaic--feature">
       <a href="/v2/realisations/"><img src="/v2/assets/img/realisations/toiture-chantier-hiver-vue-large.webp" alt="Grand chantier en toiture" loading="lazy" width="720" height="540"><span>Grand chantier en toiture</span></a>
@@ -317,18 +246,6 @@
     </div>
     <ul class="brand-grid">
 <li><img src="/v2/assets/img/marques/gree.webp" alt="GREE" width="252" height="140" loading="lazy"></li><li><img src="/v2/assets/img/marques/mitsubishi-electric.webp" alt="Mitsubishi Electric" width="360" height="106" loading="lazy"></li><li><img src="/v2/assets/img/marques/daikin.webp" alt="Daikin" width="360" height="77" loading="lazy"></li><li><img src="/v2/assets/img/marques/lg.webp" alt="LG" width="316" height="140" loading="lazy"></li><li><img src="/v2/assets/img/marques/carrier.webp" alt="Carrier" width="348" height="139" loading="lazy"></li><li><img src="/v2/assets/img/marques/fujitsu.webp" alt="Fujitsu" width="294" height="140" loading="lazy"></li><li><img src="/v2/assets/img/marques/lennox.webp" alt="Lennox" width="360" height="113" loading="lazy"></li><li><img src="/v2/assets/img/marques/trane.webp" alt="Trane" width="360" height="75" loading="lazy"></li><li><img src="/v2/assets/img/marques/york.webp" alt="York" width="360" height="106" loading="lazy"></li><li><img src="/v2/assets/img/marques/goodman.webp" alt="Goodman" width="360" height="95" loading="lazy"></li><li><img src="/v2/assets/img/marques/comfortmaker.webp" alt="Comfortmaker" width="360" height="60" loading="lazy"></li><li><img src="/v2/assets/img/marques/zephyr.webp" alt="Zephyr" width="192" height="105" loading="lazy"></li><li><img src="/v2/assets/img/marques/panasonic.webp" alt="Panasonic" width="360" height="57" loading="lazy"></li><li><img src="/v2/assets/img/marques/sharp.webp" alt="Sharp" width="360" height="51" loading="lazy"></li><li><img src="/v2/assets/img/marques/tosot.webp" alt="Tosot" width="360" height="69" loading="lazy"></li><li><img src="/v2/assets/img/marques/moovair.webp" alt="Moovair" width="272" height="36" loading="lazy"></li>    </ul>
-  </div>
-</section>
-
-<section class="sec sec--tight" aria-labelledby="t-fin">
-  <div class="w">
-    <div class="fin">
-      <div>
-        <h2 id="t-fin">Financement sur 36 mois, sans intérêts</h2>
-        <p>Avec Abode Financial : sans paiement pendant 36 mois, demande et réponse en ligne, valable sur tous nos services.</p>
-      </div>
-      <a class="btn btn--light" href="/v2/financement/">Voir le financement</a>
-    </div>
   </div>
 </section>
 
@@ -408,6 +325,6 @@
   <a class="btn" href="/v2/soumission/">Soumission</a>
 </div>
 
-<script src="/v2/assets/js/main.js?v=20261206c" defer></script>
+<script src="/v2/assets/js/main.js?v=20261206d" defer></script>
 </body>
 </html>
