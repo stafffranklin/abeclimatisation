@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "partials.html" import page_hero with context %}
+{% block main %}
+{{ page_hero(T('Nous joindre', 'Contact us'), T('Bureau sur le boulevard Métropolitain Est, à Montréal. Ouvert 7 jours sur 7 de 8 h à 18 h, et joignable jour et nuit pour les pannes.', 'Office on Métropolitain Boulevard East in Montréal. Open 7 days a week from 8 a.m. to 6 p.m., and reachable day and night for breakdowns.'), '/assets/img/flotte/camion-abe-profil.webp', T('Contact', 'Contact'), False, '') }}
+
+<section class="sec">
+  <div class="w contact-grid">
+    <div data-rv>
+      <p class="kicker">{{ T('Coordonnées', 'Contact details') }}</p>
+      <h2 style="font-size:clamp(34px,3.8vw,52px);margin-bottom:28px">ABE Climatisation Inc.</h2>
+      <dl class="info-list">
+        <div><svg><use href="#i-phone"/></svg><div><dt>{{ T('Téléphone', 'Phone') }}</dt><dd><a href="tel:{{ site.tel }}">{{ site.phone }}</a></dd></div></div>
+        <div><svg><use href="#i-mail"/></svg><div><dt>{{ T('Courriel', 'Email') }}</dt><dd><a href="mailto:{{ site.email }}">{{ site.email }}</a></dd></div></div>
+        <div><svg><use href="#i-pin"/></svg><div><dt>{{ T('Adresse', 'Address') }}</dt><dd><a href="{{ site.maps_link }}" target="_blank" rel="noopener">{{ site.address_l1 }}<br>{{ site.address_l2 }}</a></dd></div></div>
+        <div><svg><use href="#i-clock"/></svg><div><dt>{{ T('Heures', 'Hours') }}</dt><dd>{{ T('Lundi au dimanche, 8 h à 18 h', 'Monday to Sunday, 8 a.m. to 6 p.m.') }}<br>{{ T('Urgences : 24 h/24, 7 j/7', 'Emergencies: 24/7') }}</dd></div></div>
+        <div><svg><use href="#i-shield"/></svg><div><dt>{{ T('Licence', 'Licence') }}</dt><dd>RBQ {{ site.rbq }}</dd></div></div>
+      </dl>
+      <div class="map" style="margin-top:28px">
+        <div>
+          <p style="font-family:var(--f-display);font-weight:700;font-size:24px;text-transform:uppercase;margin-bottom:12px">{{ site.address_l1 }}</p>
+          <button class="btn btn--light btn--sm" type="button" data-map="https://www.google.com/maps?q={{ site.address | urlencode }}&output=embed" data-title="{{ T('Carte : ABE Climatisation', 'Map: ABE Climatisation') }}">{{ T('Afficher la carte', 'Show map') }}</button>
+          <p class="note" style="color:rgba(255,255,255,.7);margin-top:10px">{{ T('La carte est chargée depuis Google seulement si vous cliquez.', 'The map loads from Google only if you click.') }}</p>
+        </div>
+      </div>
+    </div>
+
+    <form class="wiz" id="contact-form" action="/api/demande.php" method="post" novalidate data-rv>
+      <input type="hidden" name="type" value="contact">
+      <input type="hidden" name="langue" value="{{ lang }}">
+      <div class="hp" aria-hidden="true"><label>Site web <input type="text" name="site_web" tabindex="-1" autocomplete="off"></label></div>
+      <div class="wiz-top"><p class="kicker" style="color:#fff;margin:0">{{ T('Écrivez-nous', 'Write to us') }}</p></div>
+      <div class="wiz-body">
+        <div class="form-grid">
+          <div class="fld"><label for="c-pre">{{ T('Prénom', 'First name') }} <i>*</i></label><input id="c-pre" name="prenom" required autocomplete="given-name" maxlength="80"><p class="msg">{{ T('Indiquez votre prénom.', 'Enter your first name.') }}</p></div>
+          <div class="fld"><label for="c-nom">{{ T('Nom', 'Last name') }}</label><input id="c-nom" name="nom" autocomplete="family-name" maxlength="80"></div>
+          <div class="fld"><label for="c-tel">{{ T('Téléphone', 'Phone') }} <i>*</i></label><input id="c-tel" name="telephone" type="tel" required autocomplete="tel" maxlength="30"><p class="msg">{{ T('Numéro à 10 chiffres.', '10-digit number.') }}</p></div>
+          <div class="fld"><label for="c-mail">{{ T('Courriel', 'Email') }} <i>*</i></label><input id="c-mail" name="courriel" type="email" required autocomplete="email" maxlength="160"><p class="msg">{{ T('Adresse courriel invalide.', 'Invalid email address.') }}</p></div>
+          <div class="fld full"><label for="c-msg">{{ T('Message', 'Message') }} <i>*</i></label><textarea id="c-msg" name="message" required maxlength="3000"></textarea><p class="msg">{{ T('Écrivez votre message.', 'Write your message.') }}</p></div>
+          <label class="check full"><input type="checkbox" name="consentement" value="1" required><span>{{ T('J’accepte qu’ABE Climatisation utilise ces renseignements pour me répondre, selon la', 'I agree that ABE Climatisation may use this information to reply to me, as described in the') }} <a href="{{ url('confidentialite') }}">{{ T('politique de confidentialité', 'privacy policy') }}</a>. *</span></label>
+        </div>
+        <div class="form-alert" role="alert"></div>
+        <div class="wiz-nav"><button type="submit" class="btn" style="margin-left:auto">{{ T('Envoyer', 'Send') }}<svg><use href="#i-arrow"/></svg></button></div>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

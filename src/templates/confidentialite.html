@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "partials.html" import page_hero with context %}
+{% block main %}
+{{ page_hero(T('Politique de confidentialité', 'Privacy policy'), T('Comment ABE Climatisation Inc. recueille, utilise et protège vos renseignements personnels.', 'How ABE Climatisation Inc. collects, uses and protects your personal information.'), '/assets/img/flotte/camion-abe-vue-plongee.webp', T('Confidentialité', 'Privacy'), False, '') }}
+<section class="sec">
+  <div class="w prose" style="max-width:820px">
+    {% if fr %}
+    <p>ABE Climatisation Inc. protège vos renseignements personnels conformément à la Loi sur la protection des renseignements personnels dans le secteur privé du Québec, telle que modifiée par la Loi 25.</p>
+    <h3>Responsable</h3>
+    <p>Le responsable de la protection des renseignements personnels est le propriétaire d’ABE Climatisation Inc. Pour toute question, demande d’accès, de rectification ou de suppression : <a href="mailto:{{ site.email }}">{{ site.email }}</a> ou {{ site.phone }}.</p>
+    <h3>Renseignements recueillis</h3>
+    <p>Par nos formulaires, nous recueillons seulement ce qui sert à traiter votre demande : prénom, nom, téléphone, courriel, adresse et code postal des travaux, service demandé, renseignements sur le bâtiment, message et photos que vous choisissez d’envoyer.</p>
+    <h3>Utilisation</h3>
+    <p>Ces renseignements servent à vous rappeler, préparer votre soumission, planifier les travaux et vous aider dans vos démarches de subvention. Ils ne sont ni vendus ni loués.</p>
+    <h3>Communication</h3>
+    <p>Vos renseignements peuvent être transmis à un tiers seulement avec votre accord ou lorsque c’est nécessaire à votre demande (par exemple Abode Financial si vous demandez un financement, ou Hydro-Québec pour une demande LogisVert).</p>
+    <h3>Conservation et sécurité</h3>
+    <p>Les demandes reçues par le site sont transmises par courriel à ABE et conservées dans une base de données protégée, accessible seulement au personnel autorisé. Elles sont conservées le temps nécessaire au traitement de votre dossier et aux obligations légales, puis supprimées.</p>
+    <h3>Témoins (cookies)</h3>
+    <p>Le site n’utilise pas de témoins publicitaires. La carte Google n’est chargée que si vous cliquez sur « Afficher la carte ».</p>
+    <h3>Vos droits</h3>
+    <p>Vous pouvez demander l’accès à vos renseignements, leur correction ou leur suppression, et retirer votre consentement en écrivant à <a href="mailto:{{ site.email }}">{{ site.email }}</a>.</p>
+    {% else %}
+    <p>ABE Climatisation Inc. protects your personal information in accordance with Québec’s Act respecting the protection of personal information in the private sector, as amended by Law 25.</p>
+    <h3>Person in charge</h3>
+    <p>The person in charge of protecting personal information is the owner of ABE Climatisation Inc. For any question, or to request access, correction or deletion: <a href="mailto:{{ site.email }}">{{ site.email }}</a> or {{ site.phone }}.</p>
+    <h3>Information collected</h3>
+    <p>Through our forms, we only collect what is needed to handle your request: first name, last name, phone, email, job address and postal code, requested service, building details, message and any photos you choose to send.</p>
+    <h3>Use</h3>
+    <p>This information is used to call you back, prepare your quote, schedule the work and help you with rebate applications. It is never sold or rented.</p>
+    <h3>Disclosure</h3>
+    <p>Your information may be shared with a third party only with your consent or when required by your request (for example Abode Financial if you apply for financing, or Hydro-Québec for a LogisVert application).</p>
+    <h3>Retention and security</h3>
+    <p>Requests received through the website are emailed to ABE and stored in a protected database accessible only to authorized staff. They are kept as long as needed to handle your file and meet legal obligations, then deleted.</p>
+    <h3>Cookies</h3>
+    <p>This website does not use advertising cookies. The Google map only loads if you click “Show map”.</p>
+    <h3>Your rights</h3>
+    <p>You may request access to your information, its correction or deletion, and withdraw your consent by writing to <a href="mailto:{{ site.email }}">{{ site.email }}</a>.</p>
+    {% endif %}
+    <p class="note">{{ T('Dernière mise à jour : décembre 2026', 'Last updated: December 2026') }}</p>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% from "partials.html" import page_hero, steps_block, brands_block, fin_block, cta_block with context %}
+{% block main %}
+{{ page_hero(s.h1, s.lead, s.hero_img, s.crumb, True, s.hero_alt) }}
+
+<section class="sec" aria-labelledby="t-intro">
+  <div class="w split">
+    <div class="prose" data-rv>
+      <p class="kicker">{{ s.kicker }}</p>
+      <h2 id="t-intro">{{ s.intro_title }}</h2>
+      {% for p in s.intro %}<p>{{ p }}</p>{% endfor %}
+      {% if s.points %}<ul>{% for p in s.points %}<li>{{ p }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+    <figure class="split-img" data-rv>
+      <img src="{{ s.side_img }}" alt="{{ s.side_alt }}" loading="lazy" width="1400" height="1050">
+      {% if s.side_cap %}<figcaption>{{ s.side_cap }}</figcaption>{% endif %}
+    </figure>
+  </div>
+</section>
+
+<section class="sec sec--paper" aria-labelledby="t-rows">
+  <div class="w">
+    <div class="head">
+      <p class="kicker" data-rv>{{ T('Ce que nous faisons', 'What we do') }}</p>
+      <h2 id="t-rows" data-rv>{{ s.rows_title }}</h2>
+    </div>
+    <div class="rows">
+      {% for r in s.rows %}
+      <article class="row" id="{{ r.id }}" data-rv>
+        <span class="row-n">{{ '%02d' % loop.index }}</span>
+        <h3>{{ r.title }}</h3>
+        <div><p>{{ r.text }}</p>{% if r.tags %}<ul>{% for t in r.tags %}<li>{{ t }}</li>{% endfor %}</ul>{% endif %}</div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% if s.rebate %}
+<section class="sec sec--tight" aria-labelledby="t-srb">
+  <div class="w">
+    <div class="rebate">
+      <div data-rv>
+        <p class="kicker">{{ T('Subventions', 'Rebates') }}</p>
+        <h2 id="t-srb" style="font-size:clamp(32px,3.6vw,48px)">{{ s.rebate.title }}</h2>
+        <p class="lead">{{ s.rebate.text }}</p>
+        <a class="btn btn--navy" href="{{ url('subventions') }}#estimateur">{{ T('Estimer mon aide', 'Estimate my rebate') }}<svg><use href="#i-arrow"/></svg></a>
+      </div>
+      <div class="ended" data-rv><svg><use href="#i-info"/></svg><span>{{ s.rebate.note }}</span></div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if s.gallery %}
+<section class="sec{{ '' if s.rebate else ' sec--tight' }}" aria-label="{{ T('Photos de chantier', 'Job site photos') }}" style="padding-top:0">
+  <div class="w">
+    <div class="mosaic mosaic--row">
+      {% for g in s.gallery %}<a href="{{ url('realisations') }}" data-rv><img src="/assets/img/{{ g[0] }}.webp" alt="{{ g[1] }}" loading="lazy" width="720" height="540"><span>{{ g[1] }}</span></a>{% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{{ steps_block() }}
+
+{% if s.faq %}
+<section class="sec sec--paper" aria-labelledby="t-faq">
+  <div class="w split split--wide">
+    <div class="faq" data-rv>
+      {% for q in s.faq %}
+      <details{% if loop.first %} open{% endif %}><summary>{{ q[0] }}<i aria-hidden="true"></i></summary><div class="ans"><p>{{ q[1] }}</p></div></details>
+      {% endfor %}
+    </div>
+    <div data-rv>
+      <p class="kicker">{{ T('Questions fréquentes', 'Common questions') }}</p>
+      <h2 id="t-faq" style="font-size:clamp(32px,3.6vw,48px)">{{ s.faq_title }}</h2>
+      <p class="lead">{{ T('Une autre question ? Le propriétaire répond lui-même.', 'Another question? The owner answers himself.') }}</p>
+      <a class="link" href="tel:{{ site.tel }}">{{ site.phone }}<svg><use href="#i-arrow"/></svg></a>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if s.brands %}{{ brands_block() }}{% endif %}
+{{ fin_block() }}
+{{ cta_block(s.cta_title) }}
+
+<script type="application/ld+json">{{ s.faq_schema | safe }}</script>
+{% endblock %}

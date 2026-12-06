@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% from "partials.html" import page_hero, cta_block with context %}
+{% block main %}
+{{ page_hero(T('Financement sur 36 mois', '36-month financing'), T('ABE Climatisation travaille avec Abode Financial pour étaler le coût de vos travaux : 36 mois sans intérêts et sans paiement, avec demande en ligne.', 'ABE Climatisation works with Abode Financial to spread the cost of your project: 36 months with no interest and no payments, with an online application.'), '/assets/img/services/famille-salon-climatiseur-mural.webp', T('Financement', 'Financing'), False, '') }}
+
+<section class="sec">
+  <div class="w split">
+    <div class="prose" data-rv>
+      <p class="kicker">Abode Financial</p>
+      <h2>{{ T('Installer maintenant, payer plus tard', 'Install now, pay later') }}</h2>
+      <p>{{ T('Une panne de chauffage en janvier ne laisse pas toujours le temps d’attendre. Le financement Abode permet de faire les travaux tout de suite et de reporter les paiements.', 'A heating breakdown in January rarely leaves time to wait. Abode financing lets you do the work right away and defer payments.') }}</p>
+      <ul>
+        <li>{{ T('36 mois sans intérêts et sans paiement', '36 months with no interest and no payments') }}</li>
+        <li>{{ T('Demande et réponse en ligne', 'Online application and answer') }}</li>
+        <li>{{ T('Report de paiement possible', 'Payment deferral available') }}</li>
+        <li>{{ T('Valable sur tous les services d’ABE : thermopompes, climatisation, chauffage, qualité de l’air', 'Valid on all ABE services: heat pumps, air conditioning, heating, air quality') }}</li>
+        <li>{{ T('Cumulable avec l’aide LogisVert d’Hydro-Québec', 'Can be combined with Hydro-Québec’s LogisVert rebate') }}</li>
+      </ul>
+      <div class="hero-actions" style="margin-top:26px">
+        <a class="btn" href="{{ site.abode }}" target="_blank" rel="noopener">{{ T('Faire ma demande chez Abode', 'Apply with Abode') }}<svg><use href="#i-arrow"/></svg></a>
+        <a class="btn btn--ghost" style="color:var(--navy)" href="{{ url('soumission') }}?service=financement">{{ T('En parler avec ABE', 'Talk to ABE about it') }}</a>
+      </div>
+      <p class="note" style="margin-top:18px">{{ T('Le financement est offert par Abode Financial et sujet à l’approbation de crédit. Les conditions exactes vous sont présentées lors de la demande.', 'Financing is provided by Abode Financial and subject to credit approval. Exact terms are shown during the application.') }}</p>
+    </div>
+    <div class="fin" data-rv style="grid-template-columns:1fr">
+      <p class="big" style="text-align:left">36<small>{{ T('mois', 'months') }}</small></p>
+      <p style="font-family:var(--f-display);font-weight:700;font-size:28px;text-transform:uppercase;margin:0">{{ T('0 % d’intérêt, 0 paiement', '0% interest, 0 payments') }}</p>
+      <p style="color:rgba(255,255,255,.75);margin:0">{{ T('Partenaire officiel de financement d’ABE Climatisation pour les travaux de climatisation, de chauffage et de thermopompes.', 'ABE Climatisation’s official financing partner for air conditioning, heating and heat pump projects.') }}</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec sec--paper sec--tight">
+  <div class="w">
+    <div class="rebate">
+      <div data-rv>
+        <p class="kicker">{{ T('À combiner', 'Combine it') }}</p>
+        <h2 style="font-size:clamp(32px,3.6vw,48px)">{{ T('Subvention LogisVert + financement', 'LogisVert rebate + financing') }}</h2>
+        <p class="lead">{{ T('L’aide d’Hydro-Québec réduit le coût de la thermopompe ; le financement étale le reste. Calculez d’abord votre aide.', 'Hydro-Québec’s rebate lowers the heat pump cost; financing spreads out the rest. Work out your rebate first.') }}</p>
+      </div>
+      <div data-rv><a class="btn btn--navy" href="{{ url('subventions') }}#estimateur">{{ T('Estimer ma subvention', 'Estimate my rebate') }}<svg><use href="#i-arrow"/></svg></a></div>
+    </div>
+  </div>
+</section>
+{{ cta_block() }}
+{% endblock %}

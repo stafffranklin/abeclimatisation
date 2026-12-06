@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% from "partials.html" import page_hero, fin_block, cta_block with context %}
+{% block main %}
+{{ page_hero(T('Subventions pour thermopompe en 2026', 'Heat pump rebates in 2026'), T('Ce qui est offert aujourd’hui, ce qui a pris fin, et un calcul de l’aide LogisVert basé sur les taux en vigueur d’Hydro-Québec.', 'What is available today, what has ended, and a LogisVert rebate calculation based on Hydro-Québec’s current rates.'), '/assets/img/services/conseiller-subvention-domicile.webp', T('Subventions', 'Rebates'), False) }}
+
+<section class="sec sec--paper" id="estimateur" aria-labelledby="t-est">
+  <div class="w">
+    <div class="head head--split">
+      <div>
+        <p class="kicker" data-rv>{{ T('Estimateur LogisVert', 'LogisVert estimator') }}</p>
+        <h2 id="t-est" data-rv>{{ T('Combien Hydro-Québec peut vous verser', 'How much Hydro-Québec may pay you') }}</h2>
+      </div>
+      <p class="lead" data-rv>{{ T('Quatre questions. Le montant se met à jour à chaque réponse ; vous pouvez ensuite l’envoyer avec votre demande de soumission.', 'Four questions. The amount updates with every answer; you can then send it with your quote request.') }}</p>
+    </div>
+
+    <div class="est">
+      <form class="est-form" id="est" novalidate>
+        <fieldset>
+          <legend><b>1</b>{{ T('Type d’habitation', 'Type of home') }}</legend>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="hab" value="maison" checked><span>{{ T('Maison, condo ou plex', 'House, condo or plex') }}<small>{{ T('propriétaire occupant', 'owner-occupied') }}</small></span></label>
+            <label class="chip"><input type="radio" name="hab" value="multi"><span>{{ T('Immeuble multilogement', 'Multi-unit building') }}<small>{{ T('propriétaire de l’immeuble', 'building owner') }}</small></span></label>
+          </div>
+          <div class="num-input" id="units-wrap" hidden style="margin-top:14px">
+            <label for="units" style="font-weight:600">{{ T('Nombre de logements équipés', 'Number of units equipped') }}</label>
+            <input id="units" name="units" type="number" min="1" max="19" value="6" inputmode="numeric">
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend><b>2</b>{{ T('Type de thermopompe', 'Type of heat pump') }}</legend>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="sys" value="murale" checked><span>{{ T('Murale (minibibloc)', 'Wall-mounted (mini-split)') }}<small>{{ T('une ou plusieurs têtes', 'one or more indoor heads') }}</small></span></label>
+            <label class="chip"><input type="radio" name="sys" value="centrale"><span>{{ T('Centrale (bibloc)', 'Central (ducted split)') }}<small>{{ T('avec conduits', 'with ductwork') }}</small></span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend><b>3</b>{{ T('Puissance de chauffage à -8 °C', 'Heating capacity at -8 °C') }}</legend>
+          <div class="chips">
+            {% for b in [12000,18000,24000,30000,36000,48000] %}
+            <label class="chip"><input type="radio" name="btu" value="{{ b }}"{% if b==24000 %} checked{% endif %}><span>{{ '{:,}'.format(b).replace(',', ' ' if fr else ',') }}<small>BTU/h</small></span></label>
+            {% endfor %}
+          </div>
+          <p class="note" style="margin-top:10px">{{ T('Vous ne connaissez pas la puissance ? Laissez 24 000 : ABE la calcule lors de la visite selon la taille de la maison.', 'Not sure of the capacity? Keep 24,000: ABE sizes it during the visit based on your home.') }}</p>
+        </fieldset>
+        <fieldset>
+          <legend><b>4</b>{{ T('Modèle et autres travaux', 'Model and other work') }}</legend>
+          <div class="chips">
+            <label class="chip"><input type="radio" name="cc" value="oui" checked><span>{{ T('ENERGY STAR climat froid', 'ENERGY STAR cold climate') }}<small>{{ T('120 $ par 1 000 BTU/h', '$120 per 1,000 BTU/h') }}</small></span></label>
+            <label class="chip"><input type="radio" name="cc" value="non"><span>{{ T('ENERGY STAR standard', 'Standard ENERGY STAR') }}<small>{{ T('50 $ par 1 000 BTU/h', '$50 per 1,000 BTU/h') }}</small></span></label>
+          </div>
+          <label class="check" style="margin-top:16px" id="multi-wrap"><input type="checkbox" name="multi" value="1"><span>{{ T('Je fais aussi une autre mesure admissible dans la même demande (ex. isolation, thermostats). Bonification de 5 %.', 'I am also doing another eligible measure in the same application (e.g. insulation, thermostats). 5% bonus.') }}</span></label>
+        </fieldset>
+      </form>
+
+      <aside class="est-out" aria-live="polite">
+        <p class="lbl">{{ T('Aide estimée', 'Estimated rebate') }}</p>
+        <p class="val" id="est-val">2 880 $</p>
+        <p class="calc" id="est-calc"></p>
+        <ul id="est-notes"></ul>
+        <a class="btn" id="est-send" href="{{ url('soumission') }}">{{ T('Envoyer avec ma soumission', 'Send with my quote') }}<svg><use href="#i-arrow"/></svg></a>
+        <p class="note" style="color:rgba(255,255,255,.55);margin-top:16px">{{ T('Estimation indicative. L’aide ne peut pas dépasser 100 % du coût avant taxes, et c’est Hydro-Québec qui confirme l’admissibilité. Demande à faire sur logisvert.ca dans les 9 mois suivant l’installation.', 'Indicative estimate. The rebate cannot exceed 100% of the pre-tax cost, and Hydro-Québec confirms eligibility. Apply on logisvert.ca within 9 months of installation.') }}</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="sec" aria-labelledby="t-progs">
+  <div class="w">
+    <div class="head">
+      <p class="kicker" data-rv>{{ T('Programmes', 'Programs') }}</p>
+      <h2 id="t-progs" data-rv>{{ T('Ce qui est offert, ce qui est terminé', 'What is available, what has ended') }}</h2>
+    </div>
+    <div class="rows">
+      <article class="row" id="logisvert" data-rv>
+        <span class="row-n">{{ T('Actif', 'Open') }}</span>
+        <h3>LogisVert<br><small style="font-size:.55em;color:var(--sub)">Hydro-Québec</small></h3>
+        <div>
+          <p>{{ T('Pour les maisons, condos, plex et immeubles de 19 logements ou moins au Québec. La thermopompe doit être neuve, certifiée ENERGY STAR, avec une unité extérieure d’au moins 12 000 BTU/h.', 'For houses, condos, plexes and buildings of 19 units or fewer in Québec. The heat pump must be new, ENERGY STAR certified, with an outdoor unit of at least 12,000 BTU/h.') }}</p>
+          <ul><li>{{ T('50 $ / 1 000 BTU/h (ENERGY STAR)', '$50 / 1,000 BTU/h (ENERGY STAR)') }}</li><li>{{ T('120 $ / 1 000 BTU/h (climat froid)', '$120 / 1,000 BTU/h (cold climate)') }}</li><li>{{ T('+5 % mesures multiples', '+5% multiple measures') }}</li></ul>
+        </div>
+      </article>
+      <article class="row" id="multilogements" data-rv>
+        <span class="row-n">{{ T('Actif', 'Open') }}</span>
+        <h3>{{ T('Bonification multilogements', 'Multi-unit bonus') }}</h3>
+        <div>
+          <p>{{ T('Pour les propriétaires d’immeubles, depuis le 15 juin 2026 : 100 $ de plus par 1 000 BTU/h, soit 220 $ au total, avec un minibibloc climat froid dans au moins un logement admissible. Ne se cumule pas avec la bonification mesures multiples.', 'For building owners, since June 15, 2026: an extra $100 per 1,000 BTU/h, for $220 in total, with a cold-climate mini-split in at least one eligible unit. Cannot be combined with the multiple-measures bonus.') }}</p>
+        </div>
+      </article>
+      <article class="row" id="chauffez-vert" data-rv>
+        <span class="row-n" style="color:var(--sub)">{{ T('Terminé', 'Ended') }}</span>
+        <h3>Chauffez vert</h3>
+        <div><p>{{ T('Le volet conversion du mazout ou du propane a pris fin le 31 mars 2026. Les demandes envoyées avant cette date sont traitées par le gouvernement du Québec.', 'The oil or propane conversion component ended on March 31, 2026. Applications sent before that date are processed by the Québec government.') }}</p></div>
+      </article>
+      <article class="row" id="camt" data-rv>
+        <span class="row-n" style="color:var(--sub)">{{ T('Fermé', 'Closed') }}</span>
+        <h3>{{ T('CAMT (fédéral)', 'OHPA (federal)') }}</h3>
+        <div><p>{{ T('Le programme pour la Conversion abordable du mazout à la thermopompe n’accepte plus de demandes depuis le 31 juillet 2026. Les demandes déjà déposées continuent d’être traitées.', 'The Oil to Heat Pump Affordability program stopped accepting applications on July 31, 2026. Applications already submitted are still being processed.') }}</p></div>
+      </article>
+    </div>
+    <p class="note" style="margin-top:24px">{{ T('Sources : guide de participation LogisVert d’Hydro-Québec (version 1.11, 30 novembre 2026), Québec.ca et Ressources naturelles Canada. Les programmes peuvent changer : on vérifie les conditions à jour avant chaque installation.', 'Sources: Hydro-Québec LogisVert participant guide (version 1.11, November 30, 2026), Québec.ca and Natural Resources Canada. Programs can change: we check current conditions before every installation.') }}</p>
+  </div>
+</section>
+
+{{ fin_block() }}
+{{ cta_block(T('On remplit les papiers avec vous', 'We fill in the paperwork with you')) }}
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "partials.html" import page_hero, cta_block with context %}
+{% block main %}
+{{ page_hero(T('Réalisations', 'Projects'), T('Photos prises sur nos chantiers à Montréal et dans les environs : thermopompes résidentielles, toitures commerciales, levages par grue et entretien.', 'Photos taken on our job sites in and around Montréal: residential heat pumps, commercial rooftops, crane lifts and maintenance.'), '/assets/img/realisations/toiture-chantier-hiver-vue-large.webp', T('Réalisations', 'Projects'), False, '') }}
+
+<section class="sec sec--paper">
+  <div class="w">
+    <div class="filters" role="group" aria-label="{{ T('Filtrer les photos', 'Filter photos') }}">
+      <button type="button" data-f="all" aria-pressed="true">{{ T('Tout', 'All') }}</button>
+      <button type="button" data-f="res" aria-pressed="false">{{ T('Résidentiel', 'Residential') }}</button>
+      <button type="button" data-f="com" aria-pressed="false">{{ T('Commercial', 'Commercial') }}</button>
+      <button type="button" data-f="ent" aria-pressed="false">{{ T('Entretien', 'Maintenance') }}</button>
+      <button type="button" data-f="flo" aria-pressed="false">{{ T('Notre flotte', 'Our fleet') }}</button>
+    </div>
+    <div class="gal">
+      {% for g in gallery %}
+      <figure data-cat="{{ g.cat }}" data-full="/assets/img/{{ g.file }}.webp" data-rv>
+        <button class="gal-btn" type="button" aria-label="{{ T('Agrandir : ', 'Enlarge: ') }}{{ g.cap }}"><img src="/assets/img/{{ g.file }}{{ '-720' if g.sm else '' }}.webp" alt="{{ g.cap }}" loading="lazy" width="{{ g.w }}" height="{{ g.h }}"></button>
+        <figcaption>{{ g.cap }}</figcaption>
+      </figure>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<div class="lb" role="dialog" aria-modal="true" aria-label="{{ T('Visionneuse de photos', 'Photo viewer') }}" aria-hidden="true">
+  <span class="lb-count"></span>
+  <button class="lb-x" type="button" aria-label="{{ T('Fermer', 'Close') }}"><svg><use href="#i-x"/></svg></button>
+  <button class="lb-p" type="button" aria-label="{{ T('Photo précédente', 'Previous photo') }}"><svg><use href="#i-prev"/></svg></button>
+  <div><img src="" alt=""><p></p></div>
+  <button class="lb-n" type="button" aria-label="{{ T('Photo suivante', 'Next photo') }}"><svg><use href="#i-next"/></svg></button>
+</div>
+
+{{ cta_block(T('Votre projet sera le prochain', 'Your project could be next')) }}
+{% endblock %}
