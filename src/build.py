@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / 'public'          # fichiers statiques sources (assets, api)
 OUT = ROOT / 'public'          # dossier de sortie (modifiable avec --out)
 BASE = ''                      # préfixe d'URL (ex. /v2 pour un aperçu)
-VERSION = '20261206'
+VERSION = '20261206b'
 
 # ------------------------------------------------------------------ identité
 SITE = dict(

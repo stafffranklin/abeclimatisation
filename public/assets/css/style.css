@@ -10,10 +10,11 @@
 @font-face{font-family:"Barlow Condensed";src:url(../fonts/barlow-condensed-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
 @font-face{font-family:"Barlow Condensed";src:url(../fonts/barlow-condensed-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:"Barlow Condensed";src:url(../fonts/barlow-condensed-latin-800-normal.woff2) format("woff2");font-weight:800;font-display:swap}
-@font-face{font-family:"Source Sans 3";src:url(../fonts/source-sans-3-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"Source Sans 3";src:url(../fonts/source-sans-3-latin-400-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
-@font-face{font-family:"Source Sans 3";src:url(../fonts/source-sans-3-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
-@font-face{font-family:"Source Sans 3";src:url(../fonts/source-sans-3-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Barlow";src:url(../fonts/barlow-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Barlow";src:url(../fonts/barlow-latin-400-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Barlow";src:url(../fonts/barlow-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Barlow";src:url(../fonts/barlow-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Barlow";src:url(../fonts/barlow-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
 
 /* ---------- 2. Identité (modifier ici pour adapter) ---------- */
 :root{
@@ -32,7 +33,7 @@
   --white:#fff;
 
   --f-display:"Barlow Condensed","Arial Narrow",sans-serif;
-  --f-body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
 
   --w:1240px;
   --gut:clamp(20px,4vw,40px);
@@ -45,7 +46,7 @@
 /* ---------- 3. Base ---------- */
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-padding-top:110px}
-body{margin:0;font-family:var(--f-body);font-size:clamp(17px,1.05vw + 12px,19px);line-height:1.6;color:var(--text);background:#fff;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body{margin:0;font-family:var(--f-body);font-size:clamp(17px,1.05vw + 12px,19px);line-height:1.62;color:var(--text);background:#fff;overflow-x:hidden;-webkit-font-smoothing:antialiased}
 img,svg,video{display:block;max-width:100%;height:auto}
 svg:has(> use){aspect-ratio:1/1;height:auto;flex:none}
 a{color:inherit}
@@ -487,11 +488,11 @@ html{scrollbar-color:var(--navy) var(--steel)}
 /* ---------- 19. Formulaires ---------- */
 .form-grid{display:grid;gap:16px}
 @media(min-width:640px){.form-grid{grid-template-columns:1fr 1fr}.form-grid .full{grid-column:1/-1}}
-.fld label{display:block;font-weight:700;font-size:15px;margin-bottom:6px;color:var(--navy)}
+.fld label{display:block;font-family:var(--f-display);font-weight:600;font-size:17px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px;color:var(--navy)}
 .fld label i{color:var(--orange);font-style:normal}
-.fld input,.fld select,.fld textarea{width:100%;min-height:52px;border:2px solid var(--line);border-radius:var(--r);padding:12px 14px;background:#fff;transition:border-color .2s,box-shadow .2s}
+.fld input,.fld select,.fld textarea{width:100%;min-height:54px;border:2px solid var(--line);border-radius:var(--r);padding:12px 16px;background:#fbfbfa;font-size:18px;transition:border-color .2s,box-shadow .2s}
 .fld textarea{min-height:130px;resize:vertical}
-.fld input:focus,.fld select:focus,.fld textarea:focus{outline:0;border-color:var(--navy);box-shadow:0 0 0 4px rgba(27,63,114,.12)}
+.fld input:focus,.fld select:focus,.fld textarea:focus{outline:0;background:#fff;border-color:var(--navy);box-shadow:0 0 0 4px rgba(27,63,114,.12)}
 .fld.err input,.fld.err select{border-color:var(--red)}
 .fld .msg{font-size:14px;color:var(--red);margin-top:4px;display:none}
 .fld.err .msg{display:block}
@@ -550,15 +551,19 @@ html{scrollbar-color:var(--navy) var(--steel)}
 
 /* Contact */
 .contact-grid{display:grid;gap:clamp(30px,4vw,60px)}
-@media(min-width:960px){.contact-grid{grid-template-columns:.9fr 1.1fr}}
+@media(min-width:960px){.contact-grid{grid-template-columns:.9fr 1.1fr;align-items:start}}
 .info-list{display:grid;gap:0;border-top:2px solid var(--navy)}
-.info-list div{display:grid;grid-template-columns:44px 1fr;gap:14px;padding:18px 0;border-bottom:1px solid var(--line)}
-.info-list svg{width:24px;color:var(--orange);margin-top:3px}
-.info-list dt{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--sub);font-weight:700}
-.info-list dd{margin:2px 0 0;font-size:19px;color:var(--navy);font-weight:600}
-.info-list a{text-decoration:none}.info-list a:hover{color:var(--orange)}
+.info-list>div{display:grid;grid-template-columns:52px 1fr;gap:18px;align-items:center;padding:20px 0;border-bottom:1px solid var(--line)}
+.info-list .ic{width:52px;height:52px;border-radius:var(--r);background:var(--paper);display:grid;place-items:center;color:var(--orange);transition:background .25s,color .25s}
+.info-list .ic svg{width:22px}
+.info-list>div:hover .ic{background:var(--orange);color:#fff}
+.info-list dt{font-family:var(--f-display);font-size:14px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--sub);margin:0 0 2px}
+.info-list dd{margin:0;font-size:19px;line-height:1.45;color:var(--navy);font-weight:500}
+.info-list dd.big{font-family:var(--f-display);font-weight:700;font-size:34px;line-height:1.05;letter-spacing:.01em}
+.info-list dd small{display:block;font-size:16px;color:var(--sub);font-weight:400}
+.info-list a{text-decoration:none;transition:color .2s}.info-list a:hover{color:var(--orange)}
 .map{position:relative;aspect-ratio:16/10;border-radius:var(--r);overflow:hidden;background:var(--navy-900) url(../img/flotte/camion-abe-rue-720.webp) center/cover;display:grid;place-items:center;text-align:center;color:#fff}
-.map::before{content:"";position:absolute;inset:0;background:rgba(12,29,54,.72)}
+.map::before{content:"";position:absolute;inset:0;background:rgba(12,29,54,.86)}
 .map>div{position:relative;padding:20px}
 .map iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 
