@@ -10,7 +10,9 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / 'public'
+SRC = ROOT / 'public'          # fichiers statiques sources (assets, api)
+OUT = ROOT / 'public'          # dossier de sortie (modifiable avec --out)
+BASE = ''                      # préfixe d'URL (ex. /v2 pour un aperçu)
 VERSION = '20261206'
 
 # ------------------------------------------------------------------ identité
@@ -355,12 +357,37 @@ def schema(lang):
     }, ensure_ascii=False)
 
 
+def prefix(html):
+    """Préfixe les chemins absolus internes (aperçu dans un sous-dossier) et bloque l'indexation."""
+    if not BASE:
+        return html
+    import re
+    html = re.sub(r'((?:href|src|action|data-full)=")/(?!/)', r'\1' + BASE + '/', html)
+    return html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex, nofollow">', 1)
+
+
+def copy_static():
+    """Copie assets, api et fichiers racine vers un dossier de sortie différent de public/."""
+    for item in ('assets', 'api'):
+        shutil.copytree(SRC / item, OUT / item, dirs_exist_ok=True)
+    shutil.copy2(SRC / 'favicon.ico', OUT / 'favicon.ico')
+    ht = (SRC / '.htaccess').read_text(encoding='utf-8')
+    ht = ht.replace('ErrorDocument 404 /404.html', f'ErrorDocument 404 {BASE}/404.html')
+    ht = ht.replace('  RewriteRule ^send-mail\\.php$ /soumission/ [L,R=301]\n', '')
+    ht = ht.replace('RewriteRule ^index\\.html$ / [L,R=301]', f'RewriteRule ^index\\.html$ {BASE}/ [L,R=301]')
+    ht = ht.replace('<IfModule mod_headers.c>\n', '<IfModule mod_headers.c>\n  Header always set X-Robots-Tag "noindex, nofollow"\n', 1)
+    (OUT / '.htaccess').write_text(ht, encoding='utf-8')
+
+
 def build():
+    if OUT != SRC:
+        OUT.mkdir(parents=True, exist_ok=True)
+        copy_static()
     env = Environment(loader=FileSystemLoader(str(ROOT / 'src/templates')), autoescape=select_autoescape(['html']), trim_blocks=True, lstrip_blocks=True)
     sitemap = []
     brand_dims = []
     for slug, alt in BRANDS:
-        w, h = Image.open(OUT / f'assets/img/marques/{slug}.webp').size
+        w, h = Image.open(SRC / f'assets/img/marques/{slug}.webp').size
         brand_dims.append((slug, alt, w, h))
 
     for lang in ('fr', 'en'):
@@ -372,7 +399,7 @@ def build():
         nav_children = lambda k: [{'label': r['title'], 'href': url(k) + '#' + r['id']} for r in svc[k]['rows']]
         gal = []
         for f, cat, cap, sm in GALLERY:
-            w, h = Image.open(OUT / f'assets/img/{f}{"-720" if sm else ""}.webp').size
+            w, h = Image.open(SRC / f'assets/img/{f}{"-720" if sm else ""}.webp').size
             gal.append(dict(file=f, cat=cat, cap=Lx(cap, lang), sm=sm, w=w, h=h))
         for key, p in PAGES.items():
             page = dict(key=key, title=Lx(p['title'], lang), desc=Lx(p['desc'], lang), preload=p.get('preload'), scripts=p.get('scripts'))
@@ -407,14 +434,18 @@ def build():
             if fr:
                 html = re.sub(r' (?=[:;?!»])', '\u00a0', html)
                 html = html.replace('« ', '«\u00a0')
+            html = prefix(html)
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_text(html, encoding='utf-8')
             sitemap.append(url(key))
         if fr:
             page = dict(key='home', title='Page introuvable | ABE Climatisation', desc='Page introuvable.', preload=None, scripts=None)
             ctx.update(page=page)
-            (OUT / '404.html').write_text(env.get_template('404.html').render(**ctx), encoding='utf-8')
+            (OUT / '404.html').write_text(prefix(env.get_template('404.html').render(**ctx)), encoding='utf-8')
 
+    if BASE:
+        print('OK aperçu', BASE, len(sitemap), 'pages')
+        return
     # sitemap + robots
     xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
     for key in URLS:
@@ -431,4 +462,12 @@ def build():
 
 
 if __name__ == '__main__':
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--base', default='', help='préfixe d’URL, ex. /v2')
+    ap.add_argument('--out', default='', help='dossier de sortie, ex. /tmp/v2')
+    a = ap.parse_args()
+    BASE = a.base.rstrip('/')
+    if a.out:
+        OUT = Path(a.out).resolve()
     build()

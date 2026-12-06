@@ -152,7 +152,8 @@ $sent = @mail(TO_EMAIL, $subject, $body, $headers, '-f' . FROM_EMAIL);
 
 // ---------- Enregistrement pour le CRM (si configuré) ----------
 $saved = false;
-$cfgFile = dirname(__DIR__, 2) . '/abe-config.php';   // au-dessus de public_html
+$docRoot = rtrim((string)($_SERVER['DOCUMENT_ROOT'] ?? dirname(__DIR__)), '/');
+$cfgFile = dirname($docRoot) . '/abe-config.php';   // au-dessus de public_html
 if (is_file($cfgFile)) {
     try {
         $cfg = require $cfgFile;
