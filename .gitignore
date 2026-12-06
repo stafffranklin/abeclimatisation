@@ -3,3 +3,5 @@ Thumbs.db
 *.zip
 node_modules/
 .env
+abe-config.php
+__pycache__/

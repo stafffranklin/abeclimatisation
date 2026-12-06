@@ -38,11 +38,7 @@ jobs:
           password: ${{ secrets.FTP_PASSWORD }}
           protocol: ftps
           port: 21
-          local-dir: ./
+          local-dir: ./public/
           server-dir: ./
           exclude: |
-            **/.git*
-            **/.git*/**
-            .github/**
-            README.md
-            .gitignore
+            **/.DS_Store

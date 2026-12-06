@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="nf">
+  <div>
+    <p class="code">404</p>
+    <h1 style="font-size:clamp(36px,5vw,64px);margin:10px 0 16px">Page introuvable</h1>
+    <p style="color:rgba(255,255,255,.75);max-width:46ch;margin:0 auto 28px">Cette page n’existe pas ou a été déplacée lors de la refonte du site. <span lang="en">This page does not exist or has moved.</span></p>
+    <div class="hero-actions" style="justify-content:center">
+      <a class="btn" href="/">Accueil</a>
+      <a class="btn btn--ghost" href="/en/" lang="en">English</a>
+      <a class="btn btn--ghost" href="tel:{{ site.tel }}"><svg><use href="#i-phone"/></svg>{{ site.phone }}</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

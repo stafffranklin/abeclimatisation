@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% from "partials.html" import certs_block, brands_block, cta_block with context %}
+{% block main %}
+
+<!-- Hero : texte fixe + mur de vrais chantiers qui défile -->
+<section class="hero3" aria-labelledby="t-hero">
+  <div class="w hero3-grid">
+    <div class="hero3-copy">
+      <p class="hero3-zone">{{ T('Montréal, Laval, Rive-Sud et Rive-Nord', 'Montréal, Laval, South Shore and North Shore') }}</p>
+      <h1 id="t-hero">{% if fr %}Thermopompes, chauffage et <em>climatisation</em>{% else %}Heat pumps, heating and <em>air conditioning</em>{% endif %}</h1>
+      <p class="hero3-sub">{{ T('Vente, installation, entretien et réparation pour les maisons, les immeubles et les commerces. Techniciens certifiés RBQ, CMEQ et CCQ, meilleur prix garanti par écrit.', 'Sales, installation, maintenance and repair for homes, buildings and businesses. RBQ, CMEQ and CCQ certified technicians, best price guaranteed in writing.') }}</p>
+      <div class="hero-actions">
+        <a class="btn" href="{{ url('soumission') }}">{{ T('Soumission gratuite', 'Free quote') }}</a>
+        <a class="btn btn--ghost" href="tel:{{ site.tel }}"><svg><use href="#i-phone"/></svg>{{ site.phone }}</a>
+      </div>
+      <ul class="hero3-facts">
+        <li><strong>RBQ</strong> {{ site.rbq }}</li>
+        <li><strong>24/7</strong> {{ T('urgences', 'emergencies') }}</li>
+        <li><strong>0 $</strong> {{ T('de commission', 'commission') }}</li>
+      </ul>
+    </div>
+    <div class="wall" aria-label="{{ T('Photos de nos chantiers', 'Photos from our job sites') }}">
+      <div class="wall-tilt">
+        {% for col in wall %}
+        <div class="wall-col wall-col--{{ loop.index }}">
+          <div class="wall-track">
+            {% for rep in [0,1] %}
+            {% for ph in col %}
+            <figure class="wall-card wall-card--{{ ph[2] }}"{% if rep %} aria-hidden="true"{% endif %}>
+              <img src="/assets/img/{{ ph[0] }}.webp" alt="{{ ph[1] if not rep else '' }}" loading="{{ 'eager' if loop.index < 3 and not rep else 'lazy' }}" decoding="async">
+              <figcaption>{{ ph[1] }}</figcaption>
+            </figure>
+            {% endfor %}
+            {% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="hero-stripe" aria-hidden="true"></div>
+</section>
+
+<!-- Présentation : texte + photo d'un technicien ABE -->
+<section class="sec" aria-labelledby="t-about">
+  <div class="w about">
+    <div class="prose">
+      <h2 id="t-about">{{ T('Le prix est signé par la personne qui vient chez vous', 'The price is signed by the person who visits you') }}</h2>
+      <p>{{ T('Chez ABE Climatisation, ce n’est pas un vendeur qui fait l’estimation : c’est le propriétaire. Il regarde la maison, le panneau électrique et l’endroit prévu pour l’appareil, puis il vous remet un prix écrit. Il n’y a pas de commission à payer, et le meilleur prix est garanti par écrit.', 'At ABE Climatisation, estimates are not done by a salesperson: the owner does them. He looks at the house, the electrical panel and where the unit will go, then gives you a written price. There is no commission, and the best price is guaranteed in writing.') }}</p>
+      <p>{{ T('L’équipe installe et entretient 16 marques, de GREE à Mitsubishi Electric, dans des maisons, des immeubles et des commerces. Selon le modèle, l’installation peut se faire en 48 heures. Pour une panne, un technicien répond jour et nuit, 7 jours sur 7.', 'The team installs and services 16 brands, from GREE to Mitsubishi Electric, in homes, buildings and businesses. Depending on the model, installation can be done within 48 hours. For a breakdown, a technician answers day and night, 7 days a week.') }}</p>
+      <p><a class="link" href="{{ url('realisations') }}">{{ T('Voir nos chantiers', 'See our job sites') }}</a></p>
+    </div>
+    <figure class="about-img">
+      <img src="/assets/img/realisations/technicien-installation-zephyr.webp" alt="{{ T('Technicien d’ABE Climatisation à l’installation d’une thermopompe Zephyr', 'ABE Climatisation technician installing a Zephyr heat pump') }}" loading="lazy" width="1400" height="1867">
+      <figcaption>{{ T('Installation d’une thermopompe Zephyr par un technicien ABE', 'A Zephyr heat pump installed by an ABE technician') }}</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- Services : la thermopompe en vedette, les autres en liste -->
+<section class="sec sec--paper" aria-labelledby="t-svc">
+  <div class="w">
+    <h2 id="t-svc" class="sec-title">{{ T('Ce que nous faisons', 'What we do') }}</h2>
+    <div class="svc2">
+      <a class="svc2-main" href="{{ url('thermopompes') }}">
+        <img src="/assets/img/realisations/thermopompe-gree-mur-brique-720.webp" alt="{{ T('Thermopompe GREE installée par ABE sur un mur de brique', 'GREE heat pump installed by ABE on a brick wall') }}" loading="lazy" width="720" height="960">
+        <span class="svc2-main-txt">
+          <h3>{{ T('Thermopompes murales et centrales', 'Wall-mounted and central heat pumps') }}</h3>
+          <span>{{ T('Le service le plus demandé. Un seul appareil chauffe l’hiver et climatise l’été, avec l’aide LogisVert d’Hydro-Québec.', 'Our most requested service. One unit heats in winter and cools in summer, with Hydro-Québec’s LogisVert rebate.') }}</span>
+          <b>{{ T('Voir le service', 'See the service') }}</b>
+        </span>
+      </a>
+      <ul class="svc2-list">
+        {% for s in services[1:] %}
+        <li><a href="{{ url(s.key) }}"><h3>{{ s.label }}</h3><span>{{ s.short }}</span></a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- Subventions -->
+<section class="sec" aria-labelledby="t-reb">
+  <div class="w rebate">
+    <div>
+      <h2 id="t-reb">{% if fr %}Combien <span class="nw">Hydro-Québec</span> vous verse{% else %}How much <span class="nw">Hydro-Québec</span> pays you{% endif %}</h2>
+      <p>{{ T('Avec LogisVert, l’aide dépend de la puissance de chauffage de la thermopompe, mesurée à −8 °C : 120 $ par 1 000 BTU/h pour un modèle ENERGY STAR climat froid, 50 $ pour un modèle ENERGY STAR standard. Notre estimateur fait le calcul pour votre appareil.', 'With LogisVert, the rebate depends on the heat pump’s heating capacity measured at −8 °C: $120 per 1,000 BTU/h for an ENERGY STAR cold-climate model, $50 for a standard ENERGY STAR model. Our estimator does the math for your unit.') }}</p>
+      <p>{{ T('Le reste peut être financé sur 36 mois sans intérêts avec Abode Financial.', 'The rest can be financed over 36 months with no interest through Abode Financial.') }} <a class="link" href="{{ url('financement') }}">{{ T('Le financement', 'Financing') }}</a></p>
+      <a class="btn btn--navy" href="{{ url('subventions') }}#estimateur">{{ T('Estimer mon aide', 'Estimate my rebate') }}</a>
+      <p class="ended">{{ T('Chauffez vert a pris fin le 31 mars 2026 et la CAMT n’accepte plus de demandes depuis le 31 juillet 2026.', 'Chauffez vert ended on March 31, 2026, and the federal OHPA program stopped taking applications on July 31, 2026.') }}</p>
+    </div>
+    <div class="rebate-card">
+      <p class="rebate-lbl">{{ T('Exemple : thermopompe climat froid de 24 000 BTU/h', 'Example: 24,000 BTU/h cold-climate heat pump') }}</p>
+      <p class="amount">2 880 $</p>
+      <p class="note">{{ T('Taux du guide LogisVert d’Hydro-Québec, version du 30 novembre 2026. L’admissibilité est confirmée par Hydro-Québec.', 'Rates from Hydro-Québec’s LogisVert guide, November 30, 2026 version. Eligibility is confirmed by Hydro-Québec.') }}</p>
+    </div>
+  </div>
+</section>
+
+<!-- Chantiers -->
+<section class="sec sec--paper" aria-labelledby="t-real">
+  <div class="w">
+    <div class="head--row">
+      <h2 id="t-real">{{ T('Sur nos chantiers', 'On our job sites') }}</h2>
+      <a class="link" href="{{ url('realisations') }}">{{ T('Toutes les photos', 'All photos') }}</a>
+    </div>
+    <div class="mosaic mosaic--feature">
+      {% for g in home_gallery %}
+      <a href="{{ url('realisations') }}"><img src="/assets/img/realisations/{{ g[0] }}{{ '-720' if not loop.first else '' }}.webp" alt="{{ g[1] }}" loading="lazy" width="720" height="540"><span>{{ g[1] }}</span></a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{{ certs_block() }}
+{{ brands_block() }}
+{{ cta_block() }}
+{% endblock %}

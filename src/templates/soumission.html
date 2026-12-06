@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% from "partials.html" import page_hero with context %}
+{% block main %}
+{{ page_hero(T('Demande de soumission gratuite', 'Free quote request'), T('Quatre étapes, environ deux minutes. Le propriétaire vous rappelle sous 24 h avec les questions utiles et une date de visite.', 'Four steps, about two minutes. The owner calls you back within 24 hours with the right questions and a visit date.'), '/assets/img/flotte/camion-abe-atelier.webp', T('Soumission', 'Quote'), False, '') }}
+
+<section class="sec sec--paper">
+  <div class="w split split--wide">
+    <form class="wiz" id="wiz" action="/api/demande.php" method="post" enctype="multipart/form-data" novalidate>
+      <input type="hidden" name="type" value="soumission">
+      <input type="hidden" name="langue" value="{{ lang }}">
+      <input type="hidden" name="estimation" value="">
+      <div class="hp" aria-hidden="true"><label>Site web <input type="text" name="site_web" tabindex="-1" autocomplete="off"></label></div>
+      <div class="wiz-top">
+        <ol class="wiz-steps">
+          <li class="is-on"><b>1</b><span>{{ T('Service', 'Service') }}</span></li>
+          <li><b>2</b><span>{{ T('Votre propriété', 'Your property') }}</span></li>
+          <li><b>3</b><span>{{ T('Photos', 'Photos') }}</span></li>
+          <li><b>4</b><span>{{ T('Coordonnées', 'Contact') }}</span></li>
+        </ol>
+        <div class="wiz-bar" aria-hidden="true"><i></i></div>
+      </div>
+      <div class="wiz-body">
+        <!-- Étape 1 -->
+        <fieldset class="wiz-pane is-on" data-step="1" style="border:0;padding:0;margin:0">
+          <legend class="sr-only">{{ T('Étape 1 sur 4 : service', 'Step 1 of 4: service') }}</legend>
+          <div class="estimate-pill" id="est-pill" hidden></div>
+          <h2>{{ T('De quoi avez-vous besoin ?', 'What do you need?') }}</h2>
+          <p>{{ T('Choisissez le service le plus proche ; vous pourrez préciser plus loin.', 'Pick the closest service; you can add details later.') }}</p>
+          <div class="opts">
+            {% for o in quote_services %}
+            <label class="opt"><input type="radio" name="service" value="{{ o[0] }}" required><span><strong>{{ o[1] }}</strong><small>{{ o[2] }}</small></span></label>
+            {% endfor %}
+          </div>
+          <p class="wiz-sub">{{ T('Type de demande', 'Type of request') }}</p>
+          <div class="opts" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr))">
+            {% for o in [('installation',T('Installation neuve','New installation')),('remplacement',T('Remplacement','Replacement')),('reparation',T('Réparation / panne','Repair / breakdown')),('entretien',T('Entretien','Maintenance'))] %}
+            <label class="opt"><input type="radio" name="nature" value="{{ o[0] }}"{% if loop.first %} checked{% endif %}><span><strong>{{ o[1] }}</strong></span></label>
+            {% endfor %}
+          </div>
+        </fieldset>
+
+        <!-- Étape 2 -->
+        <fieldset class="wiz-pane" data-step="2" style="border:0;padding:0;margin:0">
+          <legend class="sr-only">{{ T('Étape 2 sur 4 : votre propriété', 'Step 2 of 4: your property') }}</legend>
+          <h2>{{ T('Parlez-nous du bâtiment', 'Tell us about the building') }}</h2>
+          <p class="wiz-sub">{{ T('Type de bâtiment', 'Building type') }}</p>
+          <div class="opts" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr))">
+            {% for o in [('maison',T('Maison','House')),('condo',T('Condo','Condo')),('plex',T('Duplex / plex','Duplex / plex')),('multilogement',T('Multilogement','Multi-unit')),('commercial',T('Commerce / bureau','Commercial / office')),('industriel',T('Industriel','Industrial'))] %}
+            <label class="opt"><input type="radio" name="batiment" value="{{ o[0] }}"{% if loop.first %} checked{% endif %}><span><strong>{{ o[1] }}</strong></span></label>
+            {% endfor %}
+          </div>
+          <p class="wiz-sub">{{ T('Chauffage actuel', 'Current heating') }}</p>
+          <div class="opts" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr))">
+            {% for o in [('electrique',T('Plinthes électriques','Electric baseboards')),('fournaise-electrique',T('Fournaise électrique','Electric furnace')),('gaz',T('Gaz naturel','Natural gas')),('mazout',T('Mazout','Oil')),('thermopompe',T('Thermopompe existante','Existing heat pump')),('inconnu',T('Je ne sais pas','Not sure'))] %}
+            <label class="opt"><input type="radio" name="chauffage_actuel" value="{{ o[0] }}"{% if loop.first %} checked{% endif %}><span><strong>{{ o[1] }}</strong></span></label>
+            {% endfor %}
+          </div>
+          <p class="wiz-sub">{{ T('Quand souhaitez-vous les travaux ?', 'When would you like the work done?') }}</p>
+          <div class="opts" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr))">
+            {% for o in [('urgent',T('Urgent (panne)','Urgent (breakdown)')),('1-mois',T('D’ici un mois','Within a month')),('3-mois',T('D’ici 3 mois','Within 3 months')),('info',T('Je m’informe','Just looking'))] %}
+            <label class="opt"><input type="radio" name="delai" value="{{ o[0] }}"{% if loop.index==2 %} checked{% endif %}><span><strong>{{ o[1] }}</strong></span></label>
+            {% endfor %}
+          </div>
+        </fieldset>
+
+        <!-- Étape 3 -->
+        <fieldset class="wiz-pane" data-step="3" style="border:0;padding:0;margin:0">
+          <legend class="sr-only">{{ T('Étape 3 sur 4 : photos et détails', 'Step 3 of 4: photos and details') }}</legend>
+          <h2>{{ T('Photos et détails (facultatif)', 'Photos and details (optional)') }}</h2>
+          <p>{{ T('Une photo du panneau électrique, de l’appareil en place ou de l’endroit prévu aide le propriétaire à préparer un prix plus juste.', 'A photo of the electrical panel, the current unit or the planned location helps the owner prepare a more accurate price.') }}</p>
+          <label class="drop-zone" id="drop">
+            <svg><use href="#i-upload"/></svg>
+            <strong>{{ T('Ajouter jusqu’à 3 photos', 'Add up to 3 photos') }}</strong><br>
+            <small>{{ T('JPG, PNG ou HEIC, 8 Mo maximum chacune', 'JPG, PNG or HEIC, 8 MB max each') }}</small>
+            <input type="file" name="photos[]" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple>
+          </label>
+          <div class="thumbs" id="thumbs"></div>
+          <div class="fld" style="margin-top:20px">
+            <label for="q-msg">{{ T('Précisions', 'Details') }}</label>
+            <textarea id="q-msg" name="message" maxlength="3000" placeholder="{{ T('Ex. : superficie, nombre de pièces à climatiser, marque de l’appareil en panne…', 'E.g. floor area, number of rooms to cool, brand of the broken unit…') }}"></textarea>
+          </div>
+        </fieldset>
+
+        <!-- Étape 4 -->
+        <fieldset class="wiz-pane" data-step="4" style="border:0;padding:0;margin:0">
+          <legend class="sr-only">{{ T('Étape 4 sur 4 : coordonnées', 'Step 4 of 4: contact details') }}</legend>
+          <h2>{{ T('Où vous joindre ?', 'How can we reach you?') }}</h2>
+          <div class="form-grid" style="margin-top:20px">
+            <div class="fld"><label for="q-pre">{{ T('Prénom', 'First name') }} <i>*</i></label><input id="q-pre" name="prenom" required autocomplete="given-name" maxlength="80"><p class="msg">{{ T('Indiquez votre prénom.', 'Enter your first name.') }}</p></div>
+            <div class="fld"><label for="q-nom">{{ T('Nom', 'Last name') }}</label><input id="q-nom" name="nom" autocomplete="family-name" maxlength="80"></div>
+            <div class="fld"><label for="q-tel">{{ T('Téléphone', 'Phone') }} <i>*</i></label><input id="q-tel" name="telephone" type="tel" required autocomplete="tel" maxlength="30" inputmode="tel"><p class="msg">{{ T('Numéro à 10 chiffres.', '10-digit number.') }}</p></div>
+            <div class="fld"><label for="q-mail">{{ T('Courriel', 'Email') }} <i>*</i></label><input id="q-mail" name="courriel" type="email" required autocomplete="email" maxlength="160"><p class="msg">{{ T('Adresse courriel invalide.', 'Invalid email address.') }}</p></div>
+            <div class="fld"><label for="q-adr">{{ T('Adresse des travaux', 'Job address') }}</label><input id="q-adr" name="adresse" autocomplete="street-address" maxlength="200"></div>
+            <div class="fld"><label for="q-cp">{{ T('Code postal', 'Postal code') }}</label><input id="q-cp" name="code_postal" autocomplete="postal-code" maxlength="7"></div>
+            <label class="check full"><input type="checkbox" name="consentement" value="1" required><span>{{ T('J’accepte qu’ABE Climatisation utilise ces renseignements pour répondre à ma demande, selon la', 'I agree that ABE Climatisation may use this information to answer my request, as described in the') }} <a href="{{ url('confidentialite') }}">{{ T('politique de confidentialité', 'privacy policy') }}</a>. *</span></label>
+          </div>
+        </fieldset>
+
+        <div class="wiz-done" id="wiz-done" hidden tabindex="-1">
+          <svg><use href="#i-check"/></svg>
+          <h2>{{ T('Demande reçue', 'Request received') }}</h2>
+          <p>{{ T('Merci. Le propriétaire vous rappelle sous 24 h. Pour une panne, appelez directement le', 'Thank you. The owner will call you back within 24 hours. For a breakdown, call') }} <a href="tel:{{ site.tel }}"><strong>{{ site.phone }}</strong></a>.</p>
+        </div>
+
+        <div class="form-alert" role="alert" id="wiz-alert"></div>
+        <div class="wiz-nav" id="wiz-nav">
+          <button type="button" class="btn btn--ghost" data-prev hidden><svg><use href="#i-prev"/></svg>{{ T('Retour', 'Back') }}</button>
+          <button type="button" class="btn" data-next style="margin-left:auto">{{ T('Continuer', 'Continue') }}</button>
+          <button type="submit" class="btn" data-submit hidden style="margin-left:auto">{{ T('Envoyer ma demande', 'Send my request') }}</button>
+        </div>
+      </div>
+    </form>
+
+    <aside>
+      <h2>{{ T('Un prix écrit, signé par le propriétaire', 'A written price, signed by the owner') }}</h2>
+      <ul class="aside-list">
+        <li><svg><use href="#i-check"/></svg><span>{{ T('Réponse sous 24 h, sans engagement', 'Reply within 24 hours, no obligation') }}</span></li>
+        <li><svg><use href="#i-check"/></svg><span>{{ T('Meilleur prix garanti par écrit', 'Best price guaranteed in writing') }}</span></li>
+        <li><svg><use href="#i-check"/></svg><span>{{ T('Aucune commission : pas de vendeur intermédiaire', 'No commission: no middleman salesperson') }}</span></li>
+        <li><svg><use href="#i-check"/></svg><span>{{ T('Techniciens certifiés RBQ, CMEQ et CCQ', 'RBQ, CMEQ and CCQ certified technicians') }}</span></li>
+        <li><svg><use href="#i-check"/></svg><span>{{ T('Aide pour la demande LogisVert', 'Help with the LogisVert application') }}</span></li>
+      </ul>
+      <p>{{ T('Panne en cours ?', 'Breakdown right now?') }}</p>
+      <a class="cta-phone cta-phone--sm" href="tel:{{ site.tel }}">{{ site.phone }}</a>
+    </aside>
+  </div>
+</section>
+{% endblock %}

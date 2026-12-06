@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="{{ 'fr-CA' if fr else 'en-CA' }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ page.title }}</title>
+<meta name="description" content="{{ page.desc }}">
+<link rel="canonical" href="{{ site.domain }}{{ url(page.key) }}">
+<link rel="alternate" hreflang="fr-CA" href="{{ site.domain }}{{ url(page.key, 'fr') }}">
+<link rel="alternate" hreflang="en-CA" href="{{ site.domain }}{{ url(page.key, 'en') }}">
+<link rel="alternate" hreflang="x-default" href="{{ site.domain }}{{ url(page.key, 'fr') }}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ABE Climatisation">
+<meta property="og:title" content="{{ page.title }}">
+<meta property="og:description" content="{{ page.desc }}">
+<meta property="og:url" content="{{ site.domain }}{{ url(page.key) }}">
+<meta property="og:image" content="{{ site.domain }}/assets/img/og-abe-climatisation.jpg">
+<meta property="og:locale" content="{{ 'fr_CA' if fr else 'en_CA' }}">
+<meta name="theme-color" content="#0c1d36">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/logo/favicon-32.png?v=2">
+<link rel="apple-touch-icon" href="/assets/img/logo/apple-touch-icon.png?v=2">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+{% if page.preload %}<link rel="preload" as="image" href="{{ page.preload }}" fetchpriority="high">{% endif %}
+<link rel="stylesheet" href="/assets/css/style.css?v={{ v }}">
+<script>document.documentElement.classList.add('js')</script>
+<script type="application/ld+json">{{ schema | safe }}</script>
+</head>
+<body>
+<a class="skip" href="#main">{{ T('Aller au contenu', 'Skip to content') }}</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-phone" viewBox="0 0 24 24"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path fill="none" stroke="currentColor" stroke-width="2" d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.5" d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" d="M4 12.5l5 5L20 6.5"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M3 5h18v14H3zM3 6l9 7 9-7"/></symbol>
+  <symbol id="i-fb" viewBox="0 0 24 24"><path fill="currentColor" d="M14 8h3V4h-3c-2.8 0-4.5 1.8-4.5 4.6V11H7v4h2.5v9h4v-9h3l.5-4h-3.5V9c0-.6.4-1 1-1z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M12 11v6m0-10v.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M12 16V4m-5 5 5-5 5 5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></symbol>
+</svg>
+
+<div class="topbar">
+  <div class="w">
+    <ul>
+      <li class="hide-m"><svg><use href="#i-pin"/></svg>{{ site.address_short }}</li>
+      <li class="hide-s"><svg><use href="#i-clock"/></svg>{{ T('Lun–dim 8 h–18 h', 'Mon–Sun 8 a.m.–6 p.m.') }}</li>
+      <li class="urg">{{ T('Urgences 24 h/24, 7 j/7', '24/7 emergency service') }}</li>
+    </ul>
+    <ul>
+      <li class="rbq"><svg><use href="#i-shield"/></svg>RBQ {{ site.rbq }}</li>
+      <li class="hide-m"><a href="{{ site.facebook }}" rel="noopener" target="_blank" aria-label="Facebook ABE Climatisation"><svg><use href="#i-fb"/></svg></a></li>
+    </ul>
+  </div>
+</div>
+
+<header class="hdr">
+  <div class="w">
+    <a class="brand" href="{{ url('home') }}" aria-label="{{ T('ABE Climatisation, accueil', 'ABE Climatisation, home') }}">
+      <img src="/assets/img/logo/abe-climatisation-logo.webp" alt="ABE Climatisation Inc." width="560" height="111">
+    </a>
+    <nav class="nav" aria-label="{{ T('Navigation principale', 'Main navigation') }}">
+      <ul>
+        {% for item in nav %}
+        <li>
+          <a href="{{ item.href }}"{% if item.active %} aria-current="page"{% endif %}>{{ item.label }}{% if item.children %}<svg class="chev"><use href="#i-chev"/></svg>{% endif %}</a>
+          {% if item.children %}
+          <ul class="drop">{% for c in item.children %}<li><a href="{{ c.href }}">{{ c.label }}</a></li>{% endfor %}</ul>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    </nav>
+    <div class="hdr-cta">
+      <a class="hdr-phone" href="tel:{{ site.tel }}"><span class="ico"><svg><use href="#i-phone"/></svg></span><span><small>{{ T('Appelez-nous', 'Call us') }}</small><strong>{{ site.phone }}</strong></span></a>
+      <a class="btn btn--sm" href="{{ url('soumission') }}">{{ T('Soumission gratuite', 'Free quote') }}</a>
+      <a class="lang" href="{{ url(page.key, 'en' if fr else 'fr') }}" hreflang="{{ 'en-CA' if fr else 'fr-CA' }}" lang="{{ 'en' if fr else 'fr' }}" aria-label="{{ 'English version' if fr else 'Version française' }}">{{ 'EN' if fr else 'FR' }}</a>
+      <button class="burger" aria-expanded="false" aria-controls="mnav" aria-label="{{ T('Ouvrir le menu', 'Open menu') }}"><span></span></button>
+    </div>
+  </div>
+</header>
+
+<div class="mnav" id="mnav" aria-hidden="true">
+  <ul>
+    <li><a href="{{ url('home') }}">{{ T('Accueil', 'Home') }}</a></li>
+    {% for item in nav %}
+    <li>
+      {% if item.children %}
+      <details><summary>{{ item.label }}<svg><use href="#i-chev"/></svg></summary>
+        <ul><li><a href="{{ item.href }}">{{ item.label }} : {{ T('vue d’ensemble', 'overview') }}</a></li>{% for c in item.children %}<li><a href="{{ c.href }}">{{ c.label }}</a></li>{% endfor %}</ul>
+      </details>
+      {% else %}<a href="{{ item.href }}">{{ item.label }}</a>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  <div class="mnav-foot">
+    <a class="btn" href="tel:{{ site.tel }}"><svg><use href="#i-phone"/></svg>{{ site.phone }}</a>
+    <a class="btn btn--light" href="{{ url('soumission') }}">{{ T('Soumission gratuite', 'Free quote') }}</a>
+    <p>{{ site.address }} · RBQ {{ site.rbq }}</p>
+  </div>
+</div>
+
+<main id="main">
+{% block main %}{% endblock %}
+</main>
+
+<footer class="foot">
+  <div class="w">
+    <div class="foot-grid">
+      <div>
+        <a class="foot-logo" href="{{ url('home') }}"><img src="/assets/img/logo/abe-climatisation-logo.webp" alt="ABE Climatisation Inc." width="560" height="111" loading="lazy"></a>
+        <p>{{ T('Thermopompes, climatisation, chauffage, qualité de l’air et réfrigération à Montréal, Laval, sur la Rive-Sud et la Rive-Nord.', 'Heat pumps, air conditioning, heating, indoor air quality and refrigeration in Montréal, Laval, the South Shore and the North Shore.') }}</p>
+        <a class="ph" href="tel:{{ site.tel }}">{{ site.phone }}</a>
+        <div class="social">
+          <a href="{{ site.facebook }}" rel="noopener" target="_blank" aria-label="Facebook"><svg><use href="#i-fb"/></svg></a>
+          <a href="mailto:{{ site.email }}" aria-label="{{ T('Courriel', 'Email') }}"><svg><use href="#i-mail"/></svg></a>
+        </div>
+      </div>
+      <div>
+        <h2>{{ T('Services', 'Services') }}</h2>
+        <ul>
+          <li><a href="{{ url('thermopompes') }}">{{ T('Thermopompes', 'Heat pumps') }}</a></li>
+          <li><a href="{{ url('climatisation') }}">{{ T('Climatisation', 'Air conditioning') }}</a></li>
+          <li><a href="{{ url('chauffage') }}">{{ T('Chauffage', 'Heating') }}</a></li>
+          <li><a href="{{ url('air') }}">{{ T('Qualité de l’air', 'Indoor air quality') }}</a></li>
+          <li><a href="{{ url('refrigeration') }}">{{ T('Réfrigération commerciale', 'Commercial refrigeration') }}</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>{{ T('Aide et paiement', 'Rebates and payment') }}</h2>
+        <ul>
+          <li><a href="{{ url('subventions') }}#estimateur">{{ T('Estimer ma subvention LogisVert', 'Estimate my LogisVert rebate') }}</a></li>
+          <li><a href="{{ url('subventions') }}">{{ T('Subventions', 'Rebates') }}</a></li>
+          <li><a href="{{ url('financement') }}">{{ T('Financement sur 36 mois', '36-month financing') }}</a></li>
+          <li><a href="{{ url('realisations') }}">{{ T('Réalisations', 'Projects') }}</a></li>
+          <li><a href="{{ url('soumission') }}">{{ T('Soumission gratuite', 'Free quote') }}</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>{{ T('Nous joindre', 'Contact') }}</h2>
+        <ul>
+          <li>{{ site.address_l1 }}<br>{{ site.address_l2 }}</li>
+          <li>{{ T('Lun–dim : 8 h à 18 h', 'Mon–Sun: 8 a.m. to 6 p.m.') }}<br>{{ T('Urgences : 24 h/24, 7 j/7', 'Emergencies: 24/7') }}</li>
+          <li><a href="mailto:{{ site.email }}">{{ site.email }}</a></li>
+          <li>{{ T('Licence RBQ', 'RBQ licence') }} {{ site.rbq }}</li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bot">
+      <span>© <span data-year>2026</span> ABE Climatisation Inc. · <a href="{{ url('confidentialite') }}">{{ T('Politique de confidentialité', 'Privacy policy') }}</a></span>
+      <span>{{ T('Site réalisé par', 'Website by') }} <a href="https://www.tagvolt.com" rel="noopener" target="_blank">TagVolt Agency</a></span>
+    </div>
+  </div>
+</footer>
+
+<div class="callbar" aria-label="{{ T('Actions rapides', 'Quick actions') }}">
+  <a class="btn btn--navy" href="tel:{{ site.tel }}"><svg><use href="#i-phone"/></svg>{{ T('Appeler', 'Call') }}</a>
+  <a class="btn" href="{{ url('soumission') }}">{{ T('Soumission', 'Quote') }}</a>
+</div>
+
+<script src="/assets/js/main.js?v={{ v }}" defer></script>
+{% for s in page.scripts or [] %}<script src="/assets/js/{{ s }}?v={{ v }}" defer></script>
+{% endfor %}
+</body>
+</html>
