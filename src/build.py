@@ -13,16 +13,16 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / 'public'          # fichiers statiques sources (assets, api)
 OUT = ROOT / 'public'          # dossier de sortie (modifiable avec --out)
 BASE = ''                      # préfixe d'URL (ex. /v2 pour un aperçu)
-VERSION = '20261206b'
+VERSION = '20261206c'
 
 # ------------------------------------------------------------------ identité
 SITE = dict(
     domain='https://www.abeclimatisation.com',
     phone='438 938-8530', tel='+14389388530',
     email='info@abeclimatisation.com',
-    address='6245, boulevard Métropolitain Est, Montréal (Québec) H1P 1X7',
+    address='6245, boulevard Métropolitain Est, Montréal (Québec) H1P 1X7',
     address_short='6245, boul. Métropolitain Est, Montréal',
-    address_l1='6245, boulevard Métropolitain Est', address_l2='Montréal (Québec) H1P 1X7',
+    address_l1='6245, boulevard Métropolitain Est', address_l2='Montréal (Québec) H1P 1X7',
     rbq='5747-7218-01',
     facebook='https://www.facebook.com/AbeClimatisation/',
     abode='https://abodefinancial.com/fr/quebec-partner/abe-climatisation-inc/',
@@ -150,7 +150,7 @@ SERVICES = {
          (('À quelle fréquence nettoyer un climatiseur mural ?', 'How often should a wall unit be cleaned?'), ('Une fois par an pour un usage normal. Les filtres, eux, se nettoient toutes les quelques semaines pendant la saison.', 'Once a year for normal use. The filters themselves should be cleaned every few weeks during the season.')),
          (('Climatiseur ou thermopompe ?', 'Air conditioner or heat pump?'), ('Une thermopompe fait les deux : elle climatise l’été et chauffe l’hiver, et elle est admissible à LogisVert. Pour un usage d’été seulement, un climatiseur peut suffire.', 'A heat pump does both: it cools in summer, heats in winter and qualifies for LogisVert. For summer-only use, an air conditioner can be enough.'))],
     brands=True,
-    cta_title=('Prêt avant la prochaine vague de chaleur', 'Ready before the next heat wave'),
+    cta_title=('Faites installer avant l’été', 'Get installed before summer'),
  ),
  'chauffage': dict(
     label=('Chauffage', 'Heating'),

@@ -14,7 +14,7 @@
     </div>
     <div class="gal">
       {% for g in gallery %}
-      <figure data-cat="{{ g.cat }}" data-full="/assets/img/{{ g.file }}.webp" data-rv>
+      <figure data-cat="{{ g.cat }}" data-full="/assets/img/{{ g.file }}.webp">
         <button class="gal-btn" type="button" aria-label="{{ T('Agrandir : ', 'Enlarge: ') }}{{ g.cap }}"><img src="/assets/img/{{ g.file }}{{ '-720' if g.sm else '' }}.webp" alt="{{ g.cap }}" loading="lazy" width="{{ g.w }}" height="{{ g.h }}"></button>
         <figcaption>{{ g.cap }}</figcaption>
       </figure>
@@ -31,5 +31,5 @@
   <button class="lb-n" type="button" aria-label="{{ T('Photo suivante', 'Next photo') }}"><svg><use href="#i-next"/></svg></button>
 </div>
 
-{{ cta_block(T('Votre projet sera le prochain', 'Your project could be next')) }}
+{{ cta_block(T('Demandez un prix pour votre projet', 'Ask for a price on your project')) }}
 {% endblock %}

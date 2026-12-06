@@ -164,8 +164,6 @@
   <a class="btn" href="{{ url('soumission') }}">{{ T('Soumission', 'Quote') }}</a>
 </div>
 
-<script src="/assets/js/vendor/gsap.min.js" defer></script>
-<script src="/assets/js/vendor/ScrollTrigger.min.js" defer></script>
 <script src="/assets/js/main.js?v={{ v }}" defer></script>
 {% for s in page.scripts or [] %}<script src="/assets/js/{{ s }}?v={{ v }}" defer></script>
 {% endfor %}

@@ -3,60 +3,49 @@
 {% macro steps_block() %}
 <section class="sec" aria-labelledby="t-steps">
   <div class="w">
-    <div class="head head--split">
-      <div>
-        <p class="kicker" data-rv>{{ T('Comment ça se passe', 'How it works') }}</p>
-        <h2 id="t-steps" data-rv>{{ T('De votre appel à l’installation', 'From your call to installation') }}</h2>
-      </div>
-      <p class="lead" data-rv>{{ T('Le propriétaire fait lui-même les estimations : vous parlez à la personne qui signe le prix, sans vendeur à commission entre vous et le chantier.', 'The owner does every estimate himself: you deal with the person who signs the price, with no commissioned salesperson in between.') }}</p>
+    <div class="head">
+      <h2 id="t-steps">{{ T('De votre appel à l’installation', 'From your call to installation') }}</h2>
+      <p class="lead">{{ T('Le propriétaire fait lui-même les estimations : vous parlez à la personne qui signe le prix, sans vendeur à commission entre vous et le chantier.', 'The owner does every estimate himself: you deal with the person who signs the price, with no commissioned salesperson in between.') }}</p>
     </div>
-    <div class="steps">
-      <div class="steps-line" aria-hidden="true"><i></i></div>
-      <div class="step"><span class="step-n">1</span><h3>{{ T('Appel ou demande', 'Call or request') }}</h3><p>{{ T('Vous appelez au 438 938-8530 ou remplissez la soumission en ligne. Réponse sous 24 h.', 'Call 438 938-8530 or fill in the online quote form. We reply within 24 hours.') }}</p></div>
-      <div class="step"><span class="step-n">2</span><h3>{{ T('Visite et prix écrit', 'Visit and written price') }}</h3><p>{{ T('Le propriétaire évalue votre maison ou votre bâtiment et vous remet un prix garanti par écrit.', 'The owner assesses your home or building and gives you a written, guaranteed price.') }}</p></div>
-      <div class="step"><span class="step-n">3</span><h3>{{ T('Installation certifiée', 'Certified installation') }}</h3><p>{{ T('Nos techniciens détenteurs des cartes CCQ installent l’équipement. Délai possible de 48 h selon le modèle.', 'Our CCQ-carded technicians install the equipment. Installation can be done within 48 hours depending on the model.') }}</p></div>
-      <div class="step"><span class="step-n">4</span><h3>{{ T('Subvention et suivi', 'Rebate and follow-up') }}</h3><p>{{ T('On vous remet les documents utiles pour LogisVert et on reste joignables pour l’entretien.', 'We give you the paperwork needed for LogisVert and stay reachable for maintenance.') }}</p></div>
-    </div>
+    <ol class="steps">
+      <li class="step"><span class="step-n">1</span><h3>{{ T('Appel ou demande en ligne', 'Call or online request') }}</h3><p>{{ T('Au 438 938-8530 ou par la soumission en ligne. Réponse sous 24 h.', 'At 438 938-8530 or through the online quote form. Reply within 24 hours.') }}</p></li>
+      <li class="step"><span class="step-n">2</span><h3>{{ T('Visite et prix écrit', 'Visit and written price') }}</h3><p>{{ T('Le propriétaire évalue votre maison ou votre bâtiment et vous remet un prix garanti par écrit.', 'The owner assesses your home or building and gives you a written, guaranteed price.') }}</p></li>
+      <li class="step"><span class="step-n">3</span><h3>{{ T('Installation', 'Installation') }}</h3><p>{{ T('Par nos techniciens titulaires des cartes CCQ, dans un délai possible de 48 h selon le modèle.', 'By our CCQ-carded technicians, possibly within 48 hours depending on the model.') }}</p></li>
+      <li class="step"><span class="step-n">4</span><h3>{{ T('Subvention et suivi', 'Rebate and follow-up') }}</h3><p>{{ T('On vous remet les documents utiles pour LogisVert et on reste joignables pour l’entretien.', 'We give you the paperwork needed for LogisVert and stay reachable for maintenance.') }}</p></li>
+    </ol>
   </div>
 </section>
 {% endmacro %}
 
 {% macro certs_block() %}
 <section class="sec sec--navy" aria-labelledby="t-certs">
-  <div class="w">
-    <div class="head head--split">
-      <div>
-        <p class="kicker" data-rv>{{ T('Permis et adhésions', 'Licences and memberships') }}</p>
-        <h2 id="t-certs" data-rv>{{ T('Tous les permis requis pour installer', 'Every licence required to install') }}</h2>
-      </div>
-      <p class="lead" data-rv>{{ T('Une thermopompe touche à l’électricité, à la réfrigération et au bâtiment. ABE détient les licences pour chacun de ces travaux.', 'A heat pump involves electrical, refrigeration and building work. ABE holds the licences for each of them.') }}</p>
+  <div class="w certs-wrap">
+    <div class="head">
+      <h2 id="t-certs">{{ T('Licences et adhésions', 'Licences and memberships') }}</h2>
+      <p class="lead">{{ T('Une thermopompe touche à l’électricité, à la réfrigération et au bâtiment. ABE détient les licences pour chacun de ces travaux.', 'A heat pump involves electrical, refrigeration and building work. ABE holds the licences for each of them.') }}</p>
     </div>
-    <div class="certs">
-      <article class="cert" data-tilt data-rv><span class="tag">{{ T('Licence', 'Licence') }}</span><abbr title="Régie du bâtiment du Québec">RBQ</abbr><h3>Régie du bâtiment du Québec</h3><p>{{ T('Licence d’entrepreneur', 'Contractor licence') }} {{ site.rbq }}</p></article>
-      <article class="cert" data-tilt data-rv><span class="tag">{{ T('Certifié', 'Certified') }}</span><abbr title="Corporation des maîtres électriciens du Québec">CMEQ</abbr><h3>Corporation des maîtres électriciens du Québec</h3><p>{{ T('Travaux électriques conformes', 'Code-compliant electrical work') }}</p></article>
-      <article class="cert" data-tilt data-rv><span class="tag">{{ T('Membre', 'Member') }}</span><abbr title="Commission de la construction du Québec">CCQ</abbr><h3>Commission de la construction du Québec</h3><p>{{ T('Techniciens titulaires des cartes de compétence', 'Technicians hold competency cards') }}</p></article>
-      <article class="cert" data-tilt data-rv><span class="tag">{{ T('Membre', 'Member') }}</span><abbr title="Association des professionnels de la construction et de l’habitation du Québec">APCHQ</abbr><h3>Association des professionnels de la construction et de l’habitation du Québec</h3><p>{{ T('Normes de qualité de l’association', 'Association quality standards') }}</p></article>
-      <article class="cert" data-tilt data-rv><span class="tag">{{ T('Membre', 'Member') }}</span><abbr title="Corporation de la construction et des travaux artisanaux francophones">CCTAF</abbr><h3>Corporation de la construction et des travaux artisanaux francophones</h3><p>{{ T('Membre actif', 'Active member') }}</p></article>
-      <article class="cert" data-tilt data-rv><span class="tag">{{ T('Certifié', 'Certified') }}</span><abbr title="Novoclimat 2.0">NOVO</abbr><h3>Novoclimat 2.0</h3><p>{{ T('Certification en efficacité énergétique', 'Energy-efficiency certification') }}</p></article>
-    </div>
+    <dl class="certs">
+      <div><dt>RBQ</dt><dd><strong>Régie du bâtiment du Québec</strong>{{ T('Licence d’entrepreneur', 'Contractor licence') }} {{ site.rbq }}</dd></div>
+      <div><dt>CMEQ</dt><dd><strong>Corporation des maîtres électriciens du Québec</strong>{{ T('Travaux électriques conformes', 'Code-compliant electrical work') }}</dd></div>
+      <div><dt>CCQ</dt><dd><strong>Commission de la construction du Québec</strong>{{ T('Techniciens titulaires des cartes de compétence', 'Technicians hold competency cards') }}</dd></div>
+      <div><dt>APCHQ</dt><dd><strong>Association des professionnels de la construction et de l’habitation du Québec</strong>{{ T('Membre', 'Member') }}</dd></div>
+      <div><dt>CCTAF</dt><dd><strong>Corporation de la construction et des travaux artisanaux francophones</strong>{{ T('Membre', 'Member') }}</dd></div>
+      <div><dt>Novoclimat</dt><dd><strong>Novoclimat 2.0</strong>{{ T('Certification en efficacité énergétique', 'Energy-efficiency certification') }}</dd></div>
+    </dl>
   </div>
 </section>
 {% endmacro %}
 
 {% macro brands_block() %}
 <section class="brands" aria-labelledby="t-brands">
-  <div class="w brands-head">
-    <h2 id="t-brands">{{ T('16 marques installées et entretenues', '16 brands installed and serviced') }}</h2>
-    <p>{{ T('Meilleur prix garanti par écrit, peu importe la marque.', 'Best price guaranteed in writing, whatever the brand.') }}</p>
-  </div>
-  <div class="marquee" aria-label="{{ T('Marques', 'Brands') }}">
-    <div class="marquee-track">
-      {% for rep in [0,1] %}
-      <ul{% if rep %} aria-hidden="true"{% endif %}>
-        {% for b in brands %}<li><img src="/assets/img/marques/{{ b[0] }}.webp" alt="{{ b[1] if not rep else '' }}" width="{{ b[2] }}" height="{{ b[3] }}" loading="lazy"></li>{% endfor %}
-      </ul>
-      {% endfor %}
+  <div class="w">
+    <div class="head head--row">
+      <h2 id="t-brands">{{ T('Les marques que nous installons', 'Brands we install') }}</h2>
+      <p>{{ T('Meilleur prix garanti par écrit, peu importe la marque.', 'Best price guaranteed in writing, whatever the brand.') }}</p>
     </div>
+    <ul class="brand-grid">
+      {% for b in brands %}<li><img src="/assets/img/marques/{{ b[0] }}.webp" alt="{{ b[1] }}" width="{{ b[2] }}" height="{{ b[3] }}" loading="lazy"></li>{% endfor %}
+    </ul>
   </div>
 </section>
 {% endmacro %}
@@ -64,18 +53,12 @@
 {% macro fin_block() %}
 <section class="sec sec--tight" aria-labelledby="t-fin">
   <div class="w">
-    <div class="fin" data-rv>
+    <div class="fin">
       <div>
-        <p class="kicker" style="color:#fff">{{ T('Financement avec Abode Financial', 'Financing with Abode Financial') }}</p>
-        <h2 id="t-fin">{{ T('36 mois sans intérêts et sans paiement', '36 months, no interest, no payments') }}</h2>
-        <ul>
-          <li><svg><use href="#i-check"/></svg>{{ T('Demande et approbation en ligne', 'Online application and approval') }}</li>
-          <li><svg><use href="#i-check"/></svg>{{ T('Report de paiement possible', 'Payment deferral available') }}</li>
-          <li><svg><use href="#i-check"/></svg>{{ T('Valable sur tous nos services', 'Valid on all our services') }}</li>
-        </ul>
-        <a class="btn btn--light" href="{{ url('financement') }}">{{ T('Voir le financement', 'See financing') }}<svg><use href="#i-arrow"/></svg></a>
+        <h2 id="t-fin">{{ T('Financement sur 36 mois, sans intérêts', '36-month financing, no interest') }}</h2>
+        <p>{{ T('Avec Abode Financial : sans paiement pendant 36 mois, demande et réponse en ligne, valable sur tous nos services.', 'With Abode Financial: no payments for 36 months, online application and answer, valid on all our services.') }}</p>
       </div>
-      <p class="big" aria-hidden="true">0 %<small>{{ T('d’intérêt, 36 mois', 'interest, 36 months') }}</small></p>
+      <a class="btn btn--light" href="{{ url('financement') }}">{{ T('Voir le financement', 'See financing') }}</a>
     </div>
   </div>
 </section>
@@ -83,25 +66,22 @@
 
 {% macro cta_block(title=None) %}
 <section class="cta-final sec" aria-labelledby="t-cta">
-  <img class="bg" src="/assets/img/flotte/camion-abe-rue.webp" alt="" loading="lazy" width="1600" height="1200">
   <div class="w">
     <div>
-      <p class="kicker" data-rv>{{ T('Soumission gratuite, réponse sous 24 h', 'Free quote, reply within 24 hours') }}</p>
-      <h2 id="t-cta" data-rv>{{ title or T('Parlez directement au propriétaire', 'Talk directly to the owner') }}</h2>
-      <a class="cta-phone" href="tel:{{ site.tel }}" data-rv>{{ site.phone }}</a>
-      <div class="hero-actions" data-rv>
-        <a class="btn" href="{{ url('soumission') }}">{{ T('Demander ma soumission', 'Request my quote') }}<svg><use href="#i-arrow"/></svg></a>
+      <h2 id="t-cta">{{ title or T('Parlez directement au propriétaire', 'Talk directly to the owner') }}</h2>
+      <p class="lead">{{ T('Soumission gratuite, réponse sous 24 h.', 'Free quote, reply within 24 hours.') }}</p>
+      <a class="cta-phone" href="tel:{{ site.tel }}">{{ site.phone }}</a>
+      <div class="hero-actions">
+        <a class="btn" href="{{ url('soumission') }}">{{ T('Demander ma soumission', 'Request my quote') }}</a>
         <a class="btn btn--ghost" href="{{ url('subventions') }}#estimateur">{{ T('Estimer ma subvention', 'Estimate my rebate') }}</a>
       </div>
     </div>
-    <div class="cta-box" data-rv>
-      <dl>
-        <div><dt>{{ T('Adresse', 'Address') }}</dt><dd>{{ site.address }}</dd></div>
-        <div><dt>{{ T('Heures', 'Hours') }}</dt><dd>{{ T('Lun–dim, 8 h à 18 h · urgences 24 h/24', 'Mon–Sun, 8 a.m.–6 p.m. · 24/7 emergencies') }}</dd></div>
-        <div><dt>{{ T('Territoire', 'Service area') }}</dt><dd>{{ T('Montréal, Laval, Rive-Sud, Rive-Nord', 'Montréal, Laval, South Shore, North Shore') }}</dd></div>
-        <div><dt>{{ T('Licence', 'Licence') }}</dt><dd>RBQ {{ site.rbq }}</dd></div>
-      </dl>
-    </div>
+    <dl class="cta-box">
+      <div><dt>{{ T('Adresse', 'Address') }}</dt><dd>{{ site.address }}</dd></div>
+      <div><dt>{{ T('Heures', 'Hours') }}</dt><dd>{{ T('Lun–dim, 8 h à 18 h · urgences 24 h/24', 'Mon–Sun, 8 a.m.–6 p.m. · 24/7 emergencies') }}</dd></div>
+      <div><dt>{{ T('Territoire', 'Service area') }}</dt><dd>{{ T('Montréal, Laval, Rive-Sud, Rive-Nord', 'Montréal, Laval, South Shore, North Shore') }}</dd></div>
+      <div><dt>{{ T('Licence', 'Licence') }}</dt><dd>RBQ {{ site.rbq }}</dd></div>
+    </dl>
   </div>
 </section>
 {% endmacro %}
@@ -115,11 +95,10 @@
     <p class="lead">{{ lead }}</p>
     {% if actions %}
     <div class="phero-actions">
-      <a class="btn" href="{{ url('soumission') }}">{{ T('Soumission gratuite', 'Free quote') }}<svg><use href="#i-arrow"/></svg></a>
+      <a class="btn" href="{{ url('soumission') }}">{{ T('Soumission gratuite', 'Free quote') }}</a>
       <a class="btn btn--ghost" href="tel:{{ site.tel }}"><svg><use href="#i-phone"/></svg>{{ site.phone }}</a>
     </div>
     {% endif %}
   </div>
-  <div class="livery" aria-hidden="true"><span class="l1" style="background:#fff;clip-path:polygon(0 100%,100% 20%,100% 100%)"></span></div>
 </section>
 {% endmacro %}

@@ -7,21 +7,11 @@
   <div class="hero-grid">
     <div class="hero-copy">
       <div class="inner">
-        <p class="hero-zone">Montréal <i></i> Laval <i></i> {{ T('Rive-Sud', 'South Shore') }} <i></i> {{ T('Rive-Nord', 'North Shore') }}</p>
-        <h1 id="t-hero">
-          {% if fr %}
-          <span class="ln"><span>Thermopompes,</span></span>
-          <span class="ln"><span>chauffage et</span></span>
-          <span class="ln"><span><em>climatisation</em></span></span>
-          {% else %}
-          <span class="ln"><span>Heat pumps,</span></span>
-          <span class="ln"><span>heating and</span></span>
-          <span class="ln"><span><em>air conditioning</em></span></span>
-          {% endif %}
-        </h1>
+        <p class="hero-zone">{{ T('Montréal, Laval, Rive-Sud et Rive-Nord', 'Montréal, Laval, South Shore and North Shore') }}</p>
+        <h1 id="t-hero">{% if fr %}Thermopompes, chauffage et <em>climatisation</em>{% else %}Heat pumps, heating and <em>air conditioning</em>{% endif %}</h1>
         <p class="hero-sub">{{ T('Le propriétaire fait lui-même votre estimation et signe un prix garanti par écrit. Installation par des techniciens certifiés RBQ, CMEQ et CCQ, de la maison unifamiliale au grand chantier commercial.', 'The owner prepares your estimate himself and signs a written price guarantee. Installation by RBQ, CMEQ and CCQ certified technicians, from single-family homes to large commercial job sites.') }}</p>
         <div class="hero-actions">
-          <a class="btn" href="{{ url('soumission') }}">{{ T('Soumission gratuite', 'Free quote') }}<svg><use href="#i-arrow"/></svg></a>
+          <a class="btn" href="{{ url('soumission') }}">{{ T('Soumission gratuite', 'Free quote') }}</a>
           <a class="btn btn--ghost" href="tel:{{ site.tel }}"><svg><use href="#i-phone"/></svg>{{ site.phone }}</a>
         </div>
       </div>
@@ -35,52 +25,34 @@
   <div class="hero-stripe" aria-hidden="true"></div>
 </section>
 
-<!-- ================= CHIFFRES ================= -->
-<section class="stats" aria-label="{{ T('ABE en chiffres', 'ABE in numbers') }}">
+<!-- ================= FAITS ================= -->
+<section class="stats" aria-label="{{ T('ABE en bref', 'ABE at a glance') }}">
   <div class="w">
     <ul>
-      <li><strong><span data-count="16">16</span><sup>+</sup></strong><span>{{ T('marques installées et entretenues', 'brands installed and serviced') }}</span></li>
-      <li><strong><span data-count="48">48</span><sup>h</sup></strong><span>{{ T('délai d’installation possible', 'possible installation lead time') }}</span></li>
-      <li><strong>24<sup>/7</sup></strong><span>{{ T('service d’urgence pour les pannes', 'emergency service for breakdowns') }}</span></li>
-      <li><strong><span data-count="0">0</span><sup>$</sup></strong><span>{{ T('de commission : vous traitez avec le propriétaire', 'commission: you deal with the owner') }}</span></li>
+      <li><strong>16</strong><span>{{ T('marques installées et entretenues', 'brands installed and serviced') }}</span></li>
+      <li><strong>48 h</strong><span>{{ T('délai d’installation possible', 'possible installation lead time') }}</span></li>
+      <li><strong>24/7</strong><span>{{ T('service d’urgence pour les pannes', 'emergency service for breakdowns') }}</span></li>
+      <li><strong>0 $</strong><span>{{ T('de commission : vous traitez avec le propriétaire', 'commission: you deal with the owner') }}</span></li>
     </ul>
+    <p class="zones"><strong>{{ T('Territoire desservi :', 'Service area:') }}</strong> {{ zones | join(', ') }}</p>
   </div>
 </section>
-
-<!-- ================= ZONES ================= -->
-<div class="marquee" aria-label="{{ T('Territoire desservi', 'Service area') }}">
-  <div class="marquee-track">
-    {% for rep in [0,1] %}
-    <ul{% if rep %} aria-hidden="true"{% endif %}>
-      {% for z in zones %}<li>{{ z }}</li>{% endfor %}
-    </ul>
-    {% endfor %}
-  </div>
-</div>
 
 <!-- ================= SERVICES ================= -->
 <section class="sec" aria-labelledby="t-svc">
   <div class="w">
-    <div class="head head--split">
-      <div>
-        <p class="kicker" data-rv><b>01</b> {{ T('Services', 'Services') }}</p>
-        <h2 id="t-svc" data-rv>{{ T('Résidentiel, commercial et industriel', 'Residential, commercial and industrial') }}</h2>
-      </div>
-      <p class="lead" data-rv>{{ T('Vente, installation, entretien et réparation. La même équipe s’occupe de la thermopompe d’un bungalow et de la chambre froide d’un supermarché.', 'Sales, installation, maintenance and repair. The same team handles a bungalow heat pump and a supermarket walk-in cooler.') }}</p>
+    <div class="head">
+      <h2 id="t-svc">{{ T('Nos services', 'Our services') }}</h2>
+      <p class="lead">{{ T('Vente, installation, entretien et réparation, en résidentiel, commercial et industriel. La même équipe s’occupe de la thermopompe d’un bungalow et de la chambre froide d’un supermarché.', 'Sales, installation, maintenance and repair for residential, commercial and industrial clients. The same team handles a bungalow heat pump and a supermarket walk-in cooler.') }}</p>
     </div>
-    <div class="svc" data-rv>
+    <div class="svc-grid">
       {% for s in services %}
-      <a class="svc-item" href="{{ url(s.key) }}">
-        <img src="{{ s.img }}" alt="" loading="lazy" width="720" height="540">
-        <div class="svc-body">
-          <span class="svc-num">{{ '%02d' % loop.index }}</span>
+      <a class="svc-card{{ ' svc-card--main' if loop.first else '' }}" href="{{ url(s.key) }}">
+        <span class="svc-img"><img src="{{ s.img }}" alt="" loading="lazy" width="720" height="540"></span>
+        <span class="svc-txt">
           <h3>{{ s.label }}</h3>
-          <div class="svc-more"><div>
-            <p>{{ s.short }}</p>
-            <ul>{% for t in s.tags %}<li>{{ t }}</li>{% endfor %}</ul>
-            <span class="svc-go">{{ T('Voir le service', 'See service') }}<svg><use href="#i-arrow"/></svg></span>
-          </div></div>
-        </div>
+          <span>{{ s.short }}</span>
+        </span>
       </a>
       {% endfor %}
     </div>
@@ -92,21 +64,22 @@
   <div class="w">
     <div class="seasons-grid">
       <div>
-        <p class="kicker" data-rv><b>02</b> {{ T('Une machine, quatre saisons', 'One unit, four seasons') }}</p>
-        <h2 id="t-seasons" data-rv>{{ T('Une seule machine pour toute l’année', 'One unit for the whole year') }}</h2>
-        <div class="temp-read" aria-hidden="true"><span data-temp>-5</span><sup>°C</sup></div>
-        <p class="temp-mode" data-mode><i></i><span></span></p>
+        <h2 id="t-seasons">{{ T('Une seule machine pour toute l’année', 'One unit for the whole year') }}</h2>
+        <p class="lead">{{ T('Glissez la température extérieure pour voir ce que fait la thermopompe.', 'Slide the outdoor temperature to see what the heat pump does.') }}</p>
+        <div class="temp-box">
+          <div class="temp-read" aria-hidden="true"><span data-temp>−5</span> °C</div>
+          <p class="temp-mode" data-mode><i></i><span></span></p>
+        </div>
         <p class="temp-text" data-text aria-live="polite"></p>
         <div class="range">
           <label class="sr-only" for="temp">{{ T('Température extérieure', 'Outdoor temperature') }}</label>
           <input id="temp" type="range" min="-30" max="35" step="1" value="-5">
-          <div class="range-scale" aria-hidden="true"><span>-30 °C</span><span>0 °C</span><span>+35 °C</span></div>
+          <div class="range-scale" aria-hidden="true"><span>−30 °C</span><span>0 °C</span><span>+35 °C</span></div>
         </div>
         <p class="seasons-note">{{ T('Illustration générale. La performance réelle dépend du modèle choisi et de votre maison ; on vous l’indique lors de la visite.', 'General illustration. Actual performance depends on the model and your home; we tell you during the visit.') }}</p>
       </div>
-      <figure class="seasons-unit" data-rv>
+      <figure class="seasons-unit">
         <img src="/assets/img/realisations/thermopompe-gree-hiver-mur.webp" alt="{{ T('Thermopompe GREE installée par ABE, en hiver', 'GREE heat pump installed by ABE in winter') }}" loading="lazy" width="1400" height="1050">
-        <div class="flow" aria-hidden="true"><span></span><span></span><span></span></div>
       </figure>
     </div>
   </div>
@@ -116,19 +89,18 @@
 <section class="sec sec--paper" aria-labelledby="t-reb">
   <div class="w rebate">
     <div>
-      <p class="kicker" data-rv><b>03</b> {{ T('Subventions 2026', '2026 rebates') }}</p>
-      <h2 id="t-reb" data-rv>{{ T('Calculez votre aide LogisVert en 30 secondes', 'Work out your LogisVert rebate in 30 seconds') }}</h2>
-      <p class="lead" data-rv>{{ T('Hydro-Québec verse l’aide selon la puissance de chauffage de la thermopompe mesurée à -8 °C. Un modèle ENERGY STAR climat froid donne plus du double d’un modèle ENERGY STAR standard.', 'Hydro-Québec pays the rebate based on the heat pump’s heating capacity measured at -8 °C. An ENERGY STAR cold-climate model earns more than twice as much as a standard ENERGY STAR model.') }}</p>
-      <a class="btn btn--navy" href="{{ url('subventions') }}#estimateur" data-rv>{{ T('Ouvrir l’estimateur', 'Open the estimator') }}<svg><use href="#i-arrow"/></svg></a>
-      <div class="ended" data-rv><svg><use href="#i-info"/></svg><span>{{ T('Chauffez vert a pris fin le 31 mars 2026 et la CAMT n’accepte plus de demandes depuis le 31 juillet 2026. On vérifie avec vous ce qui s’applique encore à votre dossier.', 'Chauffez vert ended on March 31, 2026, and the federal OHPA program stopped taking applications on July 31, 2026. We check with you what still applies to your situation.') }}</span></div>
+      <h2 id="t-reb">{{ T('Votre aide LogisVert, calculée en 30 secondes', 'Your LogisVert rebate, worked out in 30 seconds') }}</h2>
+      <p class="lead">{{ T('Hydro-Québec verse l’aide selon la puissance de chauffage de la thermopompe mesurée à −8 °C. Un modèle ENERGY STAR climat froid donne plus du double d’un modèle ENERGY STAR standard.', 'Hydro-Québec pays the rebate based on the heat pump’s heating capacity measured at −8 °C. An ENERGY STAR cold-climate model earns more than twice as much as a standard ENERGY STAR model.') }}</p>
+      <a class="btn btn--navy" href="{{ url('subventions') }}#estimateur">{{ T('Ouvrir l’estimateur', 'Open the estimator') }}</a>
+      <p class="ended">{{ T('Chauffez vert a pris fin le 31 mars 2026 et la CAMT n’accepte plus de demandes depuis le 31 juillet 2026. On vérifie avec vous ce qui s’applique encore à votre dossier.', 'Chauffez vert ended on March 31, 2026, and the federal OHPA program stopped taking applications on July 31, 2026. We check with you what still applies to your situation.') }}</p>
     </div>
-    <div class="rebate-card" data-rv>
-      <p class="kicker">{{ T('Exemple de calcul', 'Sample calculation') }}</p>
-      <p class="amount">2 880 $<small>{{ T('thermopompe 24 000 BTU/h climat froid', '24,000 BTU/h cold-climate heat pump') }}</small></p>
+    <div class="rebate-card">
+      <p class="rebate-lbl">{{ T('Exemple', 'Example') }}</p>
+      <p class="amount">2 880 $</p>
+      <p class="amount-sub">{{ T('pour une thermopompe climat froid de 24 000 BTU/h', 'for a 24,000 BTU/h cold-climate heat pump') }}</p>
       <dl>
-        <div><dt>{{ T('Puissance à -8 °C', 'Capacity at -8 °C') }}</dt><dd>24 000 BTU/h</dd></div>
-        <div><dt>{{ T('Taux ENERGY STAR climat froid', 'ENERGY STAR cold-climate rate') }}</dt><dd>{{ T('120 $ / 1 000 BTU/h', '$120 / 1,000 BTU/h') }}</dd></div>
-        <div><dt>{{ T('Taux ENERGY STAR standard', 'Standard ENERGY STAR rate') }}</dt><dd>{{ T('50 $ / 1 000 BTU/h', '$50 / 1,000 BTU/h') }}</dd></div>
+        <div><dt>{{ T('ENERGY STAR climat froid', 'ENERGY STAR cold climate') }}</dt><dd>{{ T('120 $ / 1 000 BTU/h', '$120 / 1,000 BTU/h') }}</dd></div>
+        <div><dt>{{ T('ENERGY STAR standard', 'Standard ENERGY STAR') }}</dt><dd>{{ T('50 $ / 1 000 BTU/h', '$50 / 1,000 BTU/h') }}</dd></div>
       </dl>
       <p class="note">{{ T('Taux du guide LogisVert d’Hydro-Québec, version du 30 novembre 2026. L’admissibilité est confirmée par Hydro-Québec.', 'Rates from Hydro-Québec’s LogisVert guide, November 30, 2026 version. Eligibility is confirmed by Hydro-Québec.') }}</p>
     </div>
@@ -140,19 +112,13 @@
 <!-- ================= RÉALISATIONS ================= -->
 <section class="sec sec--paper" aria-labelledby="t-real">
   <div class="w">
-    <div class="head head--split">
-      <div>
-        <p class="kicker" data-rv><b>04</b> {{ T('Réalisations', 'Projects') }}</p>
-        <h2 id="t-real" data-rv>{{ T('Du bungalow au grand chantier', 'From bungalows to large job sites') }}</h2>
-      </div>
-      <div data-rv>
-        <p class="lead">{{ T('Photos de nos chantiers : installations résidentielles, levages par grue et grandes toitures commerciales à Montréal.', 'Photos from our job sites: residential installs, crane lifts and large commercial rooftops in Montréal.') }}</p>
-        <a class="link" href="{{ url('realisations') }}">{{ T('Toutes les réalisations', 'All projects') }}<svg><use href="#i-arrow"/></svg></a>
-      </div>
+    <div class="head head--row">
+      <h2 id="t-real">{{ T('Quelques chantiers récents', 'Some recent jobs') }}</h2>
+      <a class="link" href="{{ url('realisations') }}">{{ T('Toutes les réalisations', 'All projects') }}</a>
     </div>
     <div class="mosaic mosaic--feature">
       {% for g in home_gallery %}
-      <a href="{{ url('realisations') }}" data-rv><img src="/assets/img/realisations/{{ g[0] }}{{ '-720' if not loop.first else '' }}.webp" alt="{{ g[1] }}" loading="lazy" width="720" height="540"><span>{{ g[1] }}</span></a>
+      <a href="{{ url('realisations') }}"><img src="/assets/img/realisations/{{ g[0] }}{{ '-720' if not loop.first else '' }}.webp" alt="{{ g[1] }}" loading="lazy" width="720" height="540"><span>{{ g[1] }}</span></a>
       {% endfor %}
     </div>
   </div>

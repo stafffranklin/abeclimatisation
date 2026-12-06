@@ -105,15 +105,14 @@
         <div class="form-alert" role="alert" id="wiz-alert"></div>
         <div class="wiz-nav" id="wiz-nav">
           <button type="button" class="btn btn--ghost" data-prev hidden><svg><use href="#i-prev"/></svg>{{ T('Retour', 'Back') }}</button>
-          <button type="button" class="btn" data-next style="margin-left:auto">{{ T('Continuer', 'Continue') }}<svg><use href="#i-arrow"/></svg></button>
-          <button type="submit" class="btn" data-submit hidden style="margin-left:auto">{{ T('Envoyer ma demande', 'Send my request') }}<svg><use href="#i-arrow"/></svg></button>
+          <button type="button" class="btn" data-next style="margin-left:auto">{{ T('Continuer', 'Continue') }}</button>
+          <button type="submit" class="btn" data-submit hidden style="margin-left:auto">{{ T('Envoyer ma demande', 'Send my request') }}</button>
         </div>
       </div>
     </form>
 
-    <aside data-rv>
-      <p class="kicker">{{ T('Ce que vous obtenez', 'What you get') }}</p>
-      <h2 style="font-size:clamp(32px,3.4vw,46px)">{{ T('Un prix écrit, signé par le propriétaire', 'A written price, signed by the owner') }}</h2>
+    <aside>
+      <h2>{{ T('Un prix écrit, signé par le propriétaire', 'A written price, signed by the owner') }}</h2>
       <ul class="aside-list">
         <li><svg><use href="#i-check"/></svg><span>{{ T('Réponse sous 24 h, sans engagement', 'Reply within 24 hours, no obligation') }}</span></li>
         <li><svg><use href="#i-check"/></svg><span>{{ T('Meilleur prix garanti par écrit', 'Best price guaranteed in writing') }}</span></li>
@@ -122,7 +121,7 @@
         <li><svg><use href="#i-check"/></svg><span>{{ T('Aide pour la demande LogisVert', 'Help with the LogisVert application') }}</span></li>
       </ul>
       <p>{{ T('Panne en cours ?', 'Breakdown right now?') }}</p>
-      <a class="cta-phone" style="font-size:clamp(38px,4vw,54px)" href="tel:{{ site.tel }}">{{ site.phone }}</a>
+      <a class="cta-phone cta-phone--sm" href="tel:{{ site.tel }}">{{ site.phone }}</a>
     </aside>
   </div>
 </section>
