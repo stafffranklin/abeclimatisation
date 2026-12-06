@@ -24,7 +24,7 @@
 <link rel="manifest" href="/v2/site.webmanifest">
 <link rel="preload" href="/v2/assets/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/v2/assets/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" as="image" href="/v2/assets/img/flotte/camion-abe-rue.webp" fetchpriority="high"><link rel="stylesheet" href="/v2/assets/css/style.css?v=20261206d">
+<link rel="stylesheet" href="/v2/assets/css/style.css?v=20261206d">
 <script>document.documentElement.classList.add('js')</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "HVACBusiness", "name": "ABE Climatisation Inc.", "url": "https://www.abeclimatisation.com/en/", "telephone": "+1-438-938-8530", "email": "info@abeclimatisation.com", "image": "https://www.abeclimatisation.com/assets/img/og-abe-climatisation.jpg", "logo": "https://www.abeclimatisation.com/assets/img/logo/abe-climatisation-logo.jpg", "address": {"@type": "PostalAddress", "streetAddress": "6245 Boulevard Métropolitain E", "addressLocality": "Montréal", "addressRegion": "QC", "postalCode": "H1P 1X7", "addressCountry": "CA"}, "areaServed": ["Montréal", "Laval", "Longueuil", "Rive-Sud", "Rive-Nord"], "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], "opens": "08:00", "closes": "18:00"}], "sameAs": ["https://www.facebook.com/AbeClimatisation/"], "identifier": "RBQ 5747-7218-01"}</script>
 </head>
@@ -129,22 +129,161 @@
 
 <main id="main">
 
-<!-- Photo réelle pleine largeur + bloc de texte qui la chevauche -->
-<section class="hero2" aria-labelledby="t-hero">
-  <div class="hero2-photo">
-    <img src="/v2/assets/img/flotte/camion-abe-rue.webp" alt="ABE Climatisation van parked on a residential street in Montréal" width="1600" height="1200" fetchpriority="high">
-  </div>
-  <div class="w">
-    <div class="hero2-panel">
-      <h1 id="t-hero">Heat pumps, heating and air conditioning</h1>
-      <p class="hero2-sub">In Montréal, Laval, the South Shore and the North Shore. The owner comes to assess your home or building himself and gives you a written, guaranteed price.</p>
+<!-- Hero : texte fixe + mur de vrais chantiers qui défile -->
+<section class="hero3" aria-labelledby="t-hero">
+  <div class="w hero3-grid">
+    <div class="hero3-copy">
+      <p class="hero3-zone">Montréal, Laval, South Shore and North Shore</p>
+      <h1 id="t-hero">Heat pumps, heating and <em>air conditioning</em></h1>
+      <p class="hero3-sub">Sales, installation, maintenance and repair for homes, buildings and businesses. RBQ, CMEQ and CCQ certified technicians, best price guaranteed in writing.</p>
       <div class="hero-actions">
         <a class="btn" href="/v2/en/quote/">Free quote</a>
         <a class="btn btn--ghost" href="tel:+14389388530"><svg><use href="#i-phone"/></svg>438 938-8530</a>
       </div>
-      <p class="hero2-facts">RBQ licence 5747-7218-01 · 24/7 emergency service</p>
+      <ul class="hero3-facts">
+        <li><strong>RBQ</strong> 5747-7218-01</li>
+        <li><strong>24/7</strong> emergencies</li>
+        <li><strong>0 $</strong> commission</li>
+      </ul>
+    </div>
+    <div class="wall" aria-label="Photos from our job sites">
+      <div class="wall-tilt">
+        <div class="wall-col wall-col--1">
+          <div class="wall-track">
+            <figure class="wall-card wall-card--l">
+              <img src="/v2/assets/img/realisations/toiture-chantier-hiver-vue-large-720.webp" alt="Multi-unit rooftop, Montréal" loading="eager" decoding="async">
+              <figcaption>Multi-unit rooftop, Montréal</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--p">
+              <img src="/v2/assets/img/realisations/thermopompe-gree-mur-brique-720.webp" alt="Residential GREE heat pump" loading="eager" decoding="async">
+              <figcaption>Residential GREE heat pump</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--l">
+              <img src="/v2/assets/img/flotte/camion-abe-rue-720.webp" alt="ABE van on the road" loading="lazy" decoding="async">
+              <figcaption>ABE van on the road</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--p">
+              <img src="/v2/assets/img/realisations/levage-grue-projet-commercial-720.webp" alt="Crane lift" loading="lazy" decoding="async">
+              <figcaption>Crane lift</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--l">
+              <img src="/v2/assets/img/realisations/climatiseur-gree-mural-salon.webp" alt="GREE wall unit" loading="lazy" decoding="async">
+              <figcaption>GREE wall unit</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--l" aria-hidden="true">
+              <img src="/v2/assets/img/realisations/toiture-chantier-hiver-vue-large-720.webp" alt="" loading="lazy" decoding="async">
+              <figcaption>Multi-unit rooftop, Montréal</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--p" aria-hidden="true">
+              <img src="/v2/assets/img/realisations/thermopompe-gree-mur-brique-720.webp" alt="" loading="lazy" decoding="async">
+              <figcaption>Residential GREE heat pump</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--l" aria-hidden="true">
+              <img src="/v2/assets/img/flotte/camion-abe-rue-720.webp" alt="" loading="lazy" decoding="async">
+              <figcaption>ABE van on the road</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--p" aria-hidden="true">
+              <img src="/v2/assets/img/realisations/levage-grue-projet-commercial-720.webp" alt="" loading="lazy" decoding="async">
+              <figcaption>Crane lift</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--l" aria-hidden="true">
+              <img src="/v2/assets/img/realisations/climatiseur-gree-mural-salon.webp" alt="" loading="lazy" decoding="async">
+              <figcaption>GREE wall unit</figcaption>
+            </figure>
+          </div>
+        </div>
+        <div class="wall-col wall-col--2">
+          <div class="wall-track">
+            <figure class="wall-card wall-card--p">
+              <img src="/v2/assets/img/realisations/thermopompe-support-toit-balcon-720.webp" alt="Heat pump on a balcony roof" loading="eager" decoding="async">
+              <figcaption>Heat pump on a balcony roof</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--l">
+              <img src="/v2/assets/img/realisations/toiture-rangees-unites-exterieures-720.webp" alt="Rooftop units" loading="eager" decoding="async">
+              <figcaption>Rooftop units</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--p">
+              <img src="/v2/assets/img/realisations/zephyr-double-ventilateur-brique-720.webp" alt="Zephyr dual-fan unit" loading="lazy" decoding="async">
+              <figcaption>Zephyr dual-fan unit</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--l">
+              <img src="/v2/assets/img/flotte/camion-abe-nuit-service-24h.webp" alt="Night emergency call" loading="lazy" decoding="async">
+              <figcaption>Night emergency call</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--p">
+              <img src="/v2/assets/img/realisations/thermopompe-gree-hiver-mur-720.webp" alt="GREE installed in winter" loading="lazy" decoding="async">
+              <figcaption>GREE installed in winter</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--p" aria-hidden="true">
+              <img src="/v2/assets/img/realisations/thermopompe-support-toit-balcon-720.webp" alt="" loading="lazy" decoding="async">
+              <figcaption>Heat pump on a balcony roof</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--l" aria-hidden="true">
+              <img src="/v2/assets/img/realisations/toiture-rangees-unites-exterieures-720.webp" alt="" loading="lazy" decoding="async">
+              <figcaption>Rooftop units</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--p" aria-hidden="true">
+              <img src="/v2/assets/img/realisations/zephyr-double-ventilateur-brique-720.webp" alt="" loading="lazy" decoding="async">
+              <figcaption>Zephyr dual-fan unit</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--l" aria-hidden="true">
+              <img src="/v2/assets/img/flotte/camion-abe-nuit-service-24h.webp" alt="" loading="lazy" decoding="async">
+              <figcaption>Night emergency call</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--p" aria-hidden="true">
+              <img src="/v2/assets/img/realisations/thermopompe-gree-hiver-mur-720.webp" alt="" loading="lazy" decoding="async">
+              <figcaption>GREE installed in winter</figcaption>
+            </figure>
+          </div>
+        </div>
+        <div class="wall-col wall-col--3">
+          <div class="wall-track">
+            <figure class="wall-card wall-card--w">
+              <img src="/v2/assets/img/realisations/quatre-thermopompes-toit-plat-720.webp" alt="Four heat pumps on a flat roof" loading="eager" decoding="async">
+              <figcaption>Four heat pumps on a flat roof</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--p">
+              <img src="/v2/assets/img/realisations/levage-equipement-contre-soleil-720.webp" alt="Commercial equipment" loading="eager" decoding="async">
+              <figcaption>Commercial equipment</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--l">
+              <img src="/v2/assets/img/flotte/camion-abe-profil-720.webp" alt="The ABE fleet" loading="lazy" decoding="async">
+              <figcaption>The ABE fleet</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--p">
+              <img src="/v2/assets/img/realisations/thermopompe-lg-mur-brique-720.webp" alt="LG heat pump" loading="lazy" decoding="async">
+              <figcaption>LG heat pump</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--l">
+              <img src="/v2/assets/img/realisations/nettoyage-climatiseur-entretien.webp" alt="Annual maintenance" loading="lazy" decoding="async">
+              <figcaption>Annual maintenance</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--w" aria-hidden="true">
+              <img src="/v2/assets/img/realisations/quatre-thermopompes-toit-plat-720.webp" alt="" loading="lazy" decoding="async">
+              <figcaption>Four heat pumps on a flat roof</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--p" aria-hidden="true">
+              <img src="/v2/assets/img/realisations/levage-equipement-contre-soleil-720.webp" alt="" loading="lazy" decoding="async">
+              <figcaption>Commercial equipment</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--l" aria-hidden="true">
+              <img src="/v2/assets/img/flotte/camion-abe-profil-720.webp" alt="" loading="lazy" decoding="async">
+              <figcaption>The ABE fleet</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--p" aria-hidden="true">
+              <img src="/v2/assets/img/realisations/thermopompe-lg-mur-brique-720.webp" alt="" loading="lazy" decoding="async">
+              <figcaption>LG heat pump</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--l" aria-hidden="true">
+              <img src="/v2/assets/img/realisations/nettoyage-climatiseur-entretien.webp" alt="" loading="lazy" decoding="async">
+              <figcaption>Annual maintenance</figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
+  <div class="hero-stripe" aria-hidden="true"></div>
 </section>
 
 <!-- Présentation : texte + photo d'un technicien ABE -->

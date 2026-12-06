@@ -24,7 +24,7 @@
 <link rel="manifest" href="/v2/site.webmanifest">
 <link rel="preload" href="/v2/assets/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/v2/assets/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" as="image" href="/v2/assets/img/flotte/camion-abe-rue.webp" fetchpriority="high"><link rel="stylesheet" href="/v2/assets/css/style.css?v=20261206d">
+<link rel="stylesheet" href="/v2/assets/css/style.css?v=20261206d">
 <script>document.documentElement.classList.add('js')</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "HVACBusiness", "name": "ABE Climatisation Inc.", "url": "https://www.abeclimatisation.com/", "telephone": "+1-438-938-8530", "email": "info@abeclimatisation.com", "image": "https://www.abeclimatisation.com/assets/img/og-abe-climatisation.jpg", "logo": "https://www.abeclimatisation.com/assets/img/logo/abe-climatisation-logo.jpg", "address": {"@type": "PostalAddress", "streetAddress": "6245 Boulevard Métropolitain E", "addressLocality": "Montréal", "addressRegion": "QC", "postalCode": "H1P 1X7", "addressCountry": "CA"}, "areaServed": ["Montréal", "Laval", "Longueuil", "Rive-Sud", "Rive-Nord"], "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], "opens": "08:00", "closes": "18:00"}], "sameAs": ["https://www.facebook.com/AbeClimatisation/"], "identifier": "RBQ 5747-7218-01"}</script>
 </head>
@@ -129,22 +129,161 @@
 
 <main id="main">
 
-<!-- Photo réelle pleine largeur + bloc de texte qui la chevauche -->
-<section class="hero2" aria-labelledby="t-hero">
-  <div class="hero2-photo">
-    <img src="/v2/assets/img/flotte/camion-abe-rue.webp" alt="Camion d’ABE Climatisation garé dans une rue résidentielle de Montréal" width="1600" height="1200" fetchpriority="high">
-  </div>
-  <div class="w">
-    <div class="hero2-panel">
-      <h1 id="t-hero">Thermopompes, chauffage et climatisation</h1>
-      <p class="hero2-sub">À Montréal, Laval, sur la Rive-Sud et la Rive-Nord. Le propriétaire vient lui-même évaluer votre maison ou votre bâtiment et vous remet un prix garanti par écrit.</p>
+<!-- Hero : texte fixe + mur de vrais chantiers qui défile -->
+<section class="hero3" aria-labelledby="t-hero">
+  <div class="w hero3-grid">
+    <div class="hero3-copy">
+      <p class="hero3-zone">Montréal, Laval, Rive-Sud et Rive-Nord</p>
+      <h1 id="t-hero">Thermopompes, chauffage et <em>climatisation</em></h1>
+      <p class="hero3-sub">Vente, installation, entretien et réparation pour les maisons, les immeubles et les commerces. Techniciens certifiés RBQ, CMEQ et CCQ, meilleur prix garanti par écrit.</p>
       <div class="hero-actions">
         <a class="btn" href="/v2/soumission/">Soumission gratuite</a>
         <a class="btn btn--ghost" href="tel:+14389388530"><svg><use href="#i-phone"/></svg>438 938-8530</a>
       </div>
-      <p class="hero2-facts">Licence RBQ 5747-7218-01 · Urgences 24 h/24, 7 j/7</p>
+      <ul class="hero3-facts">
+        <li><strong>RBQ</strong> 5747-7218-01</li>
+        <li><strong>24/7</strong> urgences</li>
+        <li><strong>0 $</strong> de commission</li>
+      </ul>
+    </div>
+    <div class="wall" aria-label="Photos de nos chantiers">
+      <div class="wall-tilt">
+        <div class="wall-col wall-col--1">
+          <div class="wall-track">
+            <figure class="wall-card wall-card--l">
+              <img src="/v2/assets/img/realisations/toiture-chantier-hiver-vue-large-720.webp" alt="Toiture multilogement, Montréal" loading="eager" decoding="async">
+              <figcaption>Toiture multilogement, Montréal</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--p">
+              <img src="/v2/assets/img/realisations/thermopompe-gree-mur-brique-720.webp" alt="Thermopompe GREE résidentielle" loading="eager" decoding="async">
+              <figcaption>Thermopompe GREE résidentielle</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--l">
+              <img src="/v2/assets/img/flotte/camion-abe-rue-720.webp" alt="Camion ABE en route" loading="lazy" decoding="async">
+              <figcaption>Camion ABE en route</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--p">
+              <img src="/v2/assets/img/realisations/levage-grue-projet-commercial-720.webp" alt="Levage par grue" loading="lazy" decoding="async">
+              <figcaption>Levage par grue</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--l">
+              <img src="/v2/assets/img/realisations/climatiseur-gree-mural-salon.webp" alt="Climatiseur mural GREE" loading="lazy" decoding="async">
+              <figcaption>Climatiseur mural GREE</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--l" aria-hidden="true">
+              <img src="/v2/assets/img/realisations/toiture-chantier-hiver-vue-large-720.webp" alt="" loading="lazy" decoding="async">
+              <figcaption>Toiture multilogement, Montréal</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--p" aria-hidden="true">
+              <img src="/v2/assets/img/realisations/thermopompe-gree-mur-brique-720.webp" alt="" loading="lazy" decoding="async">
+              <figcaption>Thermopompe GREE résidentielle</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--l" aria-hidden="true">
+              <img src="/v2/assets/img/flotte/camion-abe-rue-720.webp" alt="" loading="lazy" decoding="async">
+              <figcaption>Camion ABE en route</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--p" aria-hidden="true">
+              <img src="/v2/assets/img/realisations/levage-grue-projet-commercial-720.webp" alt="" loading="lazy" decoding="async">
+              <figcaption>Levage par grue</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--l" aria-hidden="true">
+              <img src="/v2/assets/img/realisations/climatiseur-gree-mural-salon.webp" alt="" loading="lazy" decoding="async">
+              <figcaption>Climatiseur mural GREE</figcaption>
+            </figure>
+          </div>
+        </div>
+        <div class="wall-col wall-col--2">
+          <div class="wall-track">
+            <figure class="wall-card wall-card--p">
+              <img src="/v2/assets/img/realisations/thermopompe-support-toit-balcon-720.webp" alt="Thermopompe sur toit de balcon" loading="eager" decoding="async">
+              <figcaption>Thermopompe sur toit de balcon</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--l">
+              <img src="/v2/assets/img/realisations/toiture-rangees-unites-exterieures-720.webp" alt="Unités en toiture" loading="eager" decoding="async">
+              <figcaption>Unités en toiture</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--p">
+              <img src="/v2/assets/img/realisations/zephyr-double-ventilateur-brique-720.webp" alt="Zephyr double ventilateur" loading="lazy" decoding="async">
+              <figcaption>Zephyr double ventilateur</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--l">
+              <img src="/v2/assets/img/flotte/camion-abe-nuit-service-24h.webp" alt="Service d’urgence de nuit" loading="lazy" decoding="async">
+              <figcaption>Service d’urgence de nuit</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--p">
+              <img src="/v2/assets/img/realisations/thermopompe-gree-hiver-mur-720.webp" alt="GREE installée en hiver" loading="lazy" decoding="async">
+              <figcaption>GREE installée en hiver</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--p" aria-hidden="true">
+              <img src="/v2/assets/img/realisations/thermopompe-support-toit-balcon-720.webp" alt="" loading="lazy" decoding="async">
+              <figcaption>Thermopompe sur toit de balcon</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--l" aria-hidden="true">
+              <img src="/v2/assets/img/realisations/toiture-rangees-unites-exterieures-720.webp" alt="" loading="lazy" decoding="async">
+              <figcaption>Unités en toiture</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--p" aria-hidden="true">
+              <img src="/v2/assets/img/realisations/zephyr-double-ventilateur-brique-720.webp" alt="" loading="lazy" decoding="async">
+              <figcaption>Zephyr double ventilateur</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--l" aria-hidden="true">
+              <img src="/v2/assets/img/flotte/camion-abe-nuit-service-24h.webp" alt="" loading="lazy" decoding="async">
+              <figcaption>Service d’urgence de nuit</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--p" aria-hidden="true">
+              <img src="/v2/assets/img/realisations/thermopompe-gree-hiver-mur-720.webp" alt="" loading="lazy" decoding="async">
+              <figcaption>GREE installée en hiver</figcaption>
+            </figure>
+          </div>
+        </div>
+        <div class="wall-col wall-col--3">
+          <div class="wall-track">
+            <figure class="wall-card wall-card--w">
+              <img src="/v2/assets/img/realisations/quatre-thermopompes-toit-plat-720.webp" alt="Quatre thermopompes sur toit plat" loading="eager" decoding="async">
+              <figcaption>Quatre thermopompes sur toit plat</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--p">
+              <img src="/v2/assets/img/realisations/levage-equipement-contre-soleil-720.webp" alt="Équipement commercial" loading="eager" decoding="async">
+              <figcaption>Équipement commercial</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--l">
+              <img src="/v2/assets/img/flotte/camion-abe-profil-720.webp" alt="La flotte ABE" loading="lazy" decoding="async">
+              <figcaption>La flotte ABE</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--p">
+              <img src="/v2/assets/img/realisations/thermopompe-lg-mur-brique-720.webp" alt="Thermopompe LG" loading="lazy" decoding="async">
+              <figcaption>Thermopompe LG</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--l">
+              <img src="/v2/assets/img/realisations/nettoyage-climatiseur-entretien.webp" alt="Entretien annuel" loading="lazy" decoding="async">
+              <figcaption>Entretien annuel</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--w" aria-hidden="true">
+              <img src="/v2/assets/img/realisations/quatre-thermopompes-toit-plat-720.webp" alt="" loading="lazy" decoding="async">
+              <figcaption>Quatre thermopompes sur toit plat</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--p" aria-hidden="true">
+              <img src="/v2/assets/img/realisations/levage-equipement-contre-soleil-720.webp" alt="" loading="lazy" decoding="async">
+              <figcaption>Équipement commercial</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--l" aria-hidden="true">
+              <img src="/v2/assets/img/flotte/camion-abe-profil-720.webp" alt="" loading="lazy" decoding="async">
+              <figcaption>La flotte ABE</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--p" aria-hidden="true">
+              <img src="/v2/assets/img/realisations/thermopompe-lg-mur-brique-720.webp" alt="" loading="lazy" decoding="async">
+              <figcaption>Thermopompe LG</figcaption>
+            </figure>
+            <figure class="wall-card wall-card--l" aria-hidden="true">
+              <img src="/v2/assets/img/realisations/nettoyage-climatiseur-entretien.webp" alt="" loading="lazy" decoding="async">
+              <figcaption>Entretien annuel</figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
+  <div class="hero-stripe" aria-hidden="true"></div>
 </section>
 
 <!-- Présentation : texte + photo d'un technicien ABE -->
