@@ -17,12 +17,13 @@
 <meta property="og:image" content="https://www.abeclimatisation.com/assets/img/og-abe-climatisation.jpg">
 <meta property="og:locale" content="en_CA">
 <meta name="theme-color" content="#0c1d36">
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/logo/favicon-32.png">
-<link rel="apple-touch-icon" href="/assets/img/logo/apple-touch-icon.png">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/logo/favicon-32.png?v=2">
+<link rel="apple-touch-icon" href="/assets/img/logo/apple-touch-icon.png?v=2">
+<link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/assets/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" as="image" href="/assets/img/services/technicien-chauffage-chaudiere.webp" fetchpriority="high"><link rel="stylesheet" href="/assets/css/style.css?v=20261206c">
+<link rel="preload" as="image" href="/assets/img/flotte/camion-abe-nuit-service-24h.webp" fetchpriority="high"><link rel="stylesheet" href="/assets/css/style.css?v=20261206d">
 <script>document.documentElement.classList.add('js')</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "HVACBusiness", "name": "ABE Climatisation Inc.", "url": "https://www.abeclimatisation.com/en/", "telephone": "+1-438-938-8530", "email": "info@abeclimatisation.com", "image": "https://www.abeclimatisation.com/assets/img/og-abe-climatisation.jpg", "logo": "https://www.abeclimatisation.com/assets/img/logo/abe-climatisation-logo.jpg", "address": {"@type": "PostalAddress", "streetAddress": "6245 Boulevard Métropolitain E", "addressLocality": "Montréal", "addressRegion": "QC", "postalCode": "H1P 1X7", "addressCountry": "CA"}, "areaServed": ["Montréal", "Laval", "Longueuil", "Rive-Sud", "Rive-Nord"], "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], "opens": "08:00", "closes": "18:00"}], "sameAs": ["https://www.facebook.com/AbeClimatisation/"], "identifier": "RBQ 5747-7218-01"}</script>
 </head>
@@ -127,8 +128,7 @@
 
 <main id="main">
 <section class="phero">
-  <div class="phero-img"><img src="/assets/img/services/technicien-chauffage-chaudiere.webp" alt="" width="1600" height="1000" fetchpriority="high"></div>
-  <div class="w">
+<div class="phero-img"><img src="/assets/img/flotte/camion-abe-nuit-service-24h.webp" alt="" width="1600" height="1000" fetchpriority="high"></div>  <div class="w">
     <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/en/">Home</a></li><li aria-current="page">Heating</li></ol></nav>
     <h1>Residential, commercial and industrial heating</h1>
     <p class="lead">Gas and electric furnaces, oil conversion and emergency repair, 24 hours a day.</p>
@@ -139,6 +139,13 @@
   </div>
 </section>
 
+
+<!-- Bande d'urgence (pannes) -->
+<section class="urgent">
+  <div class="w">
+    <p><strong>Heating breakdown?</strong> Call <a href="tel:+14389388530">438 938-8530</a>, day and night, 7 days a week.</p>
+  </div>
+</section>
 
 <section class="sec" aria-labelledby="t-intro">
   <div class="w split">
@@ -153,62 +160,44 @@
 
 <section class="sec sec--paper" aria-labelledby="t-rows">
   <div class="w">
-    <div class="head">
-      <h2 id="t-rows">Heating systems we install</h2>
-    </div>
+    <h2 id="t-rows" class="sec-title">Heating systems we install</h2>
     <div class="rows">
       <article class="row" id="gaz">
         <h3>Gas heating</h3>
-        <div><p>Natural gas furnace installation and replacement, repair and maintenance.</p></div>
+        <p>Natural gas furnace installation and replacement, repair and maintenance.</p>
       </article>
       <article class="row" id="electrique">
         <h3>Electric heating</h3>
-        <div><p>Electric furnaces and central systems, code-compliant electrical connection.</p></div>
+        <p>Electric furnaces and central systems, code-compliant electrical connection.</p>
       </article>
       <article class="row" id="conversion">
         <h3>Oil conversion</h3>
-        <div><p>Removal of the oil system and installation of an electric heat pump with backup. Chauffez vert and OHPA have ended: we check the LogisVert rebate with you, which is still available.</p></div>
+        <p>Removal of the oil system and installation of an electric heat pump with backup. Chauffez vert and OHPA have ended: we check the LogisVert rebate with you, which is still available.</p>
       </article>
       <article class="row" id="reparation">
         <h3>Emergency repair</h3>
-        <div><p>Furnace or heat pump breakdowns, day and night, 7 days a week.</p></div>
+        <p>Furnace or heat pump breakdowns, day and night, 7 days a week.</p>
       </article>
     </div>
   </div>
 </section>
 
-<section class="sec sec--tight" aria-labelledby="t-srb">
-  <div class="w">
-    <div class="rebate">
-      <div>
-        <h2 id="t-srb">Replacing oil heating in 2026</h2>
-        <p class="lead">Both major conversion programs are closed. LogisVert is still available for the heat pump that replaces your oil system.</p>
-        <a class="btn btn--navy" href="/en/rebates/#estimateur">Estimate my rebate</a>
-      </div>
-      <p class="ended">Chauffez vert: ended March 31, 2026. OHPA: no new applications since July 31, 2026.</p>
+
+<section class="sec" aria-labelledby="t-srb">
+  <div class="w rebate">
+    <div>
+      <h2 id="t-srb">Replacing oil heating in 2026</h2>
+      <p>Both major conversion programs are closed. LogisVert is still available for the heat pump that replaces your oil system.</p>
+      <a class="btn btn--navy" href="/en/rebates/#estimateur">Estimate my rebate</a>
     </div>
+    <p class="ended">Chauffez vert: ended March 31, 2026. OHPA: no new applications since July 31, 2026.</p>
   </div>
 </section>
 
-<section class="sec" aria-label="Job site photos" style="padding-top:0">
+<section class="sec sec--top0" aria-label="Job site photos">
   <div class="w">
     <div class="mosaic mosaic--row">
-<a href="/en/projects/"><img src="/assets/img/services/technicien-fournaise-humidificateur.webp" alt="Furnace and humidifier" loading="lazy" width="720" height="540"><span>Furnace and humidifier</span></a><a href="/en/projects/"><img src="/assets/img/flotte/camion-abe-nuit-service-24h.webp" alt="Night emergency service" loading="lazy" width="720" height="540"><span>Night emergency service</span></a><a href="/en/projects/"><img src="/assets/img/realisations/levage-grue-projet-commercial-720.webp" alt="Commercial equipment lift" loading="lazy" width="720" height="540"><span>Commercial equipment lift</span></a><a href="/en/projects/"><img src="/assets/img/realisations/levage-equipement-contre-soleil-720.webp" alt="Industrial equipment install" loading="lazy" width="720" height="540"><span>Industrial equipment install</span></a>    </div>
-  </div>
-</section>
-
-<section class="sec" aria-labelledby="t-steps">
-  <div class="w">
-    <div class="head">
-      <h2 id="t-steps">From your call to installation</h2>
-      <p class="lead">The owner does every estimate himself: you deal with the person who signs the price, with no commissioned salesperson in between.</p>
-    </div>
-    <ol class="steps">
-      <li class="step"><span class="step-n">1</span><h3>Call or online request</h3><p>At 438 938-8530 or through the online quote form. Reply within 24 hours.</p></li>
-      <li class="step"><span class="step-n">2</span><h3>Visit and written price</h3><p>The owner assesses your home or building and gives you a written, guaranteed price.</p></li>
-      <li class="step"><span class="step-n">3</span><h3>Installation</h3><p>By our CCQ-carded technicians, possibly within 48 hours depending on the model.</p></li>
-      <li class="step"><span class="step-n">4</span><h3>Rebate and follow-up</h3><p>We give you the paperwork needed for LogisVert and stay reachable for maintenance.</p></li>
-    </ol>
+<a href="/en/projects/"><img src="/assets/img/realisations/technicien-entretien-climatiseur.webp" alt="ABE technician on a call" loading="lazy" width="720" height="540"><span>ABE technician on a call</span></a><a href="/en/projects/"><img src="/assets/img/flotte/camion-abe-arriere.webp" alt="Installation, repair, maintenance" loading="lazy" width="720" height="540"><span>Installation, repair, maintenance</span></a><a href="/en/projects/"><img src="/assets/img/realisations/levage-grue-projet-commercial-720.webp" alt="Commercial equipment lift" loading="lazy" width="720" height="540"><span>Commercial equipment lift</span></a><a href="/en/projects/"><img src="/assets/img/realisations/levage-equipement-contre-soleil-720.webp" alt="Industrial equipment install" loading="lazy" width="720" height="540"><span>Industrial equipment install</span></a>    </div>
   </div>
 </section>
 
@@ -222,8 +211,7 @@
     </div>
     <div>
       <h2 id="t-faq">Heating: common questions</h2>
-      <p class="lead">Another question? The owner answers himself.</p>
-      <a class="link" href="tel:+14389388530">438 938-8530</a>
+      <p>Another question? The owner answers himself at <a class="link" href="tel:+14389388530">438 938-8530</a>.</p>
     </div>
   </div>
 </section>
@@ -239,11 +227,10 @@
     </div>
   </div>
 </section>
-
 <section class="cta-final sec" aria-labelledby="t-cta">
   <div class="w">
     <div>
-      <h2 id="t-cta">Heating breakdown? Call now</h2>
+      <h2 id="t-cta">Planning a replacement?</h2>
       <p class="lead">Free quote, reply within 24 hours.</p>
       <a class="cta-phone" href="tel:+14389388530">438 938-8530</a>
       <div class="hero-actions">
@@ -261,8 +248,7 @@
 </section>
 
 
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Do you come out at night for a breakdown?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, emergency service runs 24/7. Call 438 938-8530."}}, {"@type": "Question", "name": "Can I keep my furnace with a heat pump?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. A central heat pump connects to the existing furnace, which acts as backup in extreme cold."}}, {"@type": "Question", "name": "Is there still a rebate to get off oil?", "acceptedAnswer": {"@type": "Answer", "text": "Chauffez vert and OHPA have ended. Hydro-Québec’s LogisVert rebate applies to the heat pump installed. We check your case during the visit."}}]}</script>
-</main>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Do you come out at night for a breakdown?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, emergency service runs 24/7. Call 438 938-8530."}}, {"@type": "Question", "name": "Can I keep my furnace with a heat pump?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. A central heat pump connects to the existing furnace, which acts as backup in extreme cold."}}, {"@type": "Question", "name": "Is there still a rebate to get off oil?", "acceptedAnswer": {"@type": "Answer", "text": "Chauffez vert and OHPA have ended. Hydro-Québec’s LogisVert rebate applies to the heat pump installed. We check your case during the visit."}}]}</script></main>
 
 <footer class="foot">
   <div class="w">
@@ -318,6 +304,6 @@
   <a class="btn" href="/en/quote/">Quote</a>
 </div>
 
-<script src="/assets/js/main.js?v=20261206c" defer></script>
+<script src="/assets/js/main.js?v=20261206d" defer></script>
 </body>
 </html>

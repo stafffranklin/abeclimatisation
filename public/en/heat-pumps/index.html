@@ -17,12 +17,13 @@
 <meta property="og:image" content="https://www.abeclimatisation.com/assets/img/og-abe-climatisation.jpg">
 <meta property="og:locale" content="en_CA">
 <meta name="theme-color" content="#0c1d36">
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/logo/favicon-32.png">
-<link rel="apple-touch-icon" href="/assets/img/logo/apple-touch-icon.png">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/logo/favicon-32.png?v=2">
+<link rel="apple-touch-icon" href="/assets/img/logo/apple-touch-icon.png?v=2">
+<link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/assets/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" as="image" href="/assets/img/realisations/thermopompe-gree-hiver-mur.webp" fetchpriority="high"><link rel="stylesheet" href="/assets/css/style.css?v=20261206c">
+<link rel="preload" as="image" href="/assets/img/realisations/thermopompe-gree-hiver-mur.webp" fetchpriority="high"><link rel="stylesheet" href="/assets/css/style.css?v=20261206d">
 <script>document.documentElement.classList.add('js')</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "HVACBusiness", "name": "ABE Climatisation Inc.", "url": "https://www.abeclimatisation.com/en/", "telephone": "+1-438-938-8530", "email": "info@abeclimatisation.com", "image": "https://www.abeclimatisation.com/assets/img/og-abe-climatisation.jpg", "logo": "https://www.abeclimatisation.com/assets/img/logo/abe-climatisation-logo.jpg", "address": {"@type": "PostalAddress", "streetAddress": "6245 Boulevard Métropolitain E", "addressLocality": "Montréal", "addressRegion": "QC", "postalCode": "H1P 1X7", "addressCountry": "CA"}, "areaServed": ["Montréal", "Laval", "Longueuil", "Rive-Sud", "Rive-Nord"], "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], "opens": "08:00", "closes": "18:00"}], "sameAs": ["https://www.facebook.com/AbeClimatisation/"], "identifier": "RBQ 5747-7218-01"}</script>
 </head>
@@ -127,8 +128,7 @@
 
 <main id="main">
 <section class="phero">
-  <div class="phero-img"><img src="/assets/img/realisations/thermopompe-gree-hiver-mur.webp" alt="GREE heat pump installed by ABE on a house wall in winter" width="1600" height="1000" fetchpriority="high"></div>
-  <div class="w">
+<div class="phero-img"><img src="/assets/img/realisations/thermopompe-gree-hiver-mur.webp" alt="GREE heat pump installed by ABE on a house wall in winter" width="1600" height="1000" fetchpriority="high"></div>  <div class="w">
     <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/en/">Home</a></li><li aria-current="page">Heat pumps</li></ol></nav>
     <h1>Wall-mounted and central heat pumps</h1>
     <p class="lead">Installed in Montréal, Laval, the South Shore and the North Shore. One unit to heat in winter and cool in summer, eligible for Hydro-Québec’s LogisVert rebate.</p>
@@ -138,6 +138,7 @@
     </div>
   </div>
 </section>
+
 
 
 <section class="sec" aria-labelledby="t-intro">
@@ -153,44 +154,65 @@
 
 <section class="sec sec--paper" aria-labelledby="t-rows">
   <div class="w">
-    <div class="head">
-      <h2 id="t-rows">Installation, maintenance and repair</h2>
-    </div>
+    <h2 id="t-rows" class="sec-title">Installation, maintenance and repair</h2>
     <div class="rows">
       <article class="row" id="murale">
         <h3>Wall-mounted heat pump</h3>
-        <div><p>An outdoor unit connected to one or more wall heads. For baseboard-heated homes, condos, plexes and additions.</p></div>
+        <p>An outdoor unit connected to one or more wall heads. For baseboard-heated homes, condos, plexes and additions.</p>
       </article>
       <article class="row" id="centrale">
         <h3>Central heat pump</h3>
-        <div><p>Connects to the existing ducts and furnace, which acts as backup in extreme cold. Warm or cool air reaches the whole house.</p></div>
+        <p>Connects to the existing ducts and furnace, which acts as backup in extreme cold. Warm or cool air reaches the whole house.</p>
       </article>
       <article class="row" id="conversion">
         <h3>Oil conversion</h3>
-        <div><p>Removal of the oil system and switch to an electric heat pump. We tell you which rebates still apply, since Chauffez vert and OHPA have ended.</p></div>
+        <p>Removal of the oil system and switch to an electric heat pump. We tell you which rebates still apply, since Chauffez vert and OHPA have ended.</p>
       </article>
       <article class="row" id="entretien">
         <h3>Maintenance and repair</h3>
-        <div><p>Coil and filter cleaning, refrigerant and electrical checks, breakdown repairs. 24/7 emergencies.</p></div>
+        <p>Coil and filter cleaning, refrigerant and electrical checks, breakdown repairs. 24/7 emergencies.</p>
       </article>
     </div>
   </div>
 </section>
 
-<section class="sec sec--tight" aria-labelledby="t-srb">
+<section class="seasons sec" aria-labelledby="t-seasons" data-i18n='{&#34;cold&#34;: {&#34;label&#34;: &#34;Heating + backup&#34;, &#34;text&#34;: &#34;In extreme cold, a cold-climate heat pump keeps heating and the backup system (baseboards or furnace) tops up as needed.&#34;}, &#34;heat&#34;: {&#34;label&#34;: &#34;Heating&#34;, &#34;text&#34;: &#34;The heat pump captures heat from the outdoor air and moves it inside. This is when it cuts your energy bill.&#34;}, &#34;idle&#34;: {&#34;label&#34;: &#34;Fan&#34;, &#34;text&#34;: &#34;Between seasons, the unit gently circulates air without heating or cooling.&#34;}, &#34;cool&#34;: {&#34;label&#34;: &#34;Cooling&#34;, &#34;text&#34;: &#34;The cycle reverses: heat from the house is pushed outside. The same unit replaces your air conditioner.&#34;}}'>
   <div class="w">
-    <div class="rebate">
+    <div class="seasons-grid">
       <div>
-        <h2 id="t-srb">Up to $120 per 1,000 BTU/h with LogisVert</h2>
-        <p class="lead">A 24,000 BTU/h ENERGY STAR cold-climate heat pump at -8 °C earns about $2,880 from Hydro-Québec. Run the numbers for your model.</p>
-        <a class="btn btn--navy" href="/en/rebates/#estimateur">Estimate my rebate</a>
+        <h2 id="t-seasons">One unit for the whole year</h2>
+        <p class="lead">Slide the outdoor temperature to see what the heat pump does.</p>
+        <div class="temp-box">
+          <div class="temp-read" aria-hidden="true"><span data-temp>−5</span> °C</div>
+          <p class="temp-mode" data-mode><i></i><span></span></p>
+        </div>
+        <p class="temp-text" data-text aria-live="polite"></p>
+        <div class="range">
+          <label class="sr-only" for="temp">Outdoor temperature</label>
+          <input id="temp" type="range" min="-30" max="35" step="1" value="-5">
+          <div class="range-scale" aria-hidden="true"><span>−30 °C</span><span>0 °C</span><span>+35 °C</span></div>
+        </div>
+        <p class="seasons-note">General illustration. Actual performance depends on the model and your home; we tell you during the visit.</p>
       </div>
-      <p class="ended">Hydro-Québec pays the rebate after installation; apply on logisvert.ca within 9 months. We give you the documents you need.</p>
+      <figure class="seasons-unit">
+        <img src="/assets/img/realisations/thermopompe-gree-hiver-mur.webp" alt="GREE heat pump installed by ABE in winter" loading="lazy" width="1400" height="1050">
+      </figure>
     </div>
   </div>
 </section>
 
-<section class="sec" aria-label="Job site photos" style="padding-top:0">
+<section class="sec" aria-labelledby="t-srb">
+  <div class="w rebate">
+    <div>
+      <h2 id="t-srb">Up to $120 per 1,000 BTU/h with LogisVert</h2>
+      <p>A 24,000 BTU/h ENERGY STAR cold-climate heat pump at -8 °C earns about $2,880 from Hydro-Québec. Run the numbers for your model.</p>
+      <a class="btn btn--navy" href="/en/rebates/#estimateur">Estimate my rebate</a>
+    </div>
+    <p class="ended">Hydro-Québec pays the rebate after installation; apply on logisvert.ca within 9 months. We give you the documents you need.</p>
+  </div>
+</section>
+
+<section class="sec sec--top0" aria-label="Job site photos">
   <div class="w">
     <div class="mosaic mosaic--row">
 <a href="/en/projects/"><img src="/assets/img/realisations/thermopompe-gree-neige-sol-720.webp" alt="GREE on the ground, winter install" loading="lazy" width="720" height="540"><span>GREE on the ground, winter install</span></a><a href="/en/projects/"><img src="/assets/img/realisations/zephyr-double-ventilateur-brique-720.webp" alt="Zephyr dual-fan unit on brick" loading="lazy" width="720" height="540"><span>Zephyr dual-fan unit on brick</span></a><a href="/en/projects/"><img src="/assets/img/realisations/thermopompe-centrale-gree-sous-sol.webp" alt="GREE central heat pump in a basement" loading="lazy" width="720" height="540"><span>GREE central heat pump in a basement</span></a><a href="/en/projects/"><img src="/assets/img/realisations/thermopompe-lg-mur-brique-720.webp" alt="LG heat pump on a brick wall" loading="lazy" width="720" height="540"><span>LG heat pump on a brick wall</span></a>    </div>
@@ -212,7 +234,6 @@
   </div>
 </section>
 
-
 <section class="sec sec--paper" aria-labelledby="t-faq">
   <div class="w split split--wide">
     <div class="faq">
@@ -223,8 +244,7 @@
     </div>
     <div>
       <h2 id="t-faq">Heat pumps: what people often ask</h2>
-      <p class="lead">Another question? The owner answers himself.</p>
-      <a class="link" href="tel:+14389388530">438 938-8530</a>
+      <p>Another question? The owner answers himself at <a class="link" href="tel:+14389388530">438 938-8530</a>.</p>
     </div>
   </div>
 </section>
@@ -250,7 +270,6 @@
     </div>
   </div>
 </section>
-
 <section class="cta-final sec" aria-labelledby="t-cta">
   <div class="w">
     <div>
@@ -272,8 +291,7 @@
 </section>
 
 
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does a heat pump heat in extreme cold?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. ENERGY STAR cold-climate models are designed for Québec winters. Below a model-specific threshold, backup heat (baseboards or furnace) takes over."}}, {"@type": "Question", "name": "Wall-mounted or central: which one?", "acceptedAnswer": {"@type": "Answer", "text": "Without ducts, wall-mounted is almost always right. With a furnace and ducts in good shape, a central unit heats and cools the whole house. The owner advises you during the visit."}}, {"@type": "Question", "name": "How long does installation take?", "acceptedAnswer": {"@type": "Answer", "text": "Depending on the model and equipment availability, installation can be done within 48 hours of accepting the quote."}}, {"@type": "Question", "name": "What rebate can I get?", "acceptedAnswer": {"@type": "Answer", "text": "With LogisVert, Hydro-Québec pays $50 per 1,000 BTU/h at -8 °C for an ENERGY STAR model and $120 for a cold-climate model. Our estimator does the math."}}]}</script>
-</main>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does a heat pump heat in extreme cold?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. ENERGY STAR cold-climate models are designed for Québec winters. Below a model-specific threshold, backup heat (baseboards or furnace) takes over."}}, {"@type": "Question", "name": "Wall-mounted or central: which one?", "acceptedAnswer": {"@type": "Answer", "text": "Without ducts, wall-mounted is almost always right. With a furnace and ducts in good shape, a central unit heats and cools the whole house. The owner advises you during the visit."}}, {"@type": "Question", "name": "How long does installation take?", "acceptedAnswer": {"@type": "Answer", "text": "Depending on the model and equipment availability, installation can be done within 48 hours of accepting the quote."}}, {"@type": "Question", "name": "What rebate can I get?", "acceptedAnswer": {"@type": "Answer", "text": "With LogisVert, Hydro-Québec pays $50 per 1,000 BTU/h at -8 °C for an ENERGY STAR model and $120 for a cold-climate model. Our estimator does the math."}}]}</script></main>
 
 <footer class="foot">
   <div class="w">
@@ -329,6 +347,6 @@
   <a class="btn" href="/en/quote/">Quote</a>
 </div>
 
-<script src="/assets/js/main.js?v=20261206c" defer></script>
+<script src="/assets/js/main.js?v=20261206d" defer></script>
 </body>
 </html>

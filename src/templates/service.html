@@ -1,55 +1,64 @@
 {% extends "base.html" %}
-{% from "partials.html" import page_hero, steps_block, brands_block, fin_block, cta_block with context %}
+{% from "partials.html" import page_hero, steps_block, brands_block, fin_block, cta_block, seasons_block with context %}
 {% block main %}
 {{ page_hero(s.h1, s.lead, s.hero_img, s.crumb, True, s.hero_alt) }}
 
+{% if s.urgent %}
+<!-- Bande d'urgence (pannes) -->
+<section class="urgent">
+  <div class="w">
+    <p><strong>{{ s.urgent }}</strong> {{ T('Appelez le', 'Call') }} <a href="tel:{{ site.tel }}">{{ site.phone }}</a>, {{ T('jour et nuit, 7 jours sur 7.', 'day and night, 7 days a week.') }}</p>
+  </div>
+</section>
+{% endif %}
+
 <section class="sec" aria-labelledby="t-intro">
-  <div class="w split">
+  <div class="w {{ 'split' if s.side_img else 'narrow' }}">
     <div class="prose">
       <h2 id="t-intro">{{ s.intro_title }}</h2>
       {% for p in s.intro %}<p>{{ p }}</p>{% endfor %}
       {% if s.points %}<ul>{% for p in s.points %}<li>{{ p }}</li>{% endfor %}</ul>{% endif %}
     </div>
+    {% if s.side_img %}
     <figure class="split-img">
       <img src="{{ s.side_img }}" alt="{{ s.side_alt }}" loading="lazy" width="1400" height="1050">
       {% if s.side_cap %}<figcaption>{{ s.side_cap }}</figcaption>{% endif %}
     </figure>
+    {% endif %}
   </div>
 </section>
 
 <section class="sec sec--paper" aria-labelledby="t-rows">
   <div class="w">
-    <div class="head">
-      <h2 id="t-rows">{{ s.rows_title }}</h2>
-    </div>
+    <h2 id="t-rows" class="sec-title">{{ s.rows_title }}</h2>
     <div class="rows">
       {% for r in s.rows %}
       <article class="row" id="{{ r.id }}">
         <h3>{{ r.title }}</h3>
-        <div><p>{{ r.text }}</p></div>
+        <p>{{ r.text }}</p>
       </article>
       {% endfor %}
     </div>
   </div>
 </section>
 
+{% if s.seasons %}{{ seasons_block() }}{% endif %}
+
 {% if s.rebate %}
-<section class="sec sec--tight" aria-labelledby="t-srb">
-  <div class="w">
-    <div class="rebate">
-      <div>
-        <h2 id="t-srb">{{ s.rebate.title }}</h2>
-        <p class="lead">{{ s.rebate.text }}</p>
-        <a class="btn btn--navy" href="{{ url('subventions') }}#estimateur">{{ T('Estimer mon aide', 'Estimate my rebate') }}</a>
-      </div>
-      <p class="ended">{{ s.rebate.note }}</p>
+<section class="sec" aria-labelledby="t-srb">
+  <div class="w rebate">
+    <div>
+      <h2 id="t-srb">{{ s.rebate.title }}</h2>
+      <p>{{ s.rebate.text }}</p>
+      <a class="btn btn--navy" href="{{ url('subventions') }}#estimateur">{{ T('Estimer mon aide', 'Estimate my rebate') }}</a>
     </div>
+    <p class="ended">{{ s.rebate.note }}</p>
   </div>
 </section>
 {% endif %}
 
 {% if s.gallery %}
-<section class="sec{{ '' if s.rebate else ' sec--tight' }}" aria-label="{{ T('Photos de chantier', 'Job site photos') }}" style="padding-top:0">
+<section class="sec{{ ' sec--top0' if s.rebate else '' }}" aria-label="{{ T('Photos de chantier', 'Job site photos') }}">
   <div class="w">
     <div class="mosaic mosaic--row">
       {% for g in s.gallery %}<a href="{{ url('realisations') }}"><img src="/assets/img/{{ g[0] }}.webp" alt="{{ g[1] }}" loading="lazy" width="720" height="540"><span>{{ g[1] }}</span></a>{% endfor %}
@@ -58,7 +67,7 @@
 </section>
 {% endif %}
 
-{{ steps_block() }}
+{% if s.steps %}{{ steps_block() }}{% endif %}
 
 {% if s.faq %}
 <section class="sec sec--paper" aria-labelledby="t-faq">
@@ -70,16 +79,15 @@
     </div>
     <div>
       <h2 id="t-faq">{{ s.faq_title }}</h2>
-      <p class="lead">{{ T('Une autre question ? Le propriétaire répond lui-même.', 'Another question? The owner answers himself.') }}</p>
-      <a class="link" href="tel:{{ site.tel }}">{{ site.phone }}</a>
+      <p>{{ T('Une autre question ? Le propriétaire répond lui-même au', 'Another question? The owner answers himself at') }} <a class="link" href="tel:{{ site.tel }}">{{ site.phone }}</a>.</p>
     </div>
   </div>
 </section>
 {% endif %}
 
 {% if s.brands %}{{ brands_block() }}{% endif %}
-{{ fin_block() }}
+{% if s.fin %}{{ fin_block() }}{% endif %}
 {{ cta_block(s.cta_title) }}
 
-<script type="application/ld+json">{{ s.faq_schema | safe }}</script>
+{% if s.faq %}<script type="application/ld+json">{{ s.faq_schema | safe }}</script>{% endif %}
 {% endblock %}

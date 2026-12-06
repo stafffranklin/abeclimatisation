@@ -87,8 +87,8 @@
 {% endmacro %}
 
 {% macro page_hero(h1, lead, img, crumb, actions=True, alt='') %}
-<section class="phero">
-  <div class="phero-img"><img src="{{ img }}" alt="{{ alt }}" width="1600" height="1000" fetchpriority="high"></div>
+<section class="phero{{ '' if img else ' phero--plain' }}">
+  {% if img %}<div class="phero-img"><img src="{{ img }}" alt="{{ alt }}" width="1600" height="1000" fetchpriority="high"></div>{% endif %}
   <div class="w">
     <nav class="crumbs" aria-label="{{ T('Fil d’Ariane', 'Breadcrumb') }}"><ol><li><a href="{{ url('home') }}">{{ T('Accueil', 'Home') }}</a></li><li aria-current="page">{{ crumb }}</li></ol></nav>
     <h1>{{ h1 }}</h1>
@@ -99,6 +99,33 @@
       <a class="btn btn--ghost" href="tel:{{ site.tel }}"><svg><use href="#i-phone"/></svg>{{ site.phone }}</a>
     </div>
     {% endif %}
+  </div>
+</section>
+{% endmacro %}
+
+{% macro seasons_block() %}
+<section class="seasons sec" aria-labelledby="t-seasons" data-i18n='{{ seasons_i18n }}'>
+  <div class="w">
+    <div class="seasons-grid">
+      <div>
+        <h2 id="t-seasons">{{ T('Une seule machine pour toute l’année', 'One unit for the whole year') }}</h2>
+        <p class="lead">{{ T('Glissez la température extérieure pour voir ce que fait la thermopompe.', 'Slide the outdoor temperature to see what the heat pump does.') }}</p>
+        <div class="temp-box">
+          <div class="temp-read" aria-hidden="true"><span data-temp>−5</span> °C</div>
+          <p class="temp-mode" data-mode><i></i><span></span></p>
+        </div>
+        <p class="temp-text" data-text aria-live="polite"></p>
+        <div class="range">
+          <label class="sr-only" for="temp">{{ T('Température extérieure', 'Outdoor temperature') }}</label>
+          <input id="temp" type="range" min="-30" max="35" step="1" value="-5">
+          <div class="range-scale" aria-hidden="true"><span>−30 °C</span><span>0 °C</span><span>+35 °C</span></div>
+        </div>
+        <p class="seasons-note">{{ T('Illustration générale. La performance réelle dépend du modèle choisi et de votre maison ; on vous l’indique lors de la visite.', 'General illustration. Actual performance depends on the model and your home; we tell you during the visit.') }}</p>
+      </div>
+      <figure class="seasons-unit">
+        <img src="/assets/img/realisations/thermopompe-gree-hiver-mur.webp" alt="{{ T('Thermopompe GREE installée par ABE, en hiver', 'GREE heat pump installed by ABE in winter') }}" loading="lazy" width="1400" height="1050">
+      </figure>
+    </div>
   </div>
 </section>
 {% endmacro %}

@@ -2,19 +2,16 @@
 
 Le site est complet sans ces éléments ; ils le rendront plus fort.
 
-## Photos réelles à remplacer en priorité
+## Photos à obtenir en priorité
 
-Ces visuels viennent de l'ancien site et ne sont pas des photos de chantier ABE :
+Les visuels générés de l'ancien site ont été retirés. Les pages Qualité de l'air, Réfrigération,
+Subventions et Financement n'ont donc pas de photo en tête de page pour l'instant. À obtenir :
 
-- `services/technicien-chauffage-chaudiere` — en-tête de la page Chauffage
-- `services/technicienne-fournaise-qualite-air` — en-tête Qualité de l'air
-- `services/technicien-fournaise-humidificateur` — Qualité de l'air, accueil
-- `services/chambre-froide-commerce` — Réfrigération, accueil
-- `services/famille-salon-climatiseur-mural` — Climatisation, Financement
-- `services/conseiller-subvention-domicile` — Subventions
-
-Idéal : une chambre froide installée par ABE, une fournaise ou un échangeur d'air installé,
-André ou l'équipe au travail (avec leur accord).
+- une photo d'André (avec son camion ou sur un chantier), pour la page d'accueil
+- un échangeur d'air ou un humidificateur installé par ABE
+- une chambre froide installée ou réparée par ABE
+- une fournaise ou une installation de chauffage récente
+- idéalement, une courte vidéo (8 à 15 s, sans son) d'un technicien au travail
 
 ## À confirmer
 
@@ -22,7 +19,7 @@ André ou l'équipe au travail (avec leur accord).
 - Les adhésions APCHQ, CCTAF et la certification Novoclimat 2.0 sont toujours actives
 - Les conditions exactes du financement Abode (36 mois, 0 %, sans paiement)
 - Le responsable de la protection des renseignements personnels (Loi 25) : nom à indiquer
-- L'année de fondation, si André veut l'afficher
+- L'année de fondation et deux ou trois phrases sur l'histoire de l'entreprise
 
 ## Plus tard
 

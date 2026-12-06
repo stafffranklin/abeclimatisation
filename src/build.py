@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / 'public'          # fichiers statiques sources (assets, api)
 OUT = ROOT / 'public'          # dossier de sortie (modifiable avec --out)
 BASE = ''                      # préfixe d'URL (ex. /v2 pour un aperçu)
-VERSION = '20261206c'
+VERSION = '20261206d'
 
 # ------------------------------------------------------------------ identité
 SITE = dict(
@@ -109,7 +109,7 @@ SERVICES = {
          (('Murale ou centrale, laquelle choisir ?', 'Wall-mounted or central: which one?'), ('Sans conduits, la murale est presque toujours le bon choix. Avec une fournaise et des conduits en bon état, la centrale chauffe et climatise toute la maison. Le propriétaire vous conseille lors de la visite.', 'Without ducts, wall-mounted is almost always right. With a furnace and ducts in good shape, a central unit heats and cools the whole house. The owner advises you during the visit.')),
          (('Combien de temps prend l’installation ?', 'How long does installation take?'), ('Selon le modèle et la disponibilité de l’équipement, l’installation peut se faire dans un délai de 48 heures après l’acceptation de la soumission.', 'Depending on the model and equipment availability, installation can be done within 48 hours of accepting the quote.')),
          (('Quelle aide puis-je obtenir ?', 'What rebate can I get?'), ('Avec LogisVert, Hydro-Québec verse 50 $ par 1 000 BTU/h à -8 °C pour un modèle ENERGY STAR et 120 $ pour un modèle climat froid. Notre estimateur fait le calcul.', 'With LogisVert, Hydro-Québec pays $50 per 1,000 BTU/h at -8 °C for an ENERGY STAR model and $120 for a cold-climate model. Our estimator does the math.'))],
-    brands=True,
+    brands=True, seasons=True, steps=True, fin=True, urgent=None,
     cta_title=('Un prix écrit pour votre thermopompe', 'A written price for your heat pump'),
  ),
  'climatisation': dict(
@@ -121,7 +121,7 @@ SERVICES = {
     desc=('Installation, entretien et réparation de climatiseurs muraux et centraux à Montréal et environs. Résidentiel et commercial. Prix garanti par écrit.', 'Wall-mounted and central air conditioner installation, maintenance and repair in Montréal and area. Residential and commercial. Written price guarantee.'),
     h1=('Climatiseurs muraux et centraux', 'Wall-mounted and central air conditioners'),
     lead=('Pour une chambre, un étage complet ou un local commercial. Installation, nettoyage et réparation par l’équipe d’ABE.', 'For a bedroom, a whole floor or a commercial space. Installation, cleaning and repair by the ABE team.'),
-    hero_img='/assets/img/services/famille-salon-climatiseur-mural.webp',
+    hero_img='/assets/img/realisations/climatiseur-mural-interieur-blanc.webp',
     hero_alt=('', ''),
     crumb=('Climatisation', 'Air conditioning'), kicker=('Climatisation', 'Air conditioning'),
     intro_title=('Climatiser sans bruit ni fenêtre bloquée', 'Cooling without noise or a blocked window'),
@@ -130,9 +130,9 @@ SERVICES = {
     points=[('Gamme écoénergétique certifiée ENERGY STAR', 'ENERGY STAR certified energy-efficient range'),
             ('Résidentiel, commercial et industriel', 'Residential, commercial and industrial'),
             ('Nettoyage professionnel et entretien annuel', 'Professional cleaning and annual maintenance')],
-    side_img='/assets/img/realisations/climatiseur-mural-interieur-blanc.webp',
-    side_alt=('Climatiseur mural blanc installé dans une pièce', 'White wall-mounted air conditioner installed in a room'),
-    side_cap=('Tête murale installée par ABE', 'Wall head installed by ABE'),
+    side_img='/assets/img/realisations/climatiseur-gree-mural-salon.webp',
+    side_alt=('Climatiseur GREE installé par ABE au-dessus d’une porte', 'GREE air conditioner installed by ABE above a doorway'),
+    side_cap=('Tête murale GREE installée par ABE', 'GREE wall head installed by ABE'),
     rows_title=('Du climatiseur de chambre au système commercial', 'From bedroom units to commercial systems'),
     rows=[
       dict(id='mural', title=('Climatiseur mural', 'Wall-mounted air conditioner'), text=('Une ou plusieurs têtes reliées à une unité extérieure. Idéal pour les condos, les chambres à l’étage et les sous-sols aménagés.', 'One or more heads connected to an outdoor unit. Ideal for condos, upstairs bedrooms and finished basements.'), tags=[('Silencieux', 'Quiet'), ('Sans conduits', 'Ductless')]),
@@ -149,7 +149,7 @@ SERVICES = {
     faq=[(('Quand faut-il prévoir l’installation ?', 'When should I book installation?'), ('Le plus tôt possible au printemps. Pendant les vagues de chaleur, la demande augmente et les délais aussi.', 'As early as possible in spring. During heat waves, demand and lead times both go up.')),
          (('À quelle fréquence nettoyer un climatiseur mural ?', 'How often should a wall unit be cleaned?'), ('Une fois par an pour un usage normal. Les filtres, eux, se nettoient toutes les quelques semaines pendant la saison.', 'Once a year for normal use. The filters themselves should be cleaned every few weeks during the season.')),
          (('Climatiseur ou thermopompe ?', 'Air conditioner or heat pump?'), ('Une thermopompe fait les deux : elle climatise l’été et chauffe l’hiver, et elle est admissible à LogisVert. Pour un usage d’été seulement, un climatiseur peut suffire.', 'A heat pump does both: it cools in summer, heats in winter and qualifies for LogisVert. For summer-only use, an air conditioner can be enough.'))],
-    brands=True,
+    brands=False, seasons=False, steps=False, fin=False, urgent=None,
     cta_title=('Faites installer avant l’été', 'Get installed before summer'),
  ),
  'chauffage': dict(
@@ -161,7 +161,7 @@ SERVICES = {
     desc=('Installation et réparation de systèmes de chauffage au gaz et électriques, conversion du mazout vers la thermopompe. Résidentiel, commercial et industriel à Montréal.', 'Gas and electric heating installation and repair, oil to heat pump conversion. Residential, commercial and industrial in Montréal.'),
     h1=('Chauffage résidentiel, commercial et industriel', 'Residential, commercial and industrial heating'),
     lead=('Fournaises au gaz et électriques, conversion du mazout et réparation en urgence, 24 heures sur 24.', 'Gas and electric furnaces, oil conversion and emergency repair, 24 hours a day.'),
-    hero_img='/assets/img/services/technicien-chauffage-chaudiere.webp',
+    hero_img='/assets/img/flotte/camion-abe-nuit-service-24h.webp',
     hero_alt=('', ''),
     crumb=('Chauffage', 'Heating'), kicker=('Chauffage', 'Heating'),
     intro_title=('Une panne de chauffage ne peut pas attendre lundi', 'A heating breakdown can’t wait until Monday'),
@@ -183,27 +183,27 @@ SERVICES = {
     rebate=dict(title=('Remplacer le mazout en 2026', 'Replacing oil heating in 2026'),
                 text=('Les deux grands programmes de conversion sont fermés. LogisVert reste offert pour la thermopompe qui remplace votre système au mazout.', 'Both major conversion programs are closed. LogisVert is still available for the heat pump that replaces your oil system.'),
                 note=('Chauffez vert : terminé le 31 mars 2026. CAMT : plus de nouvelles demandes depuis le 31 juillet 2026.', 'Chauffez vert: ended March 31, 2026. OHPA: no new applications since July 31, 2026.')),
-    gallery=[('services/technicien-fournaise-humidificateur', ('Fournaise et humidificateur', 'Furnace and humidifier')),
-             ('flotte/camion-abe-nuit-service-24h', ('Service d’urgence de nuit', 'Night emergency service')),
+    gallery=[('realisations/technicien-entretien-climatiseur', ('Technicien ABE en intervention', 'ABE technician on a call')),
+             ('flotte/camion-abe-arriere', ('Installation, réparation, entretien', 'Installation, repair, maintenance')),
              ('realisations/levage-grue-projet-commercial-720', ('Levage d’équipement commercial', 'Commercial equipment lift')),
              ('realisations/levage-equipement-contre-soleil-720', ('Installation d’équipement industriel', 'Industrial equipment install'))],
     faq_title=('Chauffage : questions fréquentes', 'Heating: common questions'),
     faq=[(('Vous déplacez-vous la nuit pour une panne ?', 'Do you come out at night for a breakdown?'), ('Oui, le service d’urgence fonctionne 24 heures sur 24, 7 jours sur 7. Appelez au 438 938-8530.', 'Yes, emergency service runs 24/7. Call 438 938-8530.')),
          (('Puis-je garder ma fournaise avec une thermopompe ?', 'Can I keep my furnace with a heat pump?'), ('Oui. Une thermopompe centrale se raccorde à la fournaise existante, qui sert d’appoint par grand froid.', 'Yes. A central heat pump connects to the existing furnace, which acts as backup in extreme cold.')),
          (('Existe-t-il encore une aide pour quitter le mazout ?', 'Is there still a rebate to get off oil?'), ('Chauffez vert et la CAMT sont terminés. L’aide LogisVert d’Hydro-Québec s’applique à la thermopompe installée. On vérifie votre cas lors de la visite.', 'Chauffez vert and OHPA have ended. Hydro-Québec’s LogisVert rebate applies to the heat pump installed. We check your case during the visit.'))],
-    brands=False,
-    cta_title=('Panne de chauffage ? Appelez maintenant', 'Heating breakdown? Call now'),
+    brands=False, seasons=False, steps=False, fin=True, urgent=('Panne de chauffage ?', 'Heating breakdown?'),
+    cta_title=('Un remplacement à planifier ?', 'Planning a replacement?'),
  ),
  'air': dict(
     label=('Qualité de l’air', 'Indoor air quality'),
-    img='/assets/img/services/technicien-fournaise-humidificateur.webp',
+    img='/assets/img/realisations/technicien-entretien-climatiseur.webp',
     short=('Échangeurs d’air VRC et VRE, humidificateurs, diagnostic.', 'HRV and ERV air exchangers, humidifiers, diagnostics.'),
     tags=[('VRC / VRE', 'HRV / ERV'), ('Humidificateur', 'Humidifier')],
     title=('Échangeur d’air VRC/VRE et humidificateur à Montréal | ABE Climatisation', 'HRV/ERV air exchangers and humidifiers in Montréal | ABE Climatisation'),
     desc=('Installation et entretien d’échangeurs d’air VRC et VRE et d’humidificateurs à Montréal. Diagnostic de la qualité de l’air. Meilleur prix garanti par écrit.', 'HRV and ERV air exchanger and humidifier installation and maintenance in Montréal. Indoor air diagnostics. Best price guaranteed in writing.'),
     h1=('Échangeurs d’air et humidificateurs', 'Air exchangers and humidifiers'),
     lead=('Renouveler l’air d’une maison bien isolée et garder un taux d’humidité confortable, été comme hiver.', 'Bring fresh air into a well-insulated home and keep humidity comfortable, summer and winter.'),
-    hero_img='/assets/img/services/technicienne-fournaise-qualite-air.webp',
+    hero_img=None,
     hero_alt=('', ''),
     crumb=('Qualité de l’air', 'Air quality'), kicker=('Qualité de l’air', 'Air quality'),
     intro_title=('Fenêtres embuées, air sec, odeurs : ça se règle', 'Foggy windows, dry air, odours: it can be fixed'),
@@ -212,8 +212,7 @@ SERVICES = {
     points=[('Conseils et diagnostic sur place', 'On-site advice and diagnostics'),
             ('Meilleur prix garanti par écrit, toutes marques', 'Best price guaranteed in writing, all brands'),
             ('Entretien et réparation', 'Maintenance and repair')],
-    side_img='/assets/img/services/technicien-fournaise-humidificateur.webp',
-    side_alt=('', ''), side_cap=None,
+    side_img=None, side_alt=('', ''), side_cap=None,
     rows_title=('Nos solutions pour un air sain', 'Our solutions for healthy air'),
     rows=[
       dict(id='vrc-vre', title=('Échangeur VRC / VRE', 'HRV / ERV exchanger'), text=('Le VRC récupère la chaleur de l’air sortant ; le VRE récupère aussi une partie de l’humidité. Le choix dépend de la maison et des occupants.', 'An HRV recovers heat from outgoing air; an ERV also recovers some of the moisture. The right one depends on the home and its occupants.'), tags=[('Air frais', 'Fresh air'), ('Récupération de chaleur', 'Heat recovery')]),
@@ -225,19 +224,19 @@ SERVICES = {
     faq_title=('Qualité de l’air : questions fréquentes', 'Air quality: common questions'),
     faq=[(('VRC ou VRE : lequel choisir ?', 'HRV or ERV: which one?'), ('En règle générale, le VRC convient aux maisons qui ont trop d’humidité en hiver, et le VRE à celles où l’air devient très sec. Le propriétaire vous conseille après avoir vu la maison.', 'As a rule, an HRV suits homes with too much winter moisture, and an ERV suits homes where the air gets very dry. The owner advises you after seeing the home.')),
          (('Mes fenêtres sont embuées le matin. Est-ce grave ?', 'My windows fog up in the morning. Is that serious?'), ('C’est un signe d’humidité trop élevée. À la longue, elle peut abîmer les cadres et favoriser la moisissure. Un échangeur d’air bien réglé règle souvent le problème.', 'It is a sign of excess humidity. Over time it can damage frames and encourage mould. A properly set air exchanger often solves the problem.'))],
-    brands=False,
+    brands=False, seasons=False, steps=False, fin=False, urgent=None,
     cta_title=('Un diagnostic avant de choisir l’appareil', 'A diagnosis before choosing equipment'),
  ),
  'refrigeration': dict(
     label=('Réfrigération', 'Refrigeration'),
-    img='/assets/img/services/chambre-froide-commerce.webp',
+    img='/assets/img/realisations/levage-grue-projet-commercial-720.webp',
     short=('Chambres froides et systèmes de réfrigération pour commerces et restaurants.', 'Walk-in coolers and refrigeration systems for stores and restaurants.'),
     tags=[('Chambres froides', 'Walk-ins'), ('Commerces', 'Stores')],
     title=('Réfrigération commerciale et chambres froides à Montréal | ABE Climatisation', 'Commercial refrigeration and walk-in coolers in Montréal | ABE Climatisation'),
     desc=('Installation, entretien et réparation de chambres froides et de systèmes de réfrigération pour commerces, restaurants et supermarchés à Montréal.', 'Walk-in cooler and refrigeration system installation, maintenance and repair for stores, restaurants and supermarkets in Montréal.'),
     h1=('Chambres froides et réfrigération commerciale', 'Walk-in coolers and commercial refrigeration'),
     lead=('Pour les commerces, restaurants, épiceries et supermarchés qui doivent garder leurs produits à basse température.', 'For stores, restaurants, grocers and supermarkets that must keep products at low temperature.'),
-    hero_img='/assets/img/services/chambre-froide-commerce.webp',
+    hero_img=None,
     hero_alt=('', ''),
     crumb=('Réfrigération', 'Refrigeration'), kicker=('Réfrigération', 'Refrigeration'),
     intro_title=('Quand la chambre froide arrête, la marchandise est en jeu', 'When a walk-in stops, your stock is at risk'),
@@ -257,7 +256,7 @@ SERVICES = {
       dict(id='reparation', title=('Réparation d’urgence', 'Emergency repair'), text=('Intervention jour et nuit pour limiter les pertes de marchandise.', 'Day and night service to limit product loss.'), tags=[('24 h/24', '24/7')]),
     ],
     rebate=None, gallery=None, faq=None, faq_title='',
-    brands=False,
+    brands=False, seasons=False, steps=False, fin=False, urgent=('Chambre froide en panne ?', 'Walk-in cooler down?'),
     cta_title=('Parlez-nous de votre commerce', 'Tell us about your business'),
  ),
 }
@@ -314,7 +313,7 @@ QUOTE_SERVICES = [
 PAGES = {
  'home': dict(tpl='home.html', title=('ABE Climatisation | Thermopompes, chauffage et climatisation à Montréal', 'ABE Climatisation | Heat pumps, heating and air conditioning in Montréal'),
               desc=('Thermopompes, climatisation, chauffage et qualité de l’air à Montréal, Laval, Rive-Sud et Rive-Nord. Techniciens RBQ, CMEQ, CCQ. Meilleur prix garanti par écrit, urgences 24/7.', 'Heat pumps, air conditioning, heating and indoor air quality in Montréal, Laval, South and North Shore. RBQ, CMEQ, CCQ technicians. Best price guaranteed in writing, 24/7 emergencies.'),
-              preload='/assets/img/hero/toiture-multilogement-thermopompes.webp'),
+              preload='/assets/img/flotte/camion-abe-rue.webp'),
  'subventions': dict(tpl='subventions.html', scripts=['estimateur.js'], title=('Subventions thermopompe 2026 et estimateur LogisVert | ABE Climatisation', '2026 heat pump rebates and LogisVert estimator | ABE Climatisation'),
               desc=('Calculez votre aide LogisVert d’Hydro-Québec pour une thermopompe (taux 2026). Chauffez vert et CAMT : ce qui a pris fin. Accompagnement par ABE Climatisation.', 'Calculate your Hydro-Québec LogisVert heat pump rebate (2026 rates). Chauffez vert and OHPA: what has ended. Help from ABE Climatisation.')),
  'financement': dict(tpl='financement.html', title=('Financement 36 mois sans intérêts | ABE Climatisation', '36-month no-interest financing | ABE Climatisation'),
@@ -371,6 +370,8 @@ def copy_static():
     for item in ('assets', 'api'):
         shutil.copytree(SRC / item, OUT / item, dirs_exist_ok=True)
     shutil.copy2(SRC / 'favicon.ico', OUT / 'favicon.ico')
+    man = (SRC / 'site.webmanifest').read_text(encoding='utf-8').replace('"/assets/', '"' + BASE + '/assets/')
+    (OUT / 'site.webmanifest').write_text(man, encoding='utf-8')
     ht = (SRC / '.htaccess').read_text(encoding='utf-8')
     ht = ht.replace('ErrorDocument 404 /404.html', f'ErrorDocument 404 {BASE}/404.html')
     ht = ht.replace('  RewriteRule ^send-mail\\.php$ /soumission/ [L,R=301]\n', '')

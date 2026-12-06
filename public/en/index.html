@@ -17,12 +17,13 @@
 <meta property="og:image" content="https://www.abeclimatisation.com/assets/img/og-abe-climatisation.jpg">
 <meta property="og:locale" content="en_CA">
 <meta name="theme-color" content="#0c1d36">
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/logo/favicon-32.png">
-<link rel="apple-touch-icon" href="/assets/img/logo/apple-touch-icon.png">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/logo/favicon-32.png?v=2">
+<link rel="apple-touch-icon" href="/assets/img/logo/apple-touch-icon.png?v=2">
+<link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/assets/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" as="image" href="/assets/img/hero/toiture-multilogement-thermopompes.webp" fetchpriority="high"><link rel="stylesheet" href="/assets/css/style.css?v=20261206c">
+<link rel="preload" as="image" href="/assets/img/flotte/camion-abe-rue.webp" fetchpriority="high"><link rel="stylesheet" href="/assets/css/style.css?v=20261206d">
 <script>document.documentElement.classList.add('js')</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "HVACBusiness", "name": "ABE Climatisation Inc.", "url": "https://www.abeclimatisation.com/en/", "telephone": "+1-438-938-8530", "email": "info@abeclimatisation.com", "image": "https://www.abeclimatisation.com/assets/img/og-abe-climatisation.jpg", "logo": "https://www.abeclimatisation.com/assets/img/logo/abe-climatisation-logo.jpg", "address": {"@type": "PostalAddress", "streetAddress": "6245 Boulevard Métropolitain E", "addressLocality": "Montréal", "addressRegion": "QC", "postalCode": "H1P 1X7", "addressCountry": "CA"}, "areaServed": ["Montréal", "Laval", "Longueuil", "Rive-Sud", "Rive-Nord"], "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], "opens": "08:00", "closes": "18:00"}], "sameAs": ["https://www.facebook.com/AbeClimatisation/"], "identifier": "RBQ 5747-7218-01"}</script>
 </head>
@@ -127,159 +128,87 @@
 
 <main id="main">
 
-<!-- ================= HERO ================= -->
-<section class="hero" aria-labelledby="t-hero">
-  <div class="hero-grid">
-    <div class="hero-copy">
-      <div class="inner">
-        <p class="hero-zone">Montréal, Laval, South Shore and North Shore</p>
-        <h1 id="t-hero">Heat pumps, heating and <em>air conditioning</em></h1>
-        <p class="hero-sub">The owner prepares your estimate himself and signs a written price guarantee. Installation by RBQ, CMEQ and CCQ certified technicians, from single-family homes to large commercial job sites.</p>
-        <div class="hero-actions">
-          <a class="btn" href="/en/quote/">Free quote</a>
-          <a class="btn btn--ghost" href="tel:+14389388530"><svg><use href="#i-phone"/></svg>438 938-8530</a>
-        </div>
+<!-- Photo réelle pleine largeur + bloc de texte qui la chevauche -->
+<section class="hero2" aria-labelledby="t-hero">
+  <div class="hero2-photo">
+    <img src="/assets/img/flotte/camion-abe-rue.webp" alt="ABE Climatisation van parked on a residential street in Montréal" width="1600" height="1200" fetchpriority="high">
+  </div>
+  <div class="w">
+    <div class="hero2-panel">
+      <h1 id="t-hero">Heat pumps, heating and air conditioning</h1>
+      <p class="hero2-sub">In Montréal, Laval, the South Shore and the North Shore. The owner comes to assess your home or building himself and gives you a written, guaranteed price.</p>
+      <div class="hero-actions">
+        <a class="btn" href="/en/quote/">Free quote</a>
+        <a class="btn btn--ghost" href="tel:+14389388530"><svg><use href="#i-phone"/></svg>438 938-8530</a>
       </div>
-    </div>
-    <div class="hero-media">
-      <img src="/assets/img/hero/toiture-multilogement-thermopompes.webp" alt="Dozens of heat pump outdoor units installed by ABE on a Montréal building roof" width="2000" height="1500" fetchpriority="high">
-      <div class="hero-badge"><svg><use href="#i-shield"/></svg><div><small>RBQ licence</small><strong>5747-7218-01</strong></div></div>
-      <p class="hero-caption">Multi-unit job completed by ABE, Montréal</p>
+      <p class="hero2-facts">RBQ licence 5747-7218-01 · 24/7 emergency service</p>
     </div>
   </div>
-  <div class="hero-stripe" aria-hidden="true"></div>
 </section>
 
-<!-- ================= FAITS ================= -->
-<section class="stats" aria-label="ABE at a glance">
+<!-- Présentation : texte + photo d'un technicien ABE -->
+<section class="sec" aria-labelledby="t-about">
+  <div class="w about">
+    <div class="prose">
+      <h2 id="t-about">The price is signed by the person who visits you</h2>
+      <p>At ABE Climatisation, estimates are not done by a salesperson: the owner does them. He looks at the house, the electrical panel and where the unit will go, then gives you a written price. There is no commission, and the best price is guaranteed in writing.</p>
+      <p>The team installs and services 16 brands, from GREE to Mitsubishi Electric, in homes, buildings and businesses. Depending on the model, installation can be done within 48 hours. For a breakdown, a technician answers day and night, 7 days a week.</p>
+      <p><a class="link" href="/en/projects/">See our job sites</a></p>
+    </div>
+    <figure class="about-img">
+      <img src="/assets/img/realisations/technicien-installation-zephyr.webp" alt="ABE Climatisation technician installing a Zephyr heat pump" loading="lazy" width="1400" height="1867">
+      <figcaption>A Zephyr heat pump installed by an ABE technician</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- Services : la thermopompe en vedette, les autres en liste -->
+<section class="sec sec--paper" aria-labelledby="t-svc">
   <div class="w">
-    <ul>
-      <li><strong>16</strong><span>brands installed and serviced</span></li>
-      <li><strong>48 h</strong><span>possible installation lead time</span></li>
-      <li><strong>24/7</strong><span>emergency service for breakdowns</span></li>
-      <li><strong>0 $</strong><span>commission: you deal with the owner</span></li>
-    </ul>
-    <p class="zones"><strong>Service area:</strong> Montréal, Laval, Longueuil, Brossard, South Shore, North Shore, Terrebonne, Repentigny, Saint-Léonard, Anjou, Montréal-Nord, Rivière-des-Prairies</p>
-  </div>
-</section>
-
-<!-- ================= SERVICES ================= -->
-<section class="sec" aria-labelledby="t-svc">
-  <div class="w">
-    <div class="head">
-      <h2 id="t-svc">Our services</h2>
-      <p class="lead">Sales, installation, maintenance and repair for residential, commercial and industrial clients. The same team handles a bungalow heat pump and a supermarket walk-in cooler.</p>
-    </div>
-    <div class="svc-grid">
-      <a class="svc-card svc-card--main" href="/en/heat-pumps/">
-        <span class="svc-img"><img src="/assets/img/realisations/thermopompe-gree-mur-brique-720.webp" alt="" loading="lazy" width="720" height="540"></span>
-        <span class="svc-txt">
-          <h3>Heat pumps</h3>
-          <span>Wall-mounted or central, ENERGY STAR and cold-climate. Heat in winter, cool in summer.</span>
+    <h2 id="t-svc" class="sec-title">What we do</h2>
+    <div class="svc2">
+      <a class="svc2-main" href="/en/heat-pumps/">
+        <img src="/assets/img/realisations/thermopompe-gree-mur-brique-720.webp" alt="GREE heat pump installed by ABE on a brick wall" loading="lazy" width="720" height="960">
+        <span class="svc2-main-txt">
+          <h3>Wall-mounted and central heat pumps</h3>
+          <span>Our most requested service. One unit heats in winter and cools in summer, with Hydro-Québec’s LogisVert rebate.</span>
+          <b>See the service</b>
         </span>
       </a>
-      <a class="svc-card" href="/en/air-conditioning/">
-        <span class="svc-img"><img src="/assets/img/realisations/climatiseur-gree-mural-salon.webp" alt="" loading="lazy" width="720" height="540"></span>
-        <span class="svc-txt">
-          <h3>Air conditioning</h3>
-          <span>Wall-mounted and central air conditioners, installed before the heat arrives.</span>
-        </span>
-      </a>
-      <a class="svc-card" href="/en/heating/">
-        <span class="svc-img"><img src="/assets/img/realisations/thermopompe-centrale-gree-sous-sol.webp" alt="" loading="lazy" width="720" height="540"></span>
-        <span class="svc-txt">
-          <h3>Heating</h3>
-          <span>Gas, electric, oil conversion. Repair and maintenance.</span>
-        </span>
-      </a>
-      <a class="svc-card" href="/en/indoor-air-quality/">
-        <span class="svc-img"><img src="/assets/img/services/technicien-fournaise-humidificateur.webp" alt="" loading="lazy" width="720" height="540"></span>
-        <span class="svc-txt">
-          <h3>Indoor air quality</h3>
-          <span>HRV and ERV air exchangers, humidifiers, diagnostics.</span>
-        </span>
-      </a>
-      <a class="svc-card" href="/en/refrigeration/">
-        <span class="svc-img"><img src="/assets/img/services/chambre-froide-commerce.webp" alt="" loading="lazy" width="720" height="540"></span>
-        <span class="svc-txt">
-          <h3>Refrigeration</h3>
-          <span>Walk-in coolers and refrigeration systems for stores and restaurants.</span>
-        </span>
-      </a>
+      <ul class="svc2-list">
+        <li><a href="/en/air-conditioning/"><h3>Air conditioning</h3><span>Wall-mounted and central air conditioners, installed before the heat arrives.</span></a></li>
+        <li><a href="/en/heating/"><h3>Heating</h3><span>Gas, electric, oil conversion. Repair and maintenance.</span></a></li>
+        <li><a href="/en/indoor-air-quality/"><h3>Indoor air quality</h3><span>HRV and ERV air exchangers, humidifiers, diagnostics.</span></a></li>
+        <li><a href="/en/refrigeration/"><h3>Refrigeration</h3><span>Walk-in coolers and refrigeration systems for stores and restaurants.</span></a></li>
+      </ul>
     </div>
   </div>
 </section>
 
-<!-- ================= QUATRE SAISONS ================= -->
-<section class="seasons sec" aria-labelledby="t-seasons" data-i18n='{&#34;cold&#34;: {&#34;label&#34;: &#34;Heating + backup&#34;, &#34;text&#34;: &#34;In extreme cold, a cold-climate heat pump keeps heating and the backup system (baseboards or furnace) tops up as needed.&#34;}, &#34;heat&#34;: {&#34;label&#34;: &#34;Heating&#34;, &#34;text&#34;: &#34;The heat pump captures heat from the outdoor air and moves it inside. This is when it cuts your energy bill.&#34;}, &#34;idle&#34;: {&#34;label&#34;: &#34;Fan&#34;, &#34;text&#34;: &#34;Between seasons, the unit gently circulates air without heating or cooling.&#34;}, &#34;cool&#34;: {&#34;label&#34;: &#34;Cooling&#34;, &#34;text&#34;: &#34;The cycle reverses: heat from the house is pushed outside. The same unit replaces your air conditioner.&#34;}}'>
-  <div class="w">
-    <div class="seasons-grid">
-      <div>
-        <h2 id="t-seasons">One unit for the whole year</h2>
-        <p class="lead">Slide the outdoor temperature to see what the heat pump does.</p>
-        <div class="temp-box">
-          <div class="temp-read" aria-hidden="true"><span data-temp>−5</span> °C</div>
-          <p class="temp-mode" data-mode><i></i><span></span></p>
-        </div>
-        <p class="temp-text" data-text aria-live="polite"></p>
-        <div class="range">
-          <label class="sr-only" for="temp">Outdoor temperature</label>
-          <input id="temp" type="range" min="-30" max="35" step="1" value="-5">
-          <div class="range-scale" aria-hidden="true"><span>−30 °C</span><span>0 °C</span><span>+35 °C</span></div>
-        </div>
-        <p class="seasons-note">General illustration. Actual performance depends on the model and your home; we tell you during the visit.</p>
-      </div>
-      <figure class="seasons-unit">
-        <img src="/assets/img/realisations/thermopompe-gree-hiver-mur.webp" alt="GREE heat pump installed by ABE in winter" loading="lazy" width="1400" height="1050">
-      </figure>
-    </div>
-  </div>
-</section>
-
-<!-- ================= SUBVENTIONS ================= -->
-<section class="sec sec--paper" aria-labelledby="t-reb">
+<!-- Subventions -->
+<section class="sec" aria-labelledby="t-reb">
   <div class="w rebate">
     <div>
-      <h2 id="t-reb">Your LogisVert rebate, worked out in 30 seconds</h2>
-      <p class="lead">Hydro-Québec pays the rebate based on the heat pump’s heating capacity measured at −8 °C. An ENERGY STAR cold-climate model earns more than twice as much as a standard ENERGY STAR model.</p>
-      <a class="btn btn--navy" href="/en/rebates/#estimateur">Open the estimator</a>
-      <p class="ended">Chauffez vert ended on March 31, 2026, and the federal OHPA program stopped taking applications on July 31, 2026. We check with you what still applies to your situation.</p>
+      <h2 id="t-reb">How much <span class="nw">Hydro-Québec</span> pays you</h2>
+      <p>With LogisVert, the rebate depends on the heat pump’s heating capacity measured at −8 °C: $120 per 1,000 BTU/h for an ENERGY STAR cold-climate model, $50 for a standard ENERGY STAR model. Our estimator does the math for your unit.</p>
+      <p>The rest can be financed over 36 months with no interest through Abode Financial. <a class="link" href="/en/financing/">Financing</a></p>
+      <a class="btn btn--navy" href="/en/rebates/#estimateur">Estimate my rebate</a>
+      <p class="ended">Chauffez vert ended on March 31, 2026, and the federal OHPA program stopped taking applications on July 31, 2026.</p>
     </div>
     <div class="rebate-card">
-      <p class="rebate-lbl">Example</p>
+      <p class="rebate-lbl">Example: 24,000 BTU/h cold-climate heat pump</p>
       <p class="amount">2 880 $</p>
-      <p class="amount-sub">for a 24,000 BTU/h cold-climate heat pump</p>
-      <dl>
-        <div><dt>ENERGY STAR cold climate</dt><dd>$120 / 1,000 BTU/h</dd></div>
-        <div><dt>Standard ENERGY STAR</dt><dd>$50 / 1,000 BTU/h</dd></div>
-      </dl>
       <p class="note">Rates from Hydro-Québec’s LogisVert guide, November 30, 2026 version. Eligibility is confirmed by Hydro-Québec.</p>
     </div>
   </div>
 </section>
 
-<section class="sec" aria-labelledby="t-steps">
-  <div class="w">
-    <div class="head">
-      <h2 id="t-steps">From your call to installation</h2>
-      <p class="lead">The owner does every estimate himself: you deal with the person who signs the price, with no commissioned salesperson in between.</p>
-    </div>
-    <ol class="steps">
-      <li class="step"><span class="step-n">1</span><h3>Call or online request</h3><p>At 438 938-8530 or through the online quote form. Reply within 24 hours.</p></li>
-      <li class="step"><span class="step-n">2</span><h3>Visit and written price</h3><p>The owner assesses your home or building and gives you a written, guaranteed price.</p></li>
-      <li class="step"><span class="step-n">3</span><h3>Installation</h3><p>By our CCQ-carded technicians, possibly within 48 hours depending on the model.</p></li>
-      <li class="step"><span class="step-n">4</span><h3>Rebate and follow-up</h3><p>We give you the paperwork needed for LogisVert and stay reachable for maintenance.</p></li>
-    </ol>
-  </div>
-</section>
-
-
-<!-- ================= RÉALISATIONS ================= -->
+<!-- Chantiers -->
 <section class="sec sec--paper" aria-labelledby="t-real">
   <div class="w">
-    <div class="head head--row">
-      <h2 id="t-real">Some recent jobs</h2>
-      <a class="link" href="/en/projects/">All projects</a>
+    <div class="head--row">
+      <h2 id="t-real">On our job sites</h2>
+      <a class="link" href="/en/projects/">All photos</a>
     </div>
     <div class="mosaic mosaic--feature">
       <a href="/en/projects/"><img src="/assets/img/realisations/toiture-chantier-hiver-vue-large.webp" alt="Large rooftop job" loading="lazy" width="720" height="540"><span>Large rooftop job</span></a>
@@ -316,18 +245,6 @@
     </div>
     <ul class="brand-grid">
 <li><img src="/assets/img/marques/gree.webp" alt="GREE" width="252" height="140" loading="lazy"></li><li><img src="/assets/img/marques/mitsubishi-electric.webp" alt="Mitsubishi Electric" width="360" height="106" loading="lazy"></li><li><img src="/assets/img/marques/daikin.webp" alt="Daikin" width="360" height="77" loading="lazy"></li><li><img src="/assets/img/marques/lg.webp" alt="LG" width="316" height="140" loading="lazy"></li><li><img src="/assets/img/marques/carrier.webp" alt="Carrier" width="348" height="139" loading="lazy"></li><li><img src="/assets/img/marques/fujitsu.webp" alt="Fujitsu" width="294" height="140" loading="lazy"></li><li><img src="/assets/img/marques/lennox.webp" alt="Lennox" width="360" height="113" loading="lazy"></li><li><img src="/assets/img/marques/trane.webp" alt="Trane" width="360" height="75" loading="lazy"></li><li><img src="/assets/img/marques/york.webp" alt="York" width="360" height="106" loading="lazy"></li><li><img src="/assets/img/marques/goodman.webp" alt="Goodman" width="360" height="95" loading="lazy"></li><li><img src="/assets/img/marques/comfortmaker.webp" alt="Comfortmaker" width="360" height="60" loading="lazy"></li><li><img src="/assets/img/marques/zephyr.webp" alt="Zephyr" width="192" height="105" loading="lazy"></li><li><img src="/assets/img/marques/panasonic.webp" alt="Panasonic" width="360" height="57" loading="lazy"></li><li><img src="/assets/img/marques/sharp.webp" alt="Sharp" width="360" height="51" loading="lazy"></li><li><img src="/assets/img/marques/tosot.webp" alt="Tosot" width="360" height="69" loading="lazy"></li><li><img src="/assets/img/marques/moovair.webp" alt="Moovair" width="272" height="36" loading="lazy"></li>    </ul>
-  </div>
-</section>
-
-<section class="sec sec--tight" aria-labelledby="t-fin">
-  <div class="w">
-    <div class="fin">
-      <div>
-        <h2 id="t-fin">36-month financing, no interest</h2>
-        <p>With Abode Financial: no payments for 36 months, online application and answer, valid on all our services.</p>
-      </div>
-      <a class="btn btn--light" href="/en/financing/">See financing</a>
-    </div>
   </div>
 </section>
 
@@ -407,6 +324,6 @@
   <a class="btn" href="/en/quote/">Quote</a>
 </div>
 
-<script src="/assets/js/main.js?v=20261206c" defer></script>
+<script src="/assets/js/main.js?v=20261206d" defer></script>
 </body>
 </html>
