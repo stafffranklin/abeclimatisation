@@ -1,0 +1,7 @@
+# Seul demande.php est accessible dans ce dossier
+<FilesMatch ".*">
+  Require all denied
+</FilesMatch>
+<Files "demande.php">
+  Require all granted
+</Files>
