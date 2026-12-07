@@ -640,3 +640,6 @@ html{scrollbar-color:var(--navy) var(--steel)}
   .wall-card--p{width:140px}.wall-card--l{width:248px}.wall-card--w{width:330px}
   .hero3-copy{padding-top:28px;padding-bottom:40px}
 }
+
+/* Zones tactiles du bas de page (mobile) */
+@media(max-width:768px){.foot-bot a{display:inline-block;padding:13px 0;margin:-13px 0}}
