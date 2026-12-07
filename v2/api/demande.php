@@ -190,7 +190,7 @@ $cHtml = '<!DOCTYPE html><html><body style="margin:0;background:#f4f2ee;font-fam
   . '<p>' . e($T("Bonjour $prenom,", "Hello $prenom,")) . '</p>'
   . '<p>' . e($T('Nous avons bien reçu votre demande. Le propriétaire vous rappelle dans les 24 heures.', 'We have received your request. The owner will call you back within 24 hours.')) . '</p>'
   . '<p>' . e($T('Pour une panne, appelez directement le ', 'For a breakdown, call ')) . '<a href="tel:+14389388530" style="color:#E8680A;font-weight:700">' . SITE_PHONE . '</a>.</p>'
-  . '</div><p style="margin:0;padding:14px 26px;background:#f4f2ee;font-size:12px;color:#8794a6">ABE Climatisation Inc. · 6245, boul. Métropolitain Est, Montréal · RBQ 5747-7218-01</p></div></body></html>';
+  . '</div><p style="margin:0;padding:14px 26px;background:#f4f2ee;font-size:12px;color:#8794a6">ABE Climatisation Inc. · 6199, boul. Métropolitain Est, Saint-Léonard · RBQ 5747-7218-01</p></div></body></html>';
 $cHeaders = "MIME-Version: 1.0\r\nContent-Type: text/html; charset=UTF-8\r\nFrom: ABE Climatisation Inc. <info@abeclimatisation.com>\r\n";
 @mail($courriel, $cSubject, $cHtml, $cHeaders, '-finfo@abeclimatisation.com');
 
