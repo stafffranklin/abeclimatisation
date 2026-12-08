@@ -137,3 +137,14 @@ document.querySelectorAll('.gw-rail').forEach(rail=>{
   requestAnimationFrame(()=>st.style.setProperty('--p',p));
   const t0=performance.now(),D=1200;const step=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);n.textContent=fmt(val*e);if(k<1)requestAnimationFrame(step);else n.textContent=txt};requestAnimationFrame(step)},{threshold:.4});
  io.observe(s)})();
+
+/* Ouverture « vitre givrée » : bouton Passer et fin propre (l'effet lui-même est en CSS et se termine seul) */
+(function () {
+  var h = document.documentElement; if (!h.classList.contains('intro')) return;
+  var fr = h.lang && h.lang.indexOf('fr') === 0;
+  var b = document.createElement('button'); b.type = 'button'; b.className = 'intro-skip'; b.textContent = fr ? 'Passer' : 'Skip';
+  function end() { h.classList.remove('intro', 'go'); b.remove(); }
+  b.addEventListener('click', end); document.body.appendChild(b);
+  requestAnimationFrame(function () { h.classList.add('go'); });
+  setTimeout(end, 2100);
+})();
