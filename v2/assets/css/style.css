@@ -723,3 +723,16 @@ html{scrollbar-color:var(--navy) var(--steel)}
 .partners h3{height:44px;display:flex;align-items:center;margin-bottom:16px}.pt-logo{height:100%;width:auto;max-width:180px;object-fit:contain;object-position:left center}
 .pt-logo[src*="ifinance"]{height:30px}.pt-logo[src*="financeit"]{height:30px}
 .gw-stars::after{transition:width 1.2s cubic-bezier(.2,.7,.1,1)}.gw-score strong{font-variant-numeric:tabular-nums}
+/* Pages légales : sommaire collant + sections numérotées */
+.legal{display:grid;gap:28px;max-width:1080px}
+@media(min-width:960px){.legal{grid-template-columns:250px minmax(0,1fr);gap:56px;align-items:start}.legal-toc{position:sticky;top:110px}}
+.legal-toc{background:var(--paper);border-radius:var(--r);padding:20px 22px;border-left:4px solid var(--orange)}
+.legal-toc p{margin:0 0 10px;font-weight:700;color:var(--ink);text-transform:uppercase;letter-spacing:.06em;font-size:13px}
+.legal-toc ol{margin:0;padding-left:20px;display:grid;gap:7px;font-size:15px}
+.legal-toc a{color:var(--text);text-decoration:none}.legal-toc a:hover{color:var(--orange)}
+.legal-body{counter-reset:lg;max-width:72ch}
+.legal-body h2{counter-increment:lg;font-size:clamp(1.3rem,2vw,1.6rem);margin:38px 0 10px;padding-top:22px;border-top:1px solid var(--line);scroll-margin-top:110px;display:flex;gap:12px;align-items:baseline}
+.legal-body h2::before{content:counter(lg,decimal-leading-zero);color:var(--orange);font-size:.85em}
+.legal-body > p:first-child{font-size:1.1rem;color:var(--ink)}
+.legal-body p{color:var(--text)}
+.legal-body .note{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:var(--sub);font-size:14px}
