@@ -113,3 +113,16 @@
   /* ---------- Année du pied de page ---------- */
   d.querySelectorAll('[data-year]').forEach(function (el) { el.textContent = new Date().getFullYear(); });
 })();
+
+/* Avis Google : flèches du défilement et « Lire la suite » */
+document.querySelectorAll('.gw-rail').forEach(rail=>{
+  const tr=rail.querySelector('.gw-track'),pv=rail.querySelector('.gw-prev'),nx=rail.querySelector('.gw-next');
+  const step=()=>{const c=tr.querySelector('.gw-card');return c?c.getBoundingClientRect().width+16:300};
+  const upd=()=>{pv.disabled=tr.scrollLeft<4;nx.disabled=tr.scrollLeft+tr.clientWidth>=tr.scrollWidth-4};
+  pv.addEventListener('click',()=>tr.scrollBy({left:-step(),behavior:'smooth'}));
+  nx.addEventListener('click',()=>tr.scrollBy({left:step(),behavior:'smooth'}));
+  tr.addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);upd();
+  tr.querySelectorAll('.gw-card').forEach(c=>{const q=c.querySelector('blockquote'),b=c.querySelector('.gw-more');
+    if(q.scrollHeight>q.clientHeight+2)b.hidden=false;
+    b.addEventListener('click',()=>{const o=c.classList.toggle('open');b.textContent=o?b.dataset.less:b.dataset.more})});
+});
