@@ -664,3 +664,13 @@ html{scrollbar-color:var(--navy) var(--steel)}
 .partners p{margin:0 0 14px;color:var(--sub)}
 .partners .link{margin-top:auto}
 @media(min-width:768px){.partners{grid-template-columns:repeat(3,1fr)}}
+/* Avis Google */
+.gr-btn svg.g{width:18px;height:18px}
+.rvs{columns:1;column-gap:20px}
+@media(min-width:700px){.rvs{columns:2}}
+@media(min-width:1080px){.rvs{columns:3}}
+.rv{break-inside:avoid;margin:0 0 20px;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:22px 24px}
+.rv blockquote{margin:0 0 16px;color:var(--text);line-height:1.6}
+.rv figcaption{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px}
+.rv figcaption span{display:inline-flex;align-items:center;gap:6px;color:var(--sub);font-size:13px}
+.rv svg.g{width:15px;height:15px}
