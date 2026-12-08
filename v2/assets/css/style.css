@@ -643,3 +643,24 @@ html{scrollbar-color:var(--navy) var(--steel)}
 
 /* Zones tactiles du bas de page (mobile) */
 @media(max-width:768px){.foot-bot a{display:inline-block;padding:13px 0;margin:-13px 0}}
+/* Ajustements André, 7 déc. 2026 : Facebook, avis Google, A à Z, partenaires */
+.topbar .fb-pill{display:inline-flex;align-items:center;gap:6px;background:#1877f2;color:#fff;padding:4px 11px;border-radius:5px;font-weight:700;line-height:1.2}
+.topbar .fb-pill svg{color:#fff}
+.topbar .fb-pill:hover{background:#0f63d6}
+.social{flex-wrap:wrap;align-items:center}
+.social a.fb-btn{width:auto;height:44px;border-radius:6px;padding:0 16px;gap:8px;display:inline-flex;background:#1877f2;border-color:#1877f2;color:#fff;font-weight:700;font-size:15px;text-decoration:none}
+.social a.fb-btn:hover{background:#0f63d6;border-color:#0f63d6}
+.gr-btn{display:inline-flex;white-space:nowrap;max-width:100%;align-items:center;gap:10px;margin-top:14px;min-height:44px;padding:8px 16px;border-radius:6px;background:#fff;color:var(--ink);font-weight:700;font-size:15px;text-decoration:none;border:1px solid var(--line)}
+.gr-btn span{color:#f5b301;letter-spacing:1px;font-size:14px}
+.gr-btn:hover{border-color:var(--orange)}
+.about-links{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px}
+.about-links .gr-btn{margin-top:0}
+.az{margin:22px 0 0;padding:16px 20px;border-left:5px solid var(--orange);background:#fff7ef;border-radius:0 var(--r) var(--r) 0;font-size:1.08rem;color:var(--ink);max-width:62ch}
+.az strong{color:var(--orange-d,#c2410c)}
+.az--hero{font-size:clamp(1.1rem,1.6vw,1.3rem)}
+.partners{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:18px}
+.partners li{background:#fff;border:1px solid var(--line);border-top:4px solid var(--orange);border-radius:var(--r);padding:22px 24px;display:flex;flex-direction:column}
+.partners h3{margin:0 0 8px;font-size:1.25rem}
+.partners p{margin:0 0 14px;color:var(--sub)}
+.partners .link{margin-top:auto}
+@media(min-width:768px){.partners{grid-template-columns:repeat(3,1fr)}}

@@ -24,7 +24,7 @@
 <link rel="manifest" href="/v2/site.webmanifest">
 <link rel="preload" href="/v2/assets/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/v2/assets/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/v2/assets/css/style.css?v=20261207d">
+<link rel="stylesheet" href="/v2/assets/css/style.css?v=20261207e">
 <script>document.documentElement.classList.add('js')</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "HVACBusiness", "name": "ABE Climatisation Inc.", "url": "https://www.abeclimatisation.com/", "telephone": "+1-438-938-8530", "email": "info@abeclimatisation.com", "image": "https://www.abeclimatisation.com/assets/img/og-abe-climatisation.jpg", "logo": "https://www.abeclimatisation.com/assets/img/logo/abe-climatisation-logo.jpg", "address": {"@type": "PostalAddress", "streetAddress": "6199 Boulevard Métropolitain E", "addressLocality": "Saint-Léonard", "addressRegion": "QC", "postalCode": "H1P 1X7", "addressCountry": "CA"}, "areaServed": ["Montréal", "Laval", "Longueuil", "Rive-Sud", "Rive-Nord"], "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], "opens": "08:00", "closes": "18:00"}], "sameAs": ["https://www.facebook.com/AbeClimatisation/"], "identifier": "RBQ 5747-7218-01"}</script>
 </head>
@@ -56,7 +56,7 @@
     </ul>
     <ul>
       <li class="rbq"><svg><use href="#i-shield"/></svg>RBQ 5747-7218-01</li>
-      <li class="hide-m"><a href="https://www.facebook.com/AbeClimatisation/" rel="noopener" target="_blank" aria-label="Facebook ABE Climatisation"><svg><use href="#i-fb"/></svg></a></li>
+      <li><a class="fb-pill" href="https://www.facebook.com/AbeClimatisation/" rel="noopener" target="_blank"><svg><use href="#i-fb"/></svg>Facebook</a></li>
     </ul>
   </div>
 </div>
@@ -131,8 +131,20 @@
 <section class="phero phero--plain">
   <div class="w">
     <nav class="crumbs" aria-label="Fil d’Ariane"><ol><li><a href="/v2/">Accueil</a></li><li aria-current="page">Financement</li></ol></nav>
-    <h1>Payez jusqu’à 36 mois plus tard</h1>
-    <p class="lead">ABE Climatisation travaille avec Abode Financial pour étaler le coût de vos travaux : payez jusqu’à 36 mois plus tard, sans intérêts pendant la période de report, avec un financement sur 60, 120 ou 180 mois au choix. Demande en ligne.</p>
+    <h1>Financement de vos travaux</h1>
+    <p class="lead">ABE Climatisation travaille avec trois partenaires de financement : Abode Financial, Financeit et iFinance. Vous faites les travaux maintenant et vous étalez le coût.</p>
+  </div>
+</section>
+
+<section class="sec sec--tight" aria-labelledby="t-part">
+  <div class="w">
+    <h2 id="t-part">Nos partenaires de financement</h2>
+    <p class="lead">Trois partenaires pour étaler le coût de vos travaux. Les conditions dépendent du partenaire et de l’approbation de crédit.</p>
+    <ul class="partners">
+      <li><h3>Abode Financial</h3><p>Report de paiement jusqu’à 36 mois, sans intérêts pendant le report, et durée de 60, 120 ou 180 mois.</p><a class="link" href="https://abodefinancial.com/fr/quebec-partner/abe-climatisation-inc/" target="_blank" rel="noopener">Faire ma demande de financement</a></li>
+      <li><h3>Financeit</h3><p>Financement de vos travaux, sujet à l’approbation de crédit. Demandez le lien de demande à ABE.</p><a class="link" href="/v2/soumission/?service=financement">Demander le lien à ABE</a></li>
+      <li><h3>iFinance</h3><p>Financement de vos travaux, sujet à l’approbation de crédit. Demandez le lien de demande à ABE.</p><a class="link" href="/v2/soumission/?service=financement">Demander le lien à ABE</a></li>
+    </ul>
   </div>
 </section>
 
@@ -140,7 +152,7 @@
 <section class="sec">
   <div class="w split">
     <div class="prose">
-      <h2>Installer maintenant, payer plus tard</h2>
+      <h2>Avec Abode Financial : installer maintenant, payer plus tard</h2>
       <p>Une panne de chauffage en janvier ne laisse pas toujours le temps d’attendre. Le financement Abode permet de faire les travaux tout de suite et de reporter les paiements.</p>
       <ul>
         <li>Payez jusqu’à 36 mois plus tard, sans intérêts pendant la période de report</li>
@@ -150,10 +162,10 @@
         <li>Cumulable avec l’aide LogisVert d’Hydro-Québec</li>
       </ul>
       <div class="hero-actions">
-        <a class="btn" href="https://abodefinancial.com/fr/quebec-partner/abe-climatisation-inc/" target="_blank" rel="noopener">Faire ma demande chez Abode</a>
+        <a class="btn" href="https://abodefinancial.com/fr/quebec-partner/abe-climatisation-inc/" target="_blank" rel="noopener">Faire ma demande de financement</a>
         <a class="btn btn--ghost" href="/v2/soumission/?service=financement">En parler avec ABE</a>
       </div>
-      <p class="note">Le financement est offert par Abode Financial et sujet à l’approbation de crédit. Les conditions exactes vous sont présentées lors de la demande.</p>
+      <p class="note">Le financement est offert par Abode Financial, Financeit ou iFinance et sujet à l’approbation de crédit. Les conditions exactes dépendent du partenaire et vous sont présentées lors de la demande.</p>
     </div>
     <dl class="facts">
       <div><dt>Durées</dt><dd>60, 120 ou 180 mois</dd></div>
@@ -202,12 +214,13 @@
     <div class="foot-grid">
       <div>
         <a class="foot-logo" href="/v2/"><img src="/v2/assets/img/logo/abe-logo.webp" alt="ABE Climatisation Inc. : climatisation, réfrigération, chauffage" width="461" height="140" loading="lazy"></a>
-        <p>Thermopompes, climatisation, chauffage, qualité de l’air et réfrigération à Montréal, Laval, sur la Rive-Sud et la Rive-Nord.</p>
+        <p>Thermopompes, climatisation, chauffage, qualité de l’air et réfrigération dans le Grand Montréal, à Laval, sur la Rive-Sud, sur la Rive-Nord et dans les environs.</p>
         <a class="ph" href="tel:+14389388530">438 938-8530</a>
         <div class="social">
-          <a href="https://www.facebook.com/AbeClimatisation/" rel="noopener" target="_blank" aria-label="Facebook"><svg><use href="#i-fb"/></svg></a>
+          <a class="fb-btn" href="https://www.facebook.com/AbeClimatisation/" rel="noopener" target="_blank"><svg><use href="#i-fb"/></svg>Facebook ABE Climatisation</a>
           <a href="mailto:info@abeclimatisation.com" aria-label="Courriel"><svg><use href="#i-mail"/></svg></a>
         </div>
+        <a class="gr-btn" href="https://www.google.com/maps/search/?api=1&amp;query=ABE+Climatisation+Inc+6199+boulevard+M%C3%A9tropolitain+Est+Saint-L%C3%A9onard" rel="noopener" target="_blank"><span aria-hidden="true">★★★★★</span>Ce que nos clients disent de nous</a>
       </div>
       <div>
         <h2>Services</h2>
