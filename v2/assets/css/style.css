@@ -717,3 +717,6 @@ html{scrollbar-color:var(--navy) var(--steel)}
  .gw-prev svg{transform:rotate(90deg)}.gw-next svg{transform:rotate(-90deg)}
 }
 @media(min-width:900px){.gw-track{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}}
+.social a.mail-btn{width:auto;height:44px;border-radius:6px;padding:0 16px;gap:8px;display:inline-flex;align-items:center;background:#fff;border-color:#fff;color:var(--ink);font-weight:700;font-size:15px;text-decoration:none}
+.social a.mail-btn svg{color:var(--orange)}
+.social a.mail-btn:hover{background:var(--orange);border-color:var(--orange);color:#fff}.social a.mail-btn:hover svg{color:#fff}
