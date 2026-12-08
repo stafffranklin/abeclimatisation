@@ -126,3 +126,14 @@ document.querySelectorAll('.gw-rail').forEach(rail=>{
     if(q.scrollHeight>q.clientHeight+2)b.hidden=false;
     b.addEventListener('click',()=>{const o=c.classList.toggle('open');b.textContent=o?b.dataset.less:b.dataset.more})});
 });
+
+/* Avis Google : la note se compte jusqu'à sa valeur et les étoiles se remplissent, une seule fois (coupé en mouvement réduit) */
+(()=>{const s=document.querySelector('.gw-sum');if(!s||matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window))return;
+ const n=s.querySelector('.gw-score strong'),st=s.querySelector('.gw-stars');if(!n||!st)return;
+ const txt=n.textContent.trim(),comma=txt.includes(','),val=parseFloat(txt.replace(',','.')),p=st.style.getPropertyValue('--p')||'94%';
+ const fmt=v=>{const x=v.toFixed(1);return comma?x.replace('.',','):x};
+ n.textContent=fmt(0);st.style.setProperty('--p','0%');
+ const io=new IntersectionObserver(es=>{if(!es[0].isIntersecting)return;io.disconnect();
+  requestAnimationFrame(()=>st.style.setProperty('--p',p));
+  const t0=performance.now(),D=1200;const step=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);n.textContent=fmt(val*e);if(k<1)requestAnimationFrame(step);else n.textContent=txt};requestAnimationFrame(step)},{threshold:.4});
+ io.observe(s)})();
