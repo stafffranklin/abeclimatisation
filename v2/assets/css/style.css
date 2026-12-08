@@ -674,3 +674,4 @@ html{scrollbar-color:var(--navy) var(--steel)}
 .rv figcaption{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px}
 .rv figcaption span{display:inline-flex;align-items:center;gap:6px;color:var(--sub);font-size:13px}
 .rv svg.g{width:15px;height:15px}
+.rv-note{color:var(--ink);font-size:1.15em}
