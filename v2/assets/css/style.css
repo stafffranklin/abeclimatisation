@@ -720,3 +720,5 @@ html{scrollbar-color:var(--navy) var(--steel)}
 .social a.mail-btn{width:auto;height:44px;border-radius:6px;padding:0 16px;gap:8px;display:inline-flex;align-items:center;background:#fff;border-color:#fff;color:var(--ink);font-weight:700;font-size:15px;text-decoration:none}
 .social a.mail-btn svg{color:var(--orange)}
 .social a.mail-btn:hover{background:var(--orange);border-color:var(--orange);color:#fff}.social a.mail-btn:hover svg{color:#fff}
+.partners h3{height:44px;display:flex;align-items:center;margin-bottom:16px}.pt-logo{height:100%;width:auto;max-width:180px;object-fit:contain;object-position:left center}
+.pt-logo[src*="ifinance"]{height:30px}.pt-logo[src*="financeit"]{height:30px}
