@@ -57,11 +57,13 @@
       if (isMulti) n.push(cc ? 'Multi-unit bonus included (owner, installs since June 15, 2026)' : 'The multi-unit bonus requires a cold-climate mini-split');
     }
     notes.innerHTML = '';
-    n.forEach(function (t) { var li = document.createElement('li'); li.textContent = '· ' + t; notes.appendChild(li); });
+    n.forEach(function (t) { var li = document.createElement('li'); li.textContent = t; notes.appendChild(li); });
 
     var summary = (fr ? 'Estimation LogisVert : ' : 'LogisVert estimate: ') + money(total) + ' (' +
       (sys === 'centrale' ? (fr ? 'centrale' : 'central') : (fr ? 'murale' : 'wall-mounted')) + ', ' + c + ', ' +
       (cc ? (fr ? 'climat froid' : 'cold climate') : 'ENERGY STAR') + ')';
+    var mod = (form.modele && form.modele.value || '').trim().slice(0, 80);
+    if (mod) summary += (fr ? ' · Modèle : ' : ' · Model: ') + mod;
     try { sessionStorage.setItem('abe_estimate', JSON.stringify({ amount: Math.round(total), text: summary, sys: sys, hab: hab })); } catch (e) {}
   }
   form.addEventListener('input', update);
