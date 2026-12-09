@@ -338,6 +338,8 @@ html{scrollbar-color:var(--navy) var(--steel)}
 .fin{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px 40px;background:var(--navy);color:#fff;border-radius:var(--r);padding:clamp(26px,4vw,44px)}
 .fin h2{font-size:clamp(28px,3vw,40px)}
 .fin p{margin:10px 0 0;color:rgba(255,255,255,.78);max-width:60ch}
+.fin .link{color:#fff;font-size:inherit;white-space:nowrap}
+.fin .link:hover{color:#ffb27a}
 
 /* ---------- 16. Appel final ---------- */
 .cta-final{background:var(--navy-900);color:#fff}
