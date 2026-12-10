@@ -12,9 +12,11 @@ ErrorDocument 404 /404.html
 
   # Ancien aperçu /v2 vers les pages définitives
   RewriteRule ^v2/?(.*)$ /$1 [L,R=301]
+  RewriteRule ^en/terms-of-use/?$ /en/terms/ [L,R=301]
 
-  # Ancien script de formulaire et anciennes ancres de la page unique
+  # Ancien script de formulaire
   RewriteRule ^send-mail\.php$ /soumission/ [L,R=301]
+
   RewriteCond %{THE_REQUEST} \s/index\.html[\s?]
   RewriteRule ^index\.html$ / [L,R=301]
 </IfModule>

@@ -3,8 +3,12 @@
 Cette branche `main` contient le site **tel qu'il est publié** : Hostinger la déploie
 directement à la racine de abeclimatisation.com à chaque envoi.
 
-Ne pas modifier les fichiers ici à la main. Les sources (gabarits, textes, script de
-construction, schéma de base de données, documentation) sont sur la branche `refonte` :
+Cette branche est la référence : la version en ligne correspond à la v2 validée par
+André (déc. 2026), modifiée directement ici. La branche `refonte` contient le script de
+construction d'origine, la documentation et le schéma de base de données, mais ses
+gabarits sont plus anciens que le site en ligne : ne pas régénérer le site à partir d'elle.
+
+Anciennes instructions (branche `refonte`) :
 
 ```
 git checkout refonte

@@ -17,13 +17,14 @@
 <meta property="og:image" content="https://www.abeclimatisation.com/assets/img/og-abe-climatisation.jpg">
 <meta property="og:locale" content="en_CA">
 <meta name="theme-color" content="#0c1d36">
-<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
-<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/logo/favicon-32.png?v=2">
-<link rel="apple-touch-icon" href="/assets/img/logo/apple-touch-icon.png?v=2">
+<link rel="icon" href="/favicon.ico?v=3" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/logo/favicon-32.png?v=3">
+<link rel="apple-touch-icon" href="/assets/img/logo/apple-touch-icon.png?v=3">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/assets/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/style.css?v=20261209">
+<script>try{if(!sessionStorage.getItem("abeIntro")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.classList.add("intro");sessionStorage.setItem("abeIntro","1")}}catch(e){}</script>
+<link rel="stylesheet" href="/assets/css/style.css?v=20261209b">
 <script>document.documentElement.classList.add('js')</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "HVACBusiness", "name": "ABE Climatisation Inc.", "url": "https://www.abeclimatisation.com/en/", "telephone": "+1-438-938-8530", "email": "info@abeclimatisation.com", "image": "https://www.abeclimatisation.com/assets/img/og-abe-climatisation.jpg", "logo": "https://www.abeclimatisation.com/assets/img/logo/abe-climatisation-logo.jpg", "address": {"@type": "PostalAddress", "streetAddress": "6199 Boulevard Métropolitain E", "addressLocality": "Saint-Léonard", "addressRegion": "QC", "postalCode": "H1P 1X7", "addressCountry": "CA"}, "areaServed": ["Montréal", "Laval", "Longueuil", "Rive-Sud", "Rive-Nord"], "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], "opens": "08:00", "closes": "18:00"}], "sameAs": ["https://www.facebook.com/AbeClimatisation/"], "identifier": "RBQ 5747-7218-01"}</script>
 </head>
@@ -55,7 +56,7 @@
     </ul>
     <ul>
       <li class="rbq"><svg><use href="#i-shield"/></svg>RBQ 5747-7218-01</li>
-      <li class="hide-m"><a href="https://www.facebook.com/AbeClimatisation/" rel="noopener" target="_blank" aria-label="Facebook ABE Climatisation"><svg><use href="#i-fb"/></svg></a></li>
+      <li><a class="fb-pill" href="https://www.facebook.com/AbeClimatisation/" rel="noopener" target="_blank"><svg><use href="#i-fb"/></svg>Facebook</a></li>
     </ul>
   </div>
 </div>
@@ -63,7 +64,7 @@
 <header class="hdr">
   <div class="w">
     <a class="brand" href="/en/" aria-label="ABE Climatisation, home">
-      <img src="/assets/img/logo/abe-climatisation-logo.webp" alt="ABE Climatisation Inc." width="560" height="111">
+      <img src="/assets/img/logo/abe-logo.webp?v=2" alt="ABE Climatisation Inc." width="461" height="140">
     </a>
     <nav class="nav" aria-label="Main navigation">
       <ul>
@@ -77,7 +78,7 @@
         </li>
         <li>
           <a href="/en/rebates/">Rebates<svg class="chev"><use href="#i-chev"/></svg></a>
-          <ul class="drop"><li><a href="/en/rebates/#estimateur">LogisVert estimator</a></li><li><a href="/en/rebates/#logisvert">Current programs</a></li><li><a href="/en/financing/">36-month financing</a></li></ul>
+          <ul class="drop"><li><a href="/en/rebates/#estimateur">LogisVert estimator</a></li><li><a href="/en/rebates/#logisvert">Current programs</a></li><li><a href="/en/financing/">Financing</a></li></ul>
         </li>
         <li>
           <a href="/en/projects/" aria-current="page">Projects</a>
@@ -111,7 +112,7 @@
     </li>
     <li>
       <details><summary>Rebates<svg><use href="#i-chev"/></svg></summary>
-        <ul><li><a href="/en/rebates/">Rebates : overview</a></li><li><a href="/en/rebates/#estimateur">LogisVert estimator</a></li><li><a href="/en/rebates/#logisvert">Current programs</a></li><li><a href="/en/financing/">36-month financing</a></li></ul>
+        <ul><li><a href="/en/rebates/">Rebates : overview</a></li><li><a href="/en/rebates/#estimateur">LogisVert estimator</a></li><li><a href="/en/rebates/#logisvert">Current programs</a></li><li><a href="/en/financing/">Financing</a></li></ul>
       </details>
     </li>
     <li>
@@ -146,6 +147,38 @@
       <button type="button" data-f="flo" aria-pressed="false">Our fleet</button>
     </div>
     <div class="gal">
+      <figure data-cat="res" data-full="/assets/img/realisations/trois-thermopompes-gree-mur-brique.webp">
+        <button class="gal-btn" type="button" aria-label="Enlarge: Three GREE heat pumps on a brick wall"><img src="/assets/img/realisations/trois-thermopompes-gree-mur-brique-720.webp" alt="Three GREE heat pumps on a brick wall" loading="lazy" width="720" height="960"></button>
+        <figcaption>Three GREE heat pumps on a brick wall</figcaption>
+      </figure>
+      <figure data-cat="res" data-full="/assets/img/realisations/six-thermopompes-trois-etages.webp">
+        <button class="gal-btn" type="button" aria-label="Enlarge: Six heat pumps on a three-storey building"><img src="/assets/img/realisations/six-thermopompes-trois-etages-720.webp" alt="Six heat pumps on a three-storey building" loading="lazy" width="720" height="960"></button>
+        <figcaption>Six heat pumps on a three-storey building</figcaption>
+      </figure>
+      <figure data-cat="res" data-full="/assets/img/realisations/immeuble-thermopompes-balcons.webp">
+        <button class="gal-btn" type="button" aria-label="Enlarge: Apartment building fitted with heat pumps"><img src="/assets/img/realisations/immeuble-thermopompes-balcons-720.webp" alt="Apartment building fitted with heat pumps" loading="lazy" width="720" height="540"></button>
+        <figcaption>Apartment building fitted with heat pumps</figcaption>
+      </figure>
+      <figure data-cat="res" data-full="/assets/img/realisations/installation-hiver-immeuble-neuf.webp">
+        <button class="gal-btn" type="button" aria-label="Enlarge: Winter installation on apartment balconies"><img src="/assets/img/realisations/installation-hiver-immeuble-neuf-720.webp" alt="Winter installation on apartment balconies" loading="lazy" width="720" height="960"></button>
+        <figcaption>Winter installation on apartment balconies</figcaption>
+      </figure>
+      <figure data-cat="res" data-full="/assets/img/realisations/rangee-thermopompes-kinghome-immeuble.webp">
+        <button class="gal-btn" type="button" aria-label="Enlarge: Kinghome heat pumps lined up along a building"><img src="/assets/img/realisations/rangee-thermopompes-kinghome-immeuble-720.webp" alt="Kinghome heat pumps lined up along a building" loading="lazy" width="720" height="960"></button>
+        <figcaption>Kinghome heat pumps lined up along a building</figcaption>
+      </figure>
+      <figure data-cat="res" data-full="/assets/img/realisations/deux-thermopompes-gree-grises-nuit.webp">
+        <button class="gal-btn" type="button" aria-label="Enlarge: Two GREE heat pumps at night"><img src="/assets/img/realisations/deux-thermopompes-gree-grises-nuit-720.webp" alt="Two GREE heat pumps at night" loading="lazy" width="720" height="960"></button>
+        <figcaption>Two GREE heat pumps at night</figcaption>
+      </figure>
+      <figure data-cat="com" data-full="/assets/img/realisations/deux-thermopompes-gree-toit-commercial.webp">
+        <button class="gal-btn" type="button" aria-label="Enlarge: Two GREE heat pumps on a flat roof"><img src="/assets/img/realisations/deux-thermopompes-gree-toit-commercial-720.webp" alt="Two GREE heat pumps on a flat roof" loading="lazy" width="720" height="960"></button>
+        <figcaption>Two GREE heat pumps on a flat roof</figcaption>
+      </figure>
+      <figure data-cat="com" data-full="/assets/img/realisations/thermopompe-gree-support-toiture.webp">
+        <button class="gal-btn" type="button" aria-label="Enlarge: GREE heat pump on a rooftop stand"><img src="/assets/img/realisations/thermopompe-gree-support-toiture-720.webp" alt="GREE heat pump on a rooftop stand" loading="lazy" width="720" height="960"></button>
+        <figcaption>GREE heat pump on a rooftop stand</figcaption>
+      </figure>
       <figure data-cat="com" data-full="/assets/img/realisations/toiture-chantier-hiver-vue-large.webp">
         <button class="gal-btn" type="button" aria-label="Enlarge: Large rooftop job site, Montréal"><img src="/assets/img/realisations/toiture-chantier-hiver-vue-large-720.webp" alt="Large rooftop job site, Montréal" loading="lazy" width="720" height="540"></button>
         <figcaption>Large rooftop job site, Montréal</figcaption>
@@ -268,7 +301,7 @@
     <dl class="cta-box">
       <div><dt>Address</dt><dd>6199, boulevard Métropolitain Est, Saint-Léonard (Québec) H1P 1X7</dd></div>
       <div><dt>Hours</dt><dd>Mon–Sun, 8 a.m.–6 p.m. · 24/7 emergencies</dd></div>
-      <div><dt>Service area</dt><dd>Montréal, Laval, South Shore, North Shore</dd></div>
+      <div><dt>Service area</dt><dd>Greater Montréal, Laval, South Shore, North Shore and surrounding areas</dd></div>
       <div><dt>Licence</dt><dd>RBQ 5747-7218-01</dd></div>
     </dl>
   </div>
@@ -280,13 +313,14 @@
   <div class="w">
     <div class="foot-grid">
       <div>
-        <a class="foot-logo" href="/en/"><img src="/assets/img/logo/abe-climatisation-logo.webp" alt="ABE Climatisation Inc." width="560" height="111" loading="lazy"></a>
-        <p>Heat pumps, air conditioning, heating, indoor air quality and refrigeration in Montréal, Laval, the South Shore and the North Shore.</p>
+        <a class="foot-logo" href="/en/"><img src="/assets/img/logo/abe-logo.webp" alt="ABE Climatisation Inc. : climatisation, réfrigération, chauffage" width="461" height="140" loading="lazy"></a>
+        <p>Heat pumps, air conditioning, heating, indoor air quality and refrigeration in Greater Montreal, Laval, the South Shore, the North Shore and surrounding areas.</p>
         <a class="ph" href="tel:+14389388530">438 938-8530</a>
         <div class="social">
-          <a href="https://www.facebook.com/AbeClimatisation/" rel="noopener" target="_blank" aria-label="Facebook"><svg><use href="#i-fb"/></svg></a>
-          <a href="mailto:info@abeclimatisation.com" aria-label="Email"><svg><use href="#i-mail"/></svg></a>
+          <a class="fb-btn" href="https://www.facebook.com/AbeClimatisation/" rel="noopener" target="_blank"><svg><use href="#i-fb"/></svg>Facebook ABE Climatisation</a>
+          <a class="mail-btn" href="mailto:info@abeclimatisation.com"><svg><use href="#i-mail"/></svg>Email us</a>
         </div>
+        <a class="gr-btn" href="https://www.google.com/search?q=ABE+CLIMATISATION+INC.+Saint-L%C3%A9onard#lrd=0x4cc91fe8f118bbf3:0xad6d7f722f94077c,1" rel="noopener" target="_blank"><span aria-hidden="true">★★★★★</span>What our clients say about us</a>
       </div>
       <div>
         <h2>Services</h2>
@@ -303,7 +337,7 @@
         <ul>
           <li><a href="/en/rebates/#estimateur">Estimate my LogisVert rebate</a></li>
           <li><a href="/en/rebates/">Rebates</a></li>
-          <li><a href="/en/financing/">36-month financing</a></li>
+          <li><a href="/en/financing/">Financing</a></li>
           <li><a href="/en/projects/">Projects</a></li>
           <li><a href="/en/quote/">Free quote</a></li>
         </ul>
@@ -319,7 +353,7 @@
       </div>
     </div>
     <div class="foot-bot">
-      <span>© <span data-year>2026</span> ABE Climatisation Inc. · <a href="/en/privacy/">Privacy policy</a> · <a href="/en/terms-of-use/">Terms of use</a></span>
+      <span>© <span data-year>2026</span> ABE Climatisation Inc. · <a href="/en/privacy/">Privacy policy</a> · <a href="/en/terms/">Terms of use</a></span>
       <span>Website by <a href="https://www.tagvolt.com" rel="noopener" target="_blank">TagVolt Agency</a></span>
     </div>
   </div>
@@ -330,6 +364,6 @@
   <a class="btn" href="/en/quote/">Quote</a>
 </div>
 
-<script src="/assets/js/main.js?v=20261209" defer></script>
+<script src="/assets/js/main.js?v=20261209b" defer></script>
 </body>
 </html>

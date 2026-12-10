@@ -17,13 +17,14 @@
 <meta property="og:image" content="https://www.abeclimatisation.com/assets/img/og-abe-climatisation.jpg">
 <meta property="og:locale" content="fr_CA">
 <meta name="theme-color" content="#0c1d36">
-<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
-<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/logo/favicon-32.png?v=2">
-<link rel="apple-touch-icon" href="/assets/img/logo/apple-touch-icon.png?v=2">
+<link rel="icon" href="/favicon.ico?v=3" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/logo/favicon-32.png?v=3">
+<link rel="apple-touch-icon" href="/assets/img/logo/apple-touch-icon.png?v=3">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/assets/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/style.css?v=20261209">
+<script>try{if(!sessionStorage.getItem("abeIntro")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.classList.add("intro");sessionStorage.setItem("abeIntro","1")}}catch(e){}</script>
+<link rel="stylesheet" href="/assets/css/style.css?v=20261209b">
 <script>document.documentElement.classList.add('js')</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "HVACBusiness", "name": "ABE Climatisation Inc.", "url": "https://www.abeclimatisation.com/", "telephone": "+1-438-938-8530", "email": "info@abeclimatisation.com", "image": "https://www.abeclimatisation.com/assets/img/og-abe-climatisation.jpg", "logo": "https://www.abeclimatisation.com/assets/img/logo/abe-climatisation-logo.jpg", "address": {"@type": "PostalAddress", "streetAddress": "6199 Boulevard Métropolitain E", "addressLocality": "Saint-Léonard", "addressRegion": "QC", "postalCode": "H1P 1X7", "addressCountry": "CA"}, "areaServed": ["Montréal", "Laval", "Longueuil", "Rive-Sud", "Rive-Nord"], "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], "opens": "08:00", "closes": "18:00"}], "sameAs": ["https://www.facebook.com/AbeClimatisation/"], "identifier": "RBQ 5747-7218-01"}</script>
 </head>
@@ -55,7 +56,7 @@
     </ul>
     <ul>
       <li class="rbq"><svg><use href="#i-shield"/></svg>RBQ 5747-7218-01</li>
-      <li class="hide-m"><a href="https://www.facebook.com/AbeClimatisation/" rel="noopener" target="_blank" aria-label="Facebook ABE Climatisation"><svg><use href="#i-fb"/></svg></a></li>
+      <li><a class="fb-pill" href="https://www.facebook.com/AbeClimatisation/" rel="noopener" target="_blank"><svg><use href="#i-fb"/></svg>Facebook</a></li>
     </ul>
   </div>
 </div>
@@ -63,7 +64,7 @@
 <header class="hdr">
   <div class="w">
     <a class="brand" href="/" aria-label="ABE Climatisation, accueil">
-      <img src="/assets/img/logo/abe-climatisation-logo.webp" alt="ABE Climatisation Inc." width="560" height="111">
+      <img src="/assets/img/logo/abe-logo.webp?v=2" alt="ABE Climatisation Inc." width="461" height="140">
     </a>
     <nav class="nav" aria-label="Navigation principale">
       <ul>
@@ -132,6 +133,7 @@
     <nav class="crumbs" aria-label="Fil d’Ariane"><ol><li><a href="/">Accueil</a></li><li aria-current="page">Subventions</li></ol></nav>
     <h1>Subventions pour thermopompe en 2026</h1>
     <p class="lead">Ce qui est offert aujourd’hui, ce qui a pris fin, et un calcul de l’aide LogisVert basé sur les taux en vigueur d’Hydro-Québec.</p>
+    <p class="az az--hero"><strong>Nous vous accompagnons de A à Z</strong> dans vos démarches de demande de subventions (provinciale et fédérale).</p>
   </div>
 </section>
 
@@ -142,11 +144,11 @@
       <div>
         <h2 id="t-est">Combien Hydro-Québec peut vous verser</h2>
       </div>
-      <p class="lead">Quatre questions. Le montant se met à jour à chaque réponse ; vous pouvez ensuite l’envoyer avec votre demande de soumission.</p>
+      <p class="lead">Cinq questions, dont une facultative. Le montant se met à jour à chaque réponse ; vous pouvez ensuite l’envoyer avec votre demande de soumission.</p>
     </div>
 
     <div class="est">
-      <form class="est-form" id="est" novalidate>
+      <form class="est-form" id="est" novalidate onsubmit="return false">
         <fieldset>
           <legend><b>1</b>Type d’habitation</legend>
           <div class="chips">
@@ -185,6 +187,11 @@
           </div>
           <label class="check" style="margin-top:16px" id="multi-wrap"><input type="checkbox" name="multi" value="1"><span>Je fais aussi une autre mesure admissible dans la même demande (ex. isolation, thermostats). Bonification de 5 %.</span></label>
         </fieldset>
+        <fieldset>
+          <legend><b>5</b>Votre modèle (facultatif)</legend>
+          <div class="fld"><label for="est-modele" class="sr-only">Numéro AHRI, ENERGY STAR ou modèle</label><input type="text" id="est-modele" name="modele" maxlength="80" autocomplete="off" placeholder="Numéro AHRI, ENERGY STAR ou marque et modèle"></div>
+          <p class="note" style="margin-top:10px">Vous avez déjà un modèle en vue ? Inscrivez son numéro AHRI (7 chiffres), son numéro ENERGY STAR ou sa marque et son modèle. Il sera joint à votre demande et ABE vous confirmera le montant exact. <a class="link" style="font-size:inherit" href="https://www.hydroquebec.com/residentiel/mieux-consommer/aides-financieres/logisvert/recherche-themopompes-efficaces.html" target="_blank" rel="noopener">Vérifier un modèle sur l’outil d’Hydro-Québec</a></p>
+        </fieldset>
       </form>
 
       <aside class="est-out" aria-live="polite">
@@ -192,6 +199,7 @@
         <p class="val" id="est-val">2 880 $</p>
         <p class="calc" id="est-calc"></p>
         <ul id="est-notes"></ul>
+        <p class="note" style="color:rgba(255,255,255,.75);margin:-8px 0 22px">Montant estimé. Le montant exact dépend de la puissance réelle du modèle à -8 °C ; ABE le confirme avec son numéro AHRI ou ENERGY STAR.</p>
         <a class="btn" id="est-send" href="/soumission/">Envoyer avec ma soumission</a>
         <p class="note" style="color:rgba(255,255,255,.55);margin-top:16px">Estimation indicative. L’aide ne peut pas dépasser 100 % du coût avant taxes, et c’est Hydro-Québec qui confirme l’admissibilité. Demande à faire sur logisvert.ca dans les 9 mois suivant l’installation.</p>
       </aside>
@@ -205,6 +213,14 @@
       <h2 id="t-progs">Ce qui est offert, ce qui est terminé</h2>
     </div>
     <div class="rows">
+      <article class="row" id="remise-federale">
+        <h3><span class="status status--on">Annoncé</span>Remise nationale pour les thermopompes (fédéral)</h3>
+        <div>
+          <p>Nouveau programme du gouvernement du Canada, annoncé après la fin de la CAMT. Les thermopompes installées à compter du 1er novembre 2026 pourront être admissibles une fois le programme lancé. Le portail de demande devrait ouvrir au début de 2027.</p>
+          <ul><li>2 000 $ pour les ménages admissibles</li><li>Jusqu’à 10 000 $ selon le revenu familial, sans dépasser le coût de l’installation</li><li>Installations faites dès le 1er novembre 2026</li></ul>
+          <p><a class="link" href="https://www.canada.ca/en/environment-climate-change/campaigns/one-million-home-energy-retrofits/supplemental-eligibility-program-details.html" target="_blank" rel="noopener">Grille de revenus et critères sur Canada.ca</a></p>
+        </div>
+      </article>
       <article class="row" id="logisvert">
         <h3><span class="status status--on">En vigueur</span>LogisVert, Hydro-Québec</h3>
         <div>
@@ -227,7 +243,7 @@
         <div><p>Le programme pour la Conversion abordable du mazout à la thermopompe n’accepte plus de demandes depuis le 31 juillet 2026. Les demandes déjà déposées continuent d’être traitées.</p></div>
       </article>
     </div>
-    <p class="note">Sources : guide de participation LogisVert d’Hydro-Québec (version 1.11, 30 novembre 2026), Québec.ca et Ressources naturelles Canada. Les programmes peuvent changer : on vérifie les conditions à jour avant chaque installation.</p>
+    <p class="note">Sources : guide de participation LogisVert d’Hydro-Québec (version 1.11, 30 novembre 2026), Québec.ca, Ressources naturelles Canada et Environnement et Changement climatique Canada. Les programmes peuvent changer : on vérifie les conditions à jour avant chaque installation.</p>
   </div>
 </section>
 
@@ -235,10 +251,10 @@
   <div class="w">
     <div class="fin">
       <div>
-        <h2 id="t-fin">Financement sur 36 mois, sans intérêts</h2>
-        <p>Avec Abode Financial : sans paiement pendant 36 mois, demande et réponse en ligne, valable sur tous nos services.</p>
+        <h2 id="t-fin">Payez jusqu’à 36 mois plus tard</h2>
+        <p>Avec nos partenaires financiers : payez jusqu’à 36 mois plus tard, sans intérêts (pendant la période de report de financement). Durées de financement offertes : 60, 120 ou 180 mois. Demande et réponse en ligne, sur tous nos services. <a class="link" href="/financement/">Détails du financement</a></p>
       </div>
-      <a class="btn btn--light" href="/financement/">Voir le financement</a>
+      <a class="btn btn--light" href="https://abodefinancial.com/fr/quebec-partner/abe-climatisation-inc/" target="_blank" rel="noopener">Faire ma demande de financement</a>
     </div>
   </div>
 </section>
@@ -257,7 +273,7 @@
     <dl class="cta-box">
       <div><dt>Adresse</dt><dd>6199, boulevard Métropolitain Est, Saint-Léonard (Québec) H1P 1X7</dd></div>
       <div><dt>Heures</dt><dd>Lun–dim, 8 h à 18 h · urgences 24 h/24</dd></div>
-      <div><dt>Territoire</dt><dd>Montréal, Laval, Rive-Sud, Rive-Nord</dd></div>
+      <div><dt>Territoire</dt><dd>Grand Montréal, Laval, Rive-Sud, Rive-Nord et environs</dd></div>
       <div><dt>Licence</dt><dd>RBQ 5747-7218-01</dd></div>
     </dl>
   </div>
@@ -269,13 +285,14 @@
   <div class="w">
     <div class="foot-grid">
       <div>
-        <a class="foot-logo" href="/"><img src="/assets/img/logo/abe-climatisation-logo.webp" alt="ABE Climatisation Inc." width="560" height="111" loading="lazy"></a>
-        <p>Thermopompes, climatisation, chauffage, qualité de l’air et réfrigération à Montréal, Laval, sur la Rive-Sud et la Rive-Nord.</p>
+        <a class="foot-logo" href="/"><img src="/assets/img/logo/abe-logo.webp" alt="ABE Climatisation Inc. : climatisation, réfrigération, chauffage" width="461" height="140" loading="lazy"></a>
+        <p>Thermopompes, climatisation, chauffage, qualité de l’air et réfrigération dans le Grand Montréal, à Laval, sur la Rive-Sud, sur la Rive-Nord et dans les environs.</p>
         <a class="ph" href="tel:+14389388530">438 938-8530</a>
         <div class="social">
-          <a href="https://www.facebook.com/AbeClimatisation/" rel="noopener" target="_blank" aria-label="Facebook"><svg><use href="#i-fb"/></svg></a>
-          <a href="mailto:info@abeclimatisation.com" aria-label="Courriel"><svg><use href="#i-mail"/></svg></a>
+          <a class="fb-btn" href="https://www.facebook.com/AbeClimatisation/" rel="noopener" target="_blank"><svg><use href="#i-fb"/></svg>Facebook ABE Climatisation</a>
+          <a class="mail-btn" href="mailto:info@abeclimatisation.com"><svg><use href="#i-mail"/></svg>Nous écrire par courriel</a>
         </div>
+        <a class="gr-btn" href="https://www.google.com/search?q=ABE+CLIMATISATION+INC.+Saint-L%C3%A9onard#lrd=0x4cc91fe8f118bbf3:0xad6d7f722f94077c,1" rel="noopener" target="_blank"><span aria-hidden="true">★★★★★</span>Ce que nos clients disent de nous</a>
       </div>
       <div>
         <h2>Services</h2>
@@ -292,7 +309,7 @@
         <ul>
           <li><a href="/subventions/#estimateur">Estimer ma subvention LogisVert</a></li>
           <li><a href="/subventions/">Subventions</a></li>
-          <li><a href="/financement/">Financement sur 36 mois</a></li>
+          <li><a href="/financement/">Financement</a></li>
           <li><a href="/realisations/">Réalisations</a></li>
           <li><a href="/soumission/">Soumission gratuite</a></li>
         </ul>
@@ -319,7 +336,7 @@
   <a class="btn" href="/soumission/">Soumission</a>
 </div>
 
-<script src="/assets/js/main.js?v=20261209" defer></script>
-<script src="/assets/js/estimateur.js?v=20261209" defer></script>
+<script src="/assets/js/main.js?v=20261209b" defer></script>
+<script src="/assets/js/estimateur.js?v=20261209b" defer></script>
 </body>
 </html>
