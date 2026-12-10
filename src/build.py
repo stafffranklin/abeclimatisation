@@ -13,20 +13,20 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / 'public'          # fichiers statiques sources (assets, api)
 OUT = ROOT / 'public'          # dossier de sortie (modifiable avec --out)
 BASE = ''                      # préfixe d'URL (ex. /v2 pour un aperçu)
-VERSION = '20261206d'
+VERSION = '20261209'
 
 # ------------------------------------------------------------------ identité
 SITE = dict(
     domain='https://www.abeclimatisation.com',
     phone='438 938-8530', tel='+14389388530',
     email='info@abeclimatisation.com',
-    address='6245, boulevard Métropolitain Est, Montréal (Québec) H1P 1X7',
-    address_short='6245, boul. Métropolitain Est, Montréal',
-    address_l1='6245, boulevard Métropolitain Est', address_l2='Montréal (Québec) H1P 1X7',
+    address='6199, boulevard Métropolitain Est, Saint-Léonard (Québec) H1P 1X7',
+    address_short='6199, boul. Métropolitain Est, Saint-Léonard',
+    address_l1='6199, boulevard Métropolitain Est', address_l2='Saint-Léonard (Québec) H1P 1X7',
     rbq='5747-7218-01',
     facebook='https://www.facebook.com/AbeClimatisation/',
     abode='https://abodefinancial.com/fr/quebec-partner/abe-climatisation-inc/',
-    maps_link='https://www.google.com/maps/search/?api=1&query=6245+Boulevard+M%C3%A9tropolitain+E,+Montr%C3%A9al,+QC+H1P+1X7',
+    maps_link='https://www.google.com/maps/search/?api=1&query=6199+Boulevard+M%C3%A9tropolitain+E,+Saint-L%C3%A9onard,+QC+H1P+1X7',
 )
 
 URLS = {
@@ -42,6 +42,7 @@ URLS = {
     'soumission': ('/soumission/', '/en/quote/'),
     'contact': ('/contact/', '/en/contact/'),
     'confidentialite': ('/confidentialite/', '/en/privacy/'),
+    'conditions': ('/conditions-utilisation/', '/en/terms-of-use/'),
 }
 
 BRANDS = [('gree', 'GREE'), ('mitsubishi-electric', 'Mitsubishi Electric'), ('daikin', 'Daikin'), ('lg', 'LG'),
@@ -343,7 +344,9 @@ PAGES = {
  'soumission': dict(tpl='soumission.html', scripts=['soumission.js'], title=('Soumission gratuite | ABE Climatisation', 'Free quote | ABE Climatisation'),
               desc=('Demandez votre soumission gratuite pour une thermopompe, un climatiseur ou un système de chauffage. Réponse sous 24 h, prix garanti par écrit.', 'Request your free quote for a heat pump, air conditioner or heating system. Reply within 24 hours, written price guarantee.')),
  'contact': dict(tpl='contact.html', scripts=['soumission.js'], title=('Nous joindre | ABE Climatisation, Montréal', 'Contact | ABE Climatisation, Montréal'),
-              desc=('ABE Climatisation, 6245 boulevard Métropolitain Est, Montréal. 438 938-8530. Ouvert 7 jours de 8 h à 18 h, urgences 24/7.', 'ABE Climatisation, 6245 Métropolitain Blvd East, Montréal. 438 938-8530. Open 7 days 8 a.m.–6 p.m., 24/7 emergencies.')),
+              desc=('ABE Climatisation, 6199 boulevard Métropolitain Est, Saint-Léonard (Montréal). 438 938-8530. Ouvert 7 jours de 8 h à 18 h, urgences 24/7.', 'ABE Climatisation, 6199 Métropolitain Blvd East, Saint-Léonard (Montréal). 438 938-8530. Open 7 days 8 a.m.–6 p.m., 24/7 emergencies.')),
+ 'conditions': dict(tpl='conditions.html', title=('Conditions d’utilisation | ABE Climatisation', 'Terms of use | ABE Climatisation'),
+              desc=('Conditions d’utilisation du site abeclimatisation.com.', 'Terms of use of the abeclimatisation.com website.')),
  'confidentialite': dict(tpl='confidentialite.html', title=('Politique de confidentialité | ABE Climatisation', 'Privacy policy | ABE Climatisation'),
               desc=('Politique de confidentialité d’ABE Climatisation Inc. (Loi 25).', 'ABE Climatisation Inc. privacy policy (Law 25).')),
 }
@@ -368,7 +371,7 @@ def schema(lang):
         "url": SITE['domain'] + ('/' if lang == 'fr' else '/en/'), "telephone": "+1-438-938-8530", "email": SITE['email'],
         "image": SITE['domain'] + "/assets/img/og-abe-climatisation.jpg",
         "logo": SITE['domain'] + "/assets/img/logo/abe-climatisation-logo.jpg",
-        "address": {"@type": "PostalAddress", "streetAddress": "6245 Boulevard Métropolitain E", "addressLocality": "Montréal",
+        "address": {"@type": "PostalAddress", "streetAddress": "6199 Boulevard Métropolitain E", "addressLocality": "Saint-Léonard",
                     "addressRegion": "QC", "postalCode": "H1P 1X7", "addressCountry": "CA"},
         "areaServed": ["Montréal", "Laval", "Longueuil", "Rive-Sud", "Rive-Nord"],
         "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], "opens": "08:00", "closes": "18:00"}],
@@ -470,7 +473,7 @@ def build():
     # sitemap + robots
     xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
     for key in URLS:
-        if key == 'confidentialite':
+        if key in ('confidentialite', 'conditions'):
             continue
         for l in (0, 1):
             xml.append(f'  <url><loc>{SITE["domain"]}{URLS[key][l]}</loc>'

@@ -10,6 +10,9 @@ ErrorDocument 404 /404.html
   # La redirection HTTPS se règle dans hPanel (SSL > Forcer HTTPS) ou Cloudflare,
   # pour éviter une boucle si le site passe par un proxy.
 
+  # Ancien aperçu /v2 vers les pages définitives
+  RewriteRule ^v2/?(.*)$ /$1 [L,R=301]
+
   # Ancien script de formulaire et anciennes ancres de la page unique
   RewriteRule ^send-mail\.php$ /soumission/ [L,R=301]
   RewriteCond %{THE_REQUEST} \s/index\.html[\s?]

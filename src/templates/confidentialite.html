@@ -3,7 +3,7 @@
 {% block main %}
 {{ page_hero(T('Politique de confidentialité', 'Privacy policy'), T('Comment ABE Climatisation Inc. recueille, utilise et protège vos renseignements personnels.', 'How ABE Climatisation Inc. collects, uses and protects your personal information.'), None, T('Confidentialité', 'Privacy'), False, '') }}
 <section class="sec">
-  <div class="w prose" style="max-width:820px">
+  <div class="w"><div class="prose" style="max-width:820px">
     {% if fr %}
     <p>ABE Climatisation Inc. protège vos renseignements personnels conformément à la Loi sur la protection des renseignements personnels dans le secteur privé du Québec, telle que modifiée par la Loi 25.</p>
     <h3>Responsable</h3>
@@ -38,6 +38,6 @@
     <p>You may request access to your information, its correction or deletion, and withdraw your consent by writing to <a href="mailto:{{ site.email }}">{{ site.email }}</a>.</p>
     {% endif %}
     <p class="note">{{ T('Dernière mise à jour : décembre 2026', 'Last updated: December 2026') }}</p>
-  </div>
+  </div></div>
 </section>
 {% endblock %}

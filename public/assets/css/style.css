@@ -640,3 +640,4 @@ html{scrollbar-color:var(--navy) var(--steel)}
   .wall-card--p{width:140px}.wall-card--l{width:248px}.wall-card--w{width:330px}
   .hero3-copy{padding-top:28px;padding-bottom:40px}
 }
+.wiz-title{margin:0;font-family:var(--f-display);font-weight:700;font-size:24px}

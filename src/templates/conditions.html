@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "partials.html" import page_hero with context %}
+{% block main %}
+{{ page_hero(T('Conditions d’utilisation', 'Terms of use'), T('Règles qui s’appliquent à l’utilisation du site abeclimatisation.com.', 'Rules that apply to the use of the abeclimatisation.com website.'), None, T('Conditions d’utilisation', 'Terms of use'), False, '') }}
+<section class="sec">
+  <div class="w"><div class="prose" style="max-width:820px">
+    {% if fr %}
+    <p>Le site abeclimatisation.com est publié par ABE Climatisation Inc., {{ site.address }}, licence RBQ {{ site.rbq }}. En utilisant ce site, vous acceptez les conditions ci-dessous.</p>
+    <h3>Information présentée</h3>
+    <p>Les renseignements du site (services, marques, délais, programmes de subvention, financement) sont donnés à titre informatif. Ils peuvent changer sans préavis. Seule une soumission écrite remise par ABE Climatisation engage l’entreprise sur un prix, un équipement ou un délai.</p>
+    <h3>Estimateur de subvention</h3>
+    <p>L’estimateur LogisVert donne un montant indicatif, calculé à partir des taux publiés par Hydro-Québec à la date indiquée sur la page. Il ne constitue ni une offre ni une garantie d’aide financière. L’admissibilité et le montant final sont décidés par Hydro-Québec selon les conditions du programme en vigueur.</p>
+    <h3>Financement</h3>
+    <p>Le financement est offert par Abode Financial, un partenaire indépendant, et reste sujet à l’approbation de crédit. Les conditions exactes vous sont présentées par Abode Financial lors de votre demande.</p>
+    <h3>Formulaires</h3>
+    <p>En envoyant un formulaire, vous confirmez que les renseignements fournis sont exacts et que vous avez le droit d’envoyer les photos jointes. L’utilisation de ces renseignements est décrite dans la <a href="{{ url('confidentialite') }}">politique de confidentialité</a>.</p>
+    <h3>Propriété intellectuelle</h3>
+    <p>Les textes, photos, logos et éléments graphiques du site appartiennent à ABE Climatisation Inc. ou à leurs titulaires respectifs, notamment les marques des fabricants affichées. Ils ne peuvent pas être reproduits sans autorisation écrite.</p>
+    <h3>Liens externes</h3>
+    <p>Le site contient des liens vers d’autres sites (Hydro-Québec, Abode Financial, Facebook, Google Maps). ABE Climatisation n’est pas responsable de leur contenu ni de leurs pratiques.</p>
+    <h3>Responsabilité</h3>
+    <p>ABE Climatisation s’efforce de garder le site exact et disponible, mais ne peut garantir l’absence d’erreurs ou d’interruptions. Dans la mesure permise par la loi, l’entreprise n’est pas responsable des dommages liés à l’utilisation du site ou à l’impossibilité d’y accéder.</p>
+    <h3>Droit applicable</h3>
+    <p>Ces conditions sont régies par les lois du Québec et les lois du Canada qui s’y appliquent.</p>
+    <h3>Nous joindre</h3>
+    <p>Pour toute question : {{ site.phone }} ou <a href="mailto:{{ site.email }}">{{ site.email }}</a>.</p>
+    {% else %}
+    <p>The abeclimatisation.com website is published by ABE Climatisation Inc., {{ site.address }}, RBQ licence {{ site.rbq }}. By using this website, you accept the terms below.</p>
+    <h3>Information provided</h3>
+    <p>The information on this website (services, brands, lead times, rebate programs, financing) is provided for information purposes. It may change without notice. Only a written quote issued by ABE Climatisation binds the company to a price, equipment or timeline.</p>
+    <h3>Rebate estimator</h3>
+    <p>The LogisVert estimator gives an indicative amount, calculated from the rates published by Hydro-Québec as of the date shown on the page. It is neither an offer nor a guarantee of financial assistance. Eligibility and the final amount are decided by Hydro-Québec under the program conditions in force.</p>
+    <h3>Financing</h3>
+    <p>Financing is provided by Abode Financial, an independent partner, and is subject to credit approval. Exact terms are presented by Abode Financial when you apply.</p>
+    <h3>Forms</h3>
+    <p>By sending a form, you confirm that the information provided is accurate and that you have the right to send any attached photos. How this information is used is described in the <a href="{{ url('confidentialite') }}">privacy policy</a>.</p>
+    <h3>Intellectual property</h3>
+    <p>The text, photos, logos and graphic elements of this website belong to ABE Climatisation Inc. or to their respective owners, including the manufacturer brands shown. They may not be reproduced without written permission.</p>
+    <h3>External links</h3>
+    <p>This website links to other sites (Hydro-Québec, Abode Financial, Facebook, Google Maps). ABE Climatisation is not responsible for their content or practices.</p>
+    <h3>Liability</h3>
+    <p>ABE Climatisation strives to keep the website accurate and available, but cannot guarantee it is free of errors or interruptions. To the extent permitted by law, the company is not liable for damages related to the use of the website or the inability to access it.</p>
+    <h3>Governing law</h3>
+    <p>These terms are governed by the laws of Québec and the applicable laws of Canada.</p>
+    <h3>Contact</h3>
+    <p>For any question: {{ site.phone }} or <a href="mailto:{{ site.email }}">{{ site.email }}</a>.</p>
+    {% endif %}
+    <p class="note">{{ T('Dernière mise à jour : décembre 2026', 'Last updated: December 2026') }}</p>
+  </div></div>
+</section>
+{% endblock %}
