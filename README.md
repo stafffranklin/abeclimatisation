@@ -1,27 +1,15 @@
-# abeclimatisation.com
+# abeclimatisation.com (site en ligne)
 
-Site web d'ABE Climatisation Inc. (thermopompes, chauffage, climatisation — Montréal et environs).
-Réalisé et maintenu par TagVolt Agency.
+Cette branche `main` contient le site **tel qu'il est publié** : Hostinger la déploie
+directement à la racine de abeclimatisation.com à chaque envoi.
 
-## Publication
+Ne pas modifier les fichiers ici à la main. Les sources (gabarits, textes, script de
+construction, schéma de base de données, documentation) sont sur la branche `refonte` :
 
-Chaque envoi sur la branche `main` publie automatiquement le site sur Hostinger
-(GitHub Actions + FTP, fichier `.github/workflows/deploy.yml`).
+```
+git checkout refonte
+python3 src/build.py          # régénère public/
+# puis copier public/ à la racine de main et envoyer
+```
 
-Secrets requis dans le dépôt (Settings → Secrets and variables → Actions) :
-
-| Secret | Valeur |
-|---|---|
-| `FTP_SERVER` | hôte FTP Hostinger (ex. `ftp.abeclimatisation.com` ou l'IP indiquée dans hPanel) |
-| `FTP_USERNAME` | utilisateur du compte FTP dédié |
-| `FTP_PASSWORD` | mot de passe de ce compte |
-
-Le compte FTP dédié doit pointer directement sur `public_html` du domaine.
-La publication n'efface jamais de fichiers sur le serveur : elle ajoute et remplace seulement.
-
-## Structure
-
-- `index.html` — page d'accueil
-- `send-mail.php` — envoi du formulaire de soumission
-- `photos/` — photos de chantiers et visuels
-- `Logo_marque/` — logos des fabricants
+Site conçu par TagVolt Agency.
