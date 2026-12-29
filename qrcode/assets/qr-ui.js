@@ -25,9 +25,8 @@
     var bar = document.createElement('div');
     bar.className = 'demo-bar';
     bar.innerHTML = '<b>Démonstration</b><span>Données fictives préparées par TagVolt Agency pour ABE Climatisation.</span>' +
-      (extra || '') + '<button type="button" data-reset>Réinitialiser la démo</button>';
+      (extra || '');
     document.body.prepend(bar);
-    bar.querySelector('[data-reset]').addEventListener('click', function () { Q.reset(); location.reload(); });
   };
 
   var tt;

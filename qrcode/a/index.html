@@ -36,7 +36,7 @@
 </footer>
 
 <script src="/qrcode/assets/qr-data.js?v=2"></script>
-<script src="/qrcode/assets/qr-ui.js?v=2"></script>
+<script src="/qrcode/assets/qr-ui.js?v=3"></script>
 <script>
 (function () {
   'use strict';
@@ -45,8 +45,12 @@
   var id = (Q.param('id') || 'ABE-0412').toUpperCase();
   Q.demoBar('<a href="/qrcode/">Retour à la présentation</a>');
 
-  if (Q.isBlank(id) || !Q.get(id)) { renderBlank(); return; }
-  var u = Q.get(id);
+  app.innerHTML = '<div class="blank"><p>Chargement du carnet…</p></div>';
+  fetch('/qrcode/api/?a=carnet&scan=1&id=' + encodeURIComponent(id), { cache: 'no-store' }).then(function (r) { return r.json(); })
+    .then(function (j) { if (j.ok && j.unit) render(j.unit); else renderBlank(!!(j.ok && j.blank)); })
+    .catch(function () { app.innerHTML = '<div class="blank"><h1>Pas de connexion</h1><p>Le carnet s’affichera dès que le téléphone aura du réseau. En attendant, ABE répond au 438 938-8530.</p><a class="btn" href="tel:+14389388530">' + ico('phone') + '438 938-8530</a></div>'; });
+
+  function render(u) {
   document.title = u.type + ' ' + u.id + ' · Carnet d’entretien ABE';
 
   var ICO = { Installation: 'home', Entretien: 'wrench', 'Réparation': 'alert', Inspection: 'search' };
@@ -102,7 +106,7 @@
         '<div class="fld"><label for="r-msg">Précisions (facultatif)</label><textarea id="r-msg" placeholder="Ex. : code E5 affiché depuis ce matin"></textarea></div>' +
         '<div class="row2"><div class="fld"><label for="r-nom">Votre nom</label><input id="r-nom" autocomplete="name" required></div>' +
         '<div class="fld"><label for="r-tel">Téléphone</label><input id="r-tel" type="tel" autocomplete="tel" required></div></div>' +
-        '<div class="prefill">' + ico('tag') + '<span>Appareil joint à la demande : <b>' + u.id + '</b> · ' + esc(u.marque) + ' ' + esc(u.modele) + '</span></div>' +
+        '<input name="site_web" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-5000px">' + '<div class="prefill">' + ico('tag') + '<span>Appareil joint à la demande : <b>' + u.id + '</b> · ' + esc(u.marque) + ' ' + esc(u.modele) + '</span></div>' +
         '<p id="r-err" class="lead" style="color:var(--red);margin:12px 0 0" hidden>Indiquez votre nom, votre téléphone et au moins un symptôme.</p>' +
         '<button class="btn btn--block" style="margin-top:16px" type="submit">' + ico('send') + 'Envoyer à ABE</button></form></section>' +
       '<section class="c-sec"><h2>' + ico('snow') + 'Bons gestes pour cet appareil</h2><div class="tips">' +
@@ -159,13 +163,18 @@
     var f = e.target, syms = [].map.call(f.querySelectorAll('input[name=s]:checked'), function (i) { return i.value; });
     var nom = f.querySelector('#r-nom').value.trim(), tel = f.querySelector('#r-tel').value.trim();
     if (!syms.length || !nom || !tel) { f.querySelector('#r-err').hidden = false; return; }
-    var r = Q.addRequest({ unit: u.id, symptoms: syms, message: f.querySelector('#r-msg').value.trim(), nom: nom, tel: tel });
-    f.outerHTML = '<div class="ok-box"><div class="big">' + ico('check') + '</div><h3>Demande envoyée à ABE</h3><p>Référence ' + r.id + '. ABE vous rappelle au ' + esc(tel) + ' pour fixer le rendez-vous.</p>' +
-      '<a class="btn btn--line" style="margin-top:16px" href="/qrcode/tableau/#demandes">Voir la demande côté ABE</a></div>';
+    var btn = f.querySelector('button[type=submit]'); btn.disabled = true;
+    fetch('/qrcode/api/?a=demande', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ unit: u.id, symptoms: syms, message: f.querySelector('#r-msg').value.trim(), nom: nom, tel: tel, site_web: f.querySelector('[name=site_web]').value }) })
+      .then(function (r) { return r.json(); }).then(function (j) {
+        btn.disabled = false;
+        if (!j.ok) { var er = f.querySelector('#r-err'); er.textContent = j.message || 'Envoi impossible. Appelez ABE au 438 938-8530.'; er.hidden = false; return; }
+        f.outerHTML = '<div class="ok-box"><div class="big">' + ico('check') + '</div><h3>Demande envoyée à ABE</h3><p>Référence ' + esc(j.no || '') + '. ABE vous rappelle au ' + esc(tel) + ' pour fixer le rendez-vous.</p>' +
+          (Q.param('demo') !== '0' ? '<a class="btn btn--line" style="margin-top:16px" href="/qrcode/bureau/#demandes">Voir la demande côté ABE</a>' : '') + '</div>';
+      }).catch(function () { btn.disabled = false; var er = f.querySelector('#r-err'); er.textContent = 'Pas de réseau. Réessayez ou appelez ABE au 438 938-8530.'; er.hidden = false; });
   });
+  }
 
-  function renderBlank() {
-    var blank = Q.isBlank(id);
+  function renderBlank(blank) {
     app.innerHTML = '<div class="blank">' + Q.label(blank ? id : 'ABE-0601') +
       '<h1>' + (blank ? 'Étiquette pas encore activée' : 'Étiquette introuvable') + '</h1>' +
       '<p>' + (blank ? 'Ce carnet sera activé par le technicien d’ABE au moment de l’installation ou de l’entretien de l’appareil.' : 'Le code ' + esc(id) + ' ne correspond à aucun appareil. Appelez ABE, nous retrouverons votre appareil.') + '</p>' +
