@@ -399,56 +399,30 @@
     else toast('Menu du navigateur › « Installer l’application »');
   }
 
-  /* ---------- Agenda ---------- */
+  /* ---------- Agenda (simple : la semaine en haut, la liste du jour en dessous) ---------- */
   var agDay = 0, agMode = 'jour';
   function vAgenda() {
     var days = [];
     for (var k = 0; k < 7; k++) { var dt = new Date(today() + 'T12:00:00'); dt.setDate(dt.getDate() + k); days.push(dt); }
     var iso = function (dt) { return dt.toISOString().slice(0, 10); };
     var jobsOf = function (dt) { return D.jobs.filter(function (j) { return j.date === iso(dt); }); };
-    var mois = days[0].toLocaleDateString('fr-CA', { month: 'long', year: 'numeric' });
-    var total = D.jobs.length, totMin = D.jobs.reduce(function (a, j) { return a + tinfo(j.type).d; }, 0);
-    header('Agenda', mois.charAt(0).toUpperCase() + mois.slice(1) + ' · ' + total + ' visite' + (total > 1 ? 's' : '') + ' cette semaine', { noSync: true });
-    var maxN = Math.max(4, Math.max.apply(null, days.map(function (d) { return jobsOf(d).length; })));
-    var strip = '<div class="wk2">' + days.map(function (dt, k) {
-      var n = jobsOf(dt).length, we = dt.getDay() === 0 || dt.getDay() === 6;
-      return '<button type="button" data-d="' + k + '" class="' + (k === agDay && agMode === 'jour' ? 'on' : '') + (we ? ' we' : '') + (k === 0 ? ' td' : '') + '"><small>' + (k === 0 ? 'Auj.' : dt.toLocaleDateString('fr-CA', { weekday: 'short' }).replace('.', '')) + '</small><b>' + dt.getDate() + '</b><span class="ld"><i style="width:' + Math.min(100, n / maxN * 100) + '%"></i></span><em>' + (n ? n : '–') + '</em></button>';
-    }).join('') + '</div>';
-    var seg = '<div class="seg2"><button type="button" data-m="jour" class="' + (agMode === 'jour' ? 'on' : '') + '">Jour</button><button type="button" data-m="semaine" class="' + (agMode === 'semaine' ? 'on' : '') + '">Semaine</button></div>';
-    var legend = '<div class="lgd">' + Object.keys(TYPES).map(function (t) { return '<span><i class="tg ' + TYPES[t].c + '"></i>' + t + '</span>'; }).join('') + '</div>';
-    var body = '';
-    if (agMode === 'jour') {
-      var dt0 = days[agDay], L2 = jobsOf(dt0);
-      var lbl = agDay === 0 ? 'Aujourd’hui' : agDay === 1 ? 'Demain' : dt0.toLocaleDateString('fr-CA', { weekday: 'long' });
-      var work = L2.reduce(function (a, j) { return a + tinfo(j.type).d; }, 0);
-      var first = L2[0], last = L2[L2.length - 1];
-      body += '<section class="dsum"><div class="dsum-d"><small>' + lbl.charAt(0).toUpperCase() + lbl.slice(1) + '</small><b>' + dt0.getDate() + '</b><span>' + dt0.toLocaleDateString('fr-CA', { month: 'long' }) + '</span></div>' +
-        '<div class="dsum-k">' + (L2.length ? '<div><b>' + L2.length + '</b><span>visite' + (L2.length > 1 ? 's' : '') + '</span></div><div><b>' + durTxt(work) + '</b><span>de travail</span></div><div><b>' + heure(first.heure) + '</b><span>départ</span></div><div><b>' + minTo(toMin(last.heure) + tinfo(last.type).d) + '</b><span>fin prévue</span></div>' : '<p>Journée libre : aucun rendez-vous pour le moment.</p>') + '</div></section>';
-      if (L2.length) {
-        body += '<div class="sch">';
-        L2.forEach(function (j, i) {
-          var u = jobUnit(j), ti = tinfo(j.type), st = toMin(j.heure), en = st + ti.d;
-          if (i > 0) { var p = L2[i - 1], pe = toMin(p.heure) + tinfo(p.type).d, gap = st - pe; if (gap >= 30) body += '<div class="sgap"><span class="h">' + minTo(pe) + '</span><span class="g">' + (pe <= 12 * 60 + 30 && st >= 12 * 60 ? ico('clock') + 'Dîner possible · ' : ico('clock') + 'Libre · ') + durTxt(gap) + '</span></div>'; }
-          body += '<div class="sj ' + ti.c + ' ' + j.statut + '"><span class="h">' + heure(j.heure) + '<small>' + minTo(en) + '</small></span>' +
-            '<div class="card2" data-unit="' + esc(j.unit) + '"><div class="c-top"><em class="tg ' + ti.c + '">' + esc(j.type) + '</em><span class="du">≈ ' + durTxt(ti.d) + '</span><span class="st ' + j.statut + '">' + stLbl(j.statut) + '</span></div>' +
-            '<b>' + esc(u.site) + '</b><p>' + esc(u.rue) + ', ' + esc(u.quartier) + '</p><div class="c-eq">' + ico('snow') + esc(u.type) + (u.marque ? ' · ' + esc(u.marque) : '') + (j.unit ? ' · ' + esc(j.unit) : '') + '</div>' +
-            (j.note ? '<div class="c-nt">' + esc(j.note) + '</div>' : '') +
-            '<div class="c-act"><a href="' + maps(u) + '" target="_blank" rel="noopener" data-stop>' + ico('nav') + 'Itinéraire</a>' + (j.tel ? '<a href="tel:' + j.tel.replace(/[^\d+]/g, '') + '" data-stop>' + ico('phone') + 'Appeler</a>' : '') + '<span class="op">Fiche ' + ico('chev') + '</span></div></div></div>';
-        });
-        body += '</div>';
-      }
-    } else {
-      body += '<section class="wsum"><div><b>' + total + '</b><span>visites</span></div><div><b>' + durTxt(totMin) + '</b><span>de travail prévu</span></div><div><b>' + D.jobs.filter(function (j) { return j.type === 'Réparation'; }).length + '</b><span>réparations</span></div></section>';
-      days.forEach(function (dt, k) {
-        var L3 = jobsOf(dt), lb = k === 0 ? 'Aujourd’hui' : k === 1 ? 'Demain' : dt.toLocaleDateString('fr-CA', { weekday: 'long' });
-        body += '<section class="wday' + (L3.length ? '' : ' empty') + '"><button type="button" class="wd-h" data-d="' + k + '"><span class="wd-n"><b>' + dt.getDate() + '</b><small>' + dt.toLocaleDateString('fr-CA', { month: 'short' }).replace('.', '') + '</small></span><span class="wd-t"><b>' + lb.charAt(0).toUpperCase() + lb.slice(1) + '</b>' + (L3.length ? L3.length + ' visite' + (L3.length > 1 ? 's' : '') + ' · ' + heure(L3[0].heure) + ' à ' + minTo(toMin(L3[L3.length - 1].heure) + tinfo(L3[L3.length - 1].type).d) : 'Journée libre') + '</span>' + ico('chev') + '</button>' +
-          (L3.length ? '<div class="wd-l">' + L3.map(function (j) { var u = jobUnit(j), ti = tinfo(j.type); return '<button type="button" class="wd-j" data-unit="' + esc(j.unit) + '"><i class="bar ' + ti.c + '"></i><span class="t">' + heure(j.heure) + '</span><span class="c"><b>' + esc(u.site) + '</b><small>' + esc(j.type) + ' · ' + esc(u.quartier) + '</small></span><span class="st ' + j.statut + '">' + stLbl(j.statut) + '</span></button>'; }).join('') + '</div>' : '') + '</section>';
-      });
-    }
-    main.innerHTML = '<div class="ap-view agenda">' + strip + seg + body + legend + '</div>';
-    main.querySelectorAll('[data-d]').forEach(function (b) { b.onclick = function () { buzz(); agDay = +b.dataset.d; agMode = 'jour'; main.scrollTop = 0; vAgenda(); }; });
-    main.querySelectorAll('[data-m]').forEach(function (b) { b.onclick = function () { buzz(); agMode = b.dataset.m; vAgenda(); }; });
-    main.querySelectorAll('[data-stop]').forEach(function (a2) { a2.addEventListener('click', function (e) { e.stopPropagation(); }); });
+    header('Agenda', 'Mes 7 prochains jours', { noSync: true });
+    var dt0 = days[agDay], L2 = jobsOf(dt0);
+    var lbl = agDay === 0 ? 'Aujourd’hui' : agDay === 1 ? 'Demain' : dt0.toLocaleDateString('fr-CA', { weekday: 'long', day: 'numeric', month: 'long' });
+    var last = L2[L2.length - 1];
+    var html = '<div class="wk3">' + days.map(function (dt, k) {
+      var n = jobsOf(dt).length;
+      return '<button type="button" data-d="' + k + '" class="' + (k === agDay ? 'on' : '') + (k === 0 ? ' td' : '') + '"><small>' + (k === 0 ? 'Auj.' : dt.toLocaleDateString('fr-CA', { weekday: 'short' }).replace('.', '')) + '</small><b>' + dt.getDate() + '</b><em>' + (n || '') + '</em></button>';
+    }).join('') + '</div>' +
+      '<div class="ag-h"><h2>' + lbl.charAt(0).toUpperCase() + lbl.slice(1) + '</h2><span>' + (L2.length ? L2.length + ' visite' + (L2.length > 1 ? 's' : '') + ' · ' + heure(L2[0].heure) + ' à ' + minTo(toMin(last.heure) + tinfo(last.type).d) : 'Journée libre') + '</span></div>';
+    if (L2.length) {
+      html += '<div class="ag-l">' + L2.map(function (j) {
+        var u = jobUnit(j), ti = tinfo(j.type);
+        return '<button type="button" class="ag-i ' + ti.c + ' ' + j.statut + '" data-unit="' + esc(j.unit) + '"><span class="t">' + heure(j.heure) + '</span><span class="c"><b>' + esc(u.site) + '</b><small><em class="tg ' + ti.c + '">' + esc(j.type) + '</em>' + esc(u.quartier) + '</small></span>' + (j.statut === 'todo' ? ico('chev') : '<span class="st ' + j.statut + '">' + stLbl(j.statut) + '</span>') + '</button>';
+      }).join('') + '</div>';
+    } else html += '<div class="vide">' + ico('cal') + '<b>Rien de prévu</b><span>Le bureau vous préviendra s’il ajoute un rendez-vous.</span></div>';
+    main.innerHTML = '<div class="ap-view">' + html + '</div>';
+    main.querySelectorAll('[data-d]').forEach(function (b) { b.onclick = function () { buzz(); agDay = +b.dataset.d; vAgenda(); }; });
     bindCommon();
   }
 
@@ -470,14 +444,14 @@
 
   /* ---------- Plus ---------- */
   function vPlus() {
-    header('Plus', esc(nomCourt()) + (tech().camion ? ' · ' + esc(tech().camion) : ''));
+    header('Plus', esc(nomCourt()) + (tech().camion ? ' · ' + esc(tech().camion) : ''), { noSync: true });
     var low = lowStock().length, qn = D.quotes.length, ck = D.clock;
     var tiles = [['reports', 'doc', 'Rapports', D.reports.length + ' rapport' + (D.reports.length > 1 ? 's' : '') + ' récents'], ['quotes', 'tag', 'Soumissions', qn ? qn + ' envoyée' + (qn > 1 ? 's' : '') : 'Faire un prix sur place'],
       ['units', 'list', 'Appareils', D.units.length + ' carnets actifs'], ['stock', 'box', 'Inventaire du camion', low ? low + ' pièce' + (low > 1 ? 's' : '') + ' en stock bas' : 'Tout est en stock', low],
-      ['invoices', 'tag', 'Factures', (D.invoices || []).length ? (D.invoices || []).filter(function (f) { return f.statut !== 'payée'; }).length + ' à encaisser' : 'Facturer sur place'], ['time', 'clock', 'Feuille de temps', ck && ck.in_t ? 'Pointé à ' + hhmm(new Date(+ck.in_t)) : 'Pas encore pointé'], ['help', 'alert', 'Aide', 'Comment utiliser l’application']];
+      ['invoices', 'check', 'Factures', (D.invoices || []).length ? (D.invoices || []).filter(function (f) { return f.statut !== 'payée'; }).length + ' à encaisser' : 'Facturer sur place'], ['time', 'clock', 'Feuille de temps', ck && ck.in_t ? 'Pointé à ' + hhmm(new Date(+ck.in_t)) : 'Pas encore pointé']];
     tiles.splice(2, 0, tiles.splice(tiles.findIndex(function (t) { return t[0] === 'invoices'; }), 1)[0]);
     main.innerHTML = '<div class="ap-view"><div class="tiles">' + tiles.map(function (t) { return '<button type="button" class="tile' + (t[4] ? ' warn' : '') + '" data-open="' + t[0] + '">' + ico(t[1]) + '<b>' + t[2] + '</b><span>' + t[3] + '</span></button>'; }).join('') + '</div>' +
-      '<div class="menu" style="margin-top:14px"><button type="button" data-open="profile">' + ico('user') + 'Profil et réglages<span class="r">' + ico('chev') + '</span></button><a href="tel:+14389388530">' + ico('phone') + 'Appeler le bureau<span class="r">438 938-8530</span></a></div></div>';
+      '<div class="menu" style="margin-top:14px"><button type="button" data-open="profile">' + ico('user') + 'Profil et réglages<span class="r">' + ico('chev') + '</span></button><button type="button" data-open="help">' + ico('alert') + 'Aide<span class="r">' + ico('chev') + '</span></button><a href="tel:+1' + String((D.entreprise || {}).tel || '438 938-8530').replace(/\D/g, '').slice(-10) + '">' + ico('phone') + 'Appeler le bureau<span class="r">' + esc((D.entreprise || {}).tel || '438 938-8530') + '</span></a></div></div>';
     main.querySelectorAll('[data-open]').forEach(function (b) { b.onclick = function () { buzz(); ({ reports: openReports, invoices: openInvoices, quotes: openQuotes, units: openUnits, stock: openStock, time: openTime, help: openHelp, profile: openProfile })[b.dataset.open](); }; });
   }
 
@@ -526,7 +500,7 @@
   function openReports() {
     var R = D.reports;
     var el = sheet({ title: 'Rapports', sub: R.length + ' rapport' + (R.length > 1 ? 's' : '') + ' · 60 derniers jours',
-      body: R.length ? R.map(function (r, i) { return '<button class="list-i" type="button" data-rep="' + i + '"><img src="' + (r.apres[0] || r.avant[0] || '/assets/img/logo/icon-192.png') + '" alt="" loading="lazy"><span><span class="uid">' + esc(r.no || 'En attente') + '</span><strong>' + esc(r.site) + '</strong><span>' + esc(r.type) + ' · ' + fmt(r.date) + ' · ' + r.dur + ' min</span></span><span class="st ' + (r.synced ? 'done' : 'route') + '">' + (r.synced ? 'Envoyé' : 'En attente') + '</span></button>'; }).join('') : '<p class="empty">Les rapports terminés apparaissent ici.</p>' });
+      body: R.length ? R.map(function (r, i) { return '<button class="list-i" type="button" data-rep="' + i + '">' + (r.apres[0] || r.avant[0] ? '<img src="' + (r.apres[0] || r.avant[0]) + '" alt="" loading="lazy">' : '<span class="qi">' + ico('doc') + '</span>') + '<span><strong>' + esc(r.site) + '</strong><span><em class="tg ' + tinfo(r.type).c + '">' + esc(r.type) + '</em>' + fmt(r.date) + '</span></span>' + (r.synced ? ico('chev') : '<span class="st route">En attente</span>') + '</button>'; }).join('') : '<div class="vide">' + ico('doc') + '<b>Aucun rapport</b><span>Vos interventions terminées apparaissent ici.</span></div>' });
     el.querySelectorAll('[data-rep]').forEach(function (b) { b.onclick = function () { openReport(R[+b.dataset.rep]); }; });
   }
 
@@ -607,14 +581,14 @@
         '<div class="stats" style="margin:14px 0 18px"><div><b>' + mine.length + '</b><span>rapports</span></div><div><b>' + (avg ? avg.toFixed(1).replace('.', ',') : '—') + '</b><span>note clients</span></div><div><b>' + mine.reduce(function (a, r) { return a + r.avant.length + r.apres.length; }, 0) + '</b><span>photos</span></div></div>' +
         '<div class="menu">' +
           '<button type="button" id="pu">' + ico('bell') + 'Notifications sur le téléphone<span class="r">' + (ps === 'granted' && L.push === 1 ? 'activées' : ps === 'denied' ? 'bloquées' : ps === 'non' ? 'non disponibles' : 'à activer') + '</span></button>' +
-          '<button type="button" id="pt">' + ico('send') + 'Tester les notifications<span class="r">écran verrouillé</span></button>' +
-          '<button type="button" id="chk">' + ico('check') + 'Vérifier ce téléphone<span class="r">caméra, micro, notifications</span></button>' +
+          '<button type="button" id="pt">' + ico('send') + 'Tester les notifications<span class="r">' + ico('chev') + '</span></button>' +
+          '<button type="button" id="chk">' + ico('check') + 'Vérifier ce téléphone<span class="r">' + ico('chev') + '</span></button>' +
           '<label>' + ico('refresh') + 'Simuler une zone sans réseau<input type="checkbox" id="offt"' + (L.offline ? ' checked' : '') + '><span class="sw"></span></label>' +
           '<button type="button" data-install>' + ico('home') + 'Installer sur l’écran d’accueil<span class="r">' + (isStandalone ? 'installée' : '') + '</span></button>' +
           '<button type="button" id="tour">' + ico('alert') + 'Revoir la visite guidée</button>' +
           '<a href="/qrcode/confidentialite/" target="_blank" rel="noopener">' + ico('shield') + 'Confidentialité des données</a>' +
           '<button type="button" id="lo">' + ico('logout') + 'Se déconnecter</button>' +
-        '</div><p class="empty" style="padding-top:18px">ABE Technicien · version 3<br>Conçu par TagVolt Agency</p>' });
+        '</div><p class="empty" style="padding-top:18px">ABE Technicien · version 4<br>Conçu par TagVolt Agency</p>' });
     bindCommon(el);
     el.querySelector('#pu').onclick = function () { if (ps === 'denied') toast('Notifications bloquées : autorisez-les dans les réglages du navigateur pour abeclimatisation.com'); else enablePush(); };
     el.querySelector('#chk').onclick = checkPhone;
@@ -629,9 +603,11 @@
     var j = D.jobs.find(function (x) { return x.unit === u.id && x.statut !== 'done'; });
     var acc = (j && j.acces) || (u.client && u.client.acces) || '';
     var el = sheet({ title: esc(u.site), sub: u.id + ' · ' + esc(u.quartier),
-      body: '<div class="nxt" style="margin-bottom:12px"><div class="ph" style="background-image:url(' + u.photo + ');height:150px"><span>' + esc(u.type) + '</span></div><div class="in"><h2 style="font-size:22px">' + esc(u.marque) + ' ' + esc(u.modele) + '</h2><p>Série ' + esc(u.serie) + ' · ' + esc(u.refr) + (u.btu ? ' · ' + (+u.btu).toLocaleString('fr-CA') + ' BTU/h' : '') + '</p><div class="tags"><span>' + esc(u.statusLabel) + '</span><span>Prochain : ' + fmt(u.next) + '</span></div>' +
+      body: '<article class="nx2 fiche ' + (u.status === 'late' ? 'rep' : '') + '"><div class="ph" style="background-image:url(' + u.photo + ')"><span class="ty">' + esc(u.type) + '</span><span class="cd">' + u.id + '</span>' +
+        '<div class="ph-t"><h2>' + esc(u.marque) + ' ' + esc(u.modele) + '</h2><p>' + esc('Série ' + (u.serie || '—')) + (u.btu ? ' · ' + (+u.btu).toLocaleString('fr-CA') + ' BTU/h' : '') + (u.refr ? ' · ' + esc(u.refr) : '') + '</p></div></div>' +
+        '<div class="in"><div class="eq"><span class="eqi">' + ico('cal') + '</span><span><b>Prochain entretien</b><small style="font-family:var(--fb);letter-spacing:0;font-weight:500">' + fmt(u.next) + '</small></span><span class="pill pill--' + (u.status || 'ok') + '">' + esc(u.statusLabel) + '</span></div>' +
         (acc ? '<div class="acc">' + ico('key') + '<span><b>Consignes d’accès</b>' + esc(acc) + '</span></div>' : '') +
-        '<div class="acts"><a href="' + maps(u) + '" target="_blank" rel="noopener">' + ico('nav') + 'Itinéraire</a><button type="button" data-quote>' + ico('tag') + 'Soumission</button><a href="/qrcode/a/?id=' + u.id + '" target="_blank" rel="noopener">' + ico('share') + 'Carnet</a></div></div></div>' +
+        '<div class="acts4" style="grid-template-columns:repeat(3,1fr)"><a href="' + maps(u) + '" target="_blank" rel="noopener"><i>' + ico('nav') + '</i>Itinéraire</a><button type="button" data-quote><i>' + ico('tag') + '</i>Soumission</button><a href="/qrcode/a/?id=' + u.id + '" target="_blank" rel="noopener"><i>' + ico('share') + '</i>Carnet</a></div></div></article>' +
         '<div class="sec-t">Garanties</div><div class="recap">' + (u.garanties || []).map(function (g) { return '<div><span>' + esc(g.nom) + '</span><b>' + (g.reste > 0 ? 'jusqu’au ' + fmt(g.fin) : 'terminée') + '</b></div>'; }).join('') + '</div>' +
         '<div class="sec-t">Historique <small>' + (u.hist ? u.hist.length + ' visites' : '') + '</small></div><div class="card">' + (u.hist ? '<ol class="tl">' + u.hist.slice().reverse().map(function (h) {
           return '<li data-t="' + esc(h.type) + '"><span class="dot">' + ico(ICO[h.type] || 'wrench') + '</span><div class="when">' + fmt(h.date) + ' · ' + esc(h.tech) + '</div><h3>' + esc(h.type) + '</h3><p>' + esc(h.note) + '</p>' + (h.photos && h.photos.length ? '<div class="ph">' + h.photos.slice(0, 4).map(function (p) { return '<img src="' + p + '" alt="" loading="lazy">'; }).join('') + '</div>' : '') + '</li>';
@@ -678,8 +654,7 @@
   function openInvoices() {
     var F = D.invoices || [];
     var el = sheet({ title: 'Factures', sub: 'Faites sur place depuis vos rapports',
-      body: '<p class="wz-s" style="margin-bottom:12px">Après une intervention, touchez « Faire la facture » : les travaux et les pièces du rapport sont repris avec les taxes. Le client paie sur place ou reçoit un lien pour payer plus tard.</p>' +
-        (F.length ? F.map(function (f, i) { return '<button class="list-i" type="button" data-f="' + i + '"><span class="qi">' + ico('tag') + '</span><span><span class="uid">' + esc(f.no) + '</span><strong>' + esc(f.client ? f.client.nom : '') + '</strong><span>' + fmt(f.date) + ' · ' + money(f.total) + '</span></span><span class="st ' + (f.statut === 'payée' ? 'done' : 'route') + '">' + esc(f.statut) + '</span></button>'; }).join('') : '<p class="empty">Aucune facture pour le moment.</p>') });
+      body: (F.length ? F.map(function (f, i) { return '<button class="list-i" type="button" data-f="' + i + '"><span class="qi">' + ico('tag') + '</span><span><span class="uid">' + esc(f.no) + '</span><strong>' + esc(f.client ? f.client.nom : '') + '</strong><span>' + fmt(f.date) + ' · ' + money(f.total) + '</span></span><span class="st ' + (f.statut === 'payée' ? 'done' : 'route') + '">' + esc(f.statut) + '</span></button>'; }).join('') : '<div class="vide">' + ico('tag') + '<b>Aucune facture</b><span>Après une intervention, touchez « Faire la facture » : le rapport est repris avec les taxes.</span></div>') });
     el.querySelectorAll('[data-f]').forEach(function (b) { b.onclick = function () { viewInvoice(F[+b.dataset.f]); }; });
   }
   function shareDoc(d, kind) {
@@ -724,7 +699,7 @@
   /* ---------- soumissions ---------- */
   function openQuotes() {
     var el = sheet({ title: 'Soumissions', sub: D.quotes.length + ' soumission' + (D.quotes.length > 1 ? 's' : ''),
-      body: (D.quotes.length ? D.quotes.map(function (q, i) { return '<button class="list-i" type="button" data-q="' + i + '"><span class="qi">' + ico('tag') + '</span><span><span class="uid">' + esc(q.no || 'En attente') + '</span><strong>' + esc(q.site) + '</strong><span>' + fmt(q.date) + ' · ' + money(q.total) + '</span></span><span class="st ' + (q.signed ? 'done' : 'route') + '">' + esc(q.statut || (q.signed ? 'acceptée' : 'envoyée')) + '</span></button>'; }).join('') : '<p class="empty">Faites un prix chez le client : choisissez les travaux, les taxes se calculent et le client signe sur l’écran.</p>'),
+      body: (D.quotes.length ? D.quotes.map(function (q, i) { return '<button class="list-i" type="button" data-q="' + i + '"><span class="qi">' + ico('tag') + '</span><span><span class="uid">' + esc(q.no || 'En attente') + '</span><strong>' + esc(q.site) + '</strong><span>' + fmt(q.date) + ' · ' + money(q.total) + '</span></span><span class="st ' + (q.signed ? 'done' : 'route') + '">' + esc(q.statut || (q.signed ? 'acceptée' : 'envoyée')) + '</span></button>'; }).join('') : '<div class="vide">' + ico('tag') + '<b>Aucune soumission</b><span>Faites un prix chez le client : les taxes se calculent et il signe sur l’écran.</span></div>'),
       foot: '<button class="btn btn--block" type="button" id="nq">' + ico('tag') + 'Nouvelle soumission</button>' });
     el.querySelector('#nq').onclick = function () { var n = todayJobs().find(function (j) { return j.statut !== 'done' && !j.blank; }); var u = n ? unitById(n.unit) : D.units[0]; if (u) newQuote(u); };
     el.querySelectorAll('[data-q]').forEach(function (b) { b.onclick = function () { viewQuote(D.quotes[+b.dataset.q]); }; });
