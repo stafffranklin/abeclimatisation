@@ -1,0 +1,7 @@
+# API ABE : seuls index.php et sante.php répondent.
+<FilesMatch "^(lib|push)\.php$">
+  Require all denied
+</FilesMatch>
+<IfModule mod_headers.c>
+  Header always set Cache-Control "no-store"
+</IfModule>
