@@ -9,6 +9,10 @@
 (function () {
   'use strict';
   var SV = {
+    ban: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>',
+    chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
+    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 011-1h10"/></svg>',
     send: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12 2-12 2z"/></svg>',
     mic: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 0 0-7 0v6A3.5 3.5 0 0 0 12 15zm6-3.5a6 6 0 0 1-12 0H4.3a7.7 7.7 0 0 0 6.85 7.64V22h1.7v-2.86a7.7 7.7 0 0 0 6.85-7.64z"/></svg>',
     smile: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.2"/><path d="M8.3 14.2a4.6 4.6 0 0 0 7.4 0"/><circle cx="9" cy="9.8" r=".6" fill="currentColor"/><circle cx="15" cy="9.8" r=".6" fill="currentColor"/></svg>',
@@ -64,7 +68,7 @@
 
   function create(o) {
     var el = o.el, side = o.side, mine = side, other = side === 'tech' ? 'bureau' : 'tech';
-    var msgs = [], pend = [], lastId = 0, readUpto = 0, typing = false, files = [], alive = true, busy = false, lastTypingSent = 0, firstLoad = true, unseen = 0;
+    var msgs = [], pend = [], lastId = 0, modT = 0, readUpto = 0, typing = false, files = [], alive = true, busy = false, lastTypingSent = 0, firstLoad = true, unseen = 0;
     var rec = null;
     el.innerHTML = '<div class="ch"><div class="ch-list" role="log" aria-live="polite"></div><button class="ch-down" type="button" hidden aria-label="Derniers messages">' + SV.down + '<b hidden></b></button>' +
       (o.quick && o.quick.length ? '<div class="ch-quick">' + o.quick.map(function (q) { return '<button type="button">' + esc(q) + '</button>'; }).join('') + '</div>' : '') +
@@ -88,8 +92,10 @@
       else if (m.kind === 'video' && src) { cls = ' med'; body = '<video class="ch-vid" src="' + src + '" controls preload="metadata" playsinline></video>' + (m.text ? '<div class="ch-cap">' + linkify(m.text) + '</div>' : ''); }
       else if (m.kind === 'audio' && src) { cls = ' med'; body = '<div class="ch-aud" data-src="' + esc(src) + '"><button type="button" aria-label="Écouter">' + SV.play + '</button><div class="wv">' + wave(m.id || m.cid) + '</div><small>' + (m.dur ? fmtDur(m.dur) : '0:00') + '</small></div>'; }
       else if (m.kind === 'file' && src) { var e = ext(m.fname, m.ftype); cls = ' med'; body = '<a class="ch-file" href="' + src + '" target="_blank" rel="noopener" download="' + esc(m.fname) + '"><i class="' + e[1] + '">' + e[0] + '</i><span><b>' + esc(m.fname) + '</b><small>' + size(m.fsize || 0) + ' · ouvrir</small></span></a>' + (m.text ? '<div class="ch-cap">' + linkify(m.text) + '</div>' : ''); }
+      else if (m.del) { cls = ' del'; body = '<span class="ch-del">' + SV.ban + (me ? 'Vous avez supprimé ce message' : 'Ce message a été supprimé') + '</span>'; meta = '<span class="ch-meta">' + hhmm(m.t) + '</span>'; }
       else { if (onlyEmoji(m.text)) cls = ' emo'; body = linkify(m.text); }
-      return '<div class="ch-m ' + (me ? 'me' : 'them') + (cont ? ' cont' : '') + (isPend ? ' pend' : '') + (m.fail ? ' fail' : '') + '"' + (isPend ? ' data-cid="' + m.cid + '"' : '') + '>' +
+      if (!isPend && m.id) body += '<button class="ch-mn" type="button" data-mn="' + m.id + '" aria-label="Options du message">' + SV.chev + '</button>';
+      return '<div class="ch-m ' + (me ? 'me' : 'them') + (cont ? ' cont' : '') + (isPend ? ' pend' : '') + (m.fail ? ' fail' : '') + '"' + (isPend ? ' data-cid="' + m.cid + '"' : ' data-id="' + m.id + '"') + '>' +
         (!me && !cont ? '<span class="ch-who">' + esc(m.who) + '</span>' : '') +
         '<div class="ch-b' + cls + '">' + body + meta + '</div>' + (m.fail ? '<button class="ch-retry" type="button" data-retry="' + m.cid + '">Non envoyé · toucher pour réessayer</button>' : '') + '</div>';
     }
@@ -117,10 +123,52 @@
       msgs.sort(function (a, b) { return a.id - b.id; });
       return added;
     }
+    function applyMods(arr) {
+      var n = 0;
+      (arr || []).forEach(function (u) {
+        var k = msgs.findIndex(function (x) { return x.id === u.id; });
+        if (k < 0) return;
+        if (u.hide) msgs.splice(k, 1); else msgs[k] = u;
+        n++;
+      });
+      return n;
+    }
+    /* ---- supprimer : pour moi ou pour tout le monde (comme WhatsApp) ---- */
+    function closeMenu() { var s = document.querySelector('.ch-sheet'); if (s) s.remove(); }
+    function openMenu(id) {
+      var m = msgs.find(function (x) { return x.id === id; }); if (!m) return;
+      closeMenu();
+      if (navigator.vibrate) navigator.vibrate(15);
+      var me = m.sender === mine, prev = m.del ? '' : (m.kind === 'image' ? 'Photo' : m.kind === 'audio' ? 'Message vocal' : m.kind === 'video' ? 'Vidéo' : m.kind === 'file' ? (m.fname || 'Fichier') : m.text);
+      var sh = document.createElement('div'); sh.className = 'ch-sheet';
+      sh.innerHTML = '<div class="ch-sh" role="dialog" aria-modal="true" aria-label="Supprimer le message"><b>Supprimer ce message ?</b>' + (prev ? '<p>« ' + esc(prev.length > 90 ? prev.slice(0, 90) + '…' : prev) + ' »</p>' : '') +
+        (me && !m.del ? '<button type="button" class="red" data-do="tous">' + SV.trash + 'Supprimer pour tout le monde</button>' : '') +
+        '<button type="button" class="red" data-do="moi">' + SV.trash + 'Supprimer pour moi</button>' +
+        (m.text && !m.del ? '<button type="button" data-do="copie">' + SV.copy + 'Copier le texte</button>' : '') +
+        '<button type="button" class="no" data-do="non">Annuler</button></div>';
+      document.body.appendChild(sh);
+      sh.addEventListener('click', function (e) {
+        if (e.target === sh) return closeMenu();
+        var b = e.target.closest('[data-do]'); if (!b) return;
+        var d = b.dataset.do; closeMenu();
+        if (d === 'copie') { try { navigator.clipboard.writeText(m.text); if (o.toast) o.toast('Texte copié'); } catch (er) {} return; }
+        if (d === 'non') return;
+        var k = msgs.indexOf(m), backup = Object.assign({}, m);
+        if (d === 'moi') msgs.splice(k, 1); else { m.del = 1; m.kind = 'deleted'; m.text = ''; m.file = null; }
+        render();
+        o.api('msg_suppr', { id: m.id, mode: d, tech_id: o.tech || undefined }).then(function (j) {
+          if (j && j.ok) { if (o.toast) o.toast(d === 'tous' ? 'Supprimé pour tout le monde' : 'Supprimé pour vous'); return; }
+          if (d === 'moi') msgs.splice(k, 0, backup); else Object.assign(m, backup);
+          render(); if (o.toast) o.toast((j && j.message) || 'Suppression impossible');
+        }).catch(function () { if (d === 'moi') msgs.splice(k, 0, backup); else Object.assign(m, backup); render(); if (o.toast) o.toast('Pas de réseau, réessayez'); });
+      });
+      document.addEventListener('keydown', function k(e) { if (e.key === 'Escape') { closeMenu(); document.removeEventListener('keydown', k); } });
+      var first = sh.querySelector('button'); if (first) first.focus();
+    }
     function load() {
       return o.api('chat', null, q()).then(function (j) {
         if (!j.ok) return;
-        msgs = []; lastId = 0; merge(j.msgs); readUpto = j.read_upto || 0; render(); firstLoad = false;
+        msgs = []; lastId = 0; merge(j.msgs); readUpto = j.read_upto || 0; modT = j.mod_t || 0; render(); firstLoad = false;
         if (o.onRead) o.onRead();
       });
     }
@@ -129,11 +177,13 @@
       if (!el.isConnected) { destroy(); return; }
       if (document.hidden || busy) return;
       busy = true;
-      o.api('ping', null, q('&since=' + lastId + '&open=1')).then(function (j) {
+      o.api('ping', null, q('&since=' + lastId + '&ds=' + modT + '&open=1')).then(function (j) {
         busy = false;
         if (!j || !j.ok) return;
         var wasBottom = nearBottom();
         var added = merge(j.msgs), changed = added || (j.msgs && j.msgs.length) || (j.read_upto || 0) !== readUpto || !!j.typing !== typing;
+        var modded = applyMods(j.mods); modT = j.mod_t || modT;
+        if (modded) changed = true;
         var was = typing;
         readUpto = j.read_upto || readUpto; typing = !!j.typing;
         if (was !== typing && o.onTyping) o.onTyping(typing);
@@ -147,7 +197,7 @@
     var timer = setInterval(poll, 2000);
     function onVis() { if (!document.hidden) poll(); }
     document.addEventListener('visibilitychange', onVis);
-    function destroy() { alive = false; clearInterval(timer); document.removeEventListener('visibilitychange', onVis); if (rec) { try { rec.stop(); } catch (e) {} } }
+    function destroy() { closeMenu(); alive = false; clearInterval(timer); document.removeEventListener('visibilitychange', onVis); if (rec) { try { rec.stop(); } catch (e) {} } }
 
     /* ---- envoi ---- */
     function doSend(p) {
@@ -184,10 +234,22 @@
     downB.onclick = function () { toBottom(true); };
     list.addEventListener('scroll', function () { if (nearBottom()) { downB.hidden = true; unseen = 0; downB.querySelector('b').hidden = true; } });
     list.addEventListener('click', function (e) {
+      var mn = e.target.closest('[data-mn]'); if (mn) { e.preventDefault(); openMenu(+mn.dataset.mn); return; }
+      if (pressed) { pressed = false; e.preventDefault(); return; }
       var im = e.target.closest('[data-lb]'); if (im) { lightbox(im.dataset.lb, im.dataset.n); return; }
       var r = e.target.closest('[data-retry]'); if (r) { var p = pend.find(function (x) { return x.cid === r.dataset.retry; }); if (p) doSend(p); return; }
       var ab = e.target.closest('.ch-aud button, .ch-aud .wv'); if (ab) playAudio(ab.closest('.ch-aud'), e);
     });
+
+    var pressT = null, pressed = false, pressXY = null;
+    list.addEventListener('contextmenu', function (e) { var b = e.target.closest('.ch-m[data-id]'); if (!b || e.target.closest('a[href]:not(.ch-file)')) return; e.preventDefault(); openMenu(+b.dataset.id); });
+    list.addEventListener('touchstart', function (e) {
+      var b = e.target.closest('.ch-m[data-id]'); if (!b) return;
+      pressed = false; pressXY = [e.touches[0].clientX, e.touches[0].clientY];
+      pressT = setTimeout(function () { pressed = true; b.classList.add('held'); setTimeout(function () { b.classList.remove('held'); }, 250); openMenu(+b.dataset.id); }, 480);
+    }, { passive: true });
+    list.addEventListener('touchmove', function (e) { if (pressT && pressXY && (Math.abs(e.touches[0].clientX - pressXY[0]) > 8 || Math.abs(e.touches[0].clientY - pressXY[1]) > 8)) { clearTimeout(pressT); pressT = null; } }, { passive: true });
+    list.addEventListener('touchend', function () { clearTimeout(pressT); pressT = null; });
 
     /* ---- lecture des messages vocaux ---- */
     var player = null, playing = null;

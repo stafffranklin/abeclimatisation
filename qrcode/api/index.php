@@ -144,7 +144,7 @@ try {
                 'u' => $uf ? ['type' => $uf['type'], 'marque' => $uf['marque'], 'photo' => $uf['photo'], 'status' => $uf['status'], 'statusLabel' => $uf['statusLabel']] : null];
         }, $jobs);
         $units = array_map(function ($u) { $f = unit_full($u); unset($f['hist'], $f['client']); return $f; }, all('SELECT * FROM units ORDER BY id'));
-        $msgs = array_map('message_out', all('SELECT * FROM messages WHERE tech_id=? ORDER BY id DESC LIMIT 100', [$uid]));
+        $msgs = array_map('message_out', all('SELECT * FROM messages WHERE tech_id=? AND hid_tech=0 ORDER BY id DESC LIMIT 100', [$uid]));
         $inv = array_map(fn($x) => invoice_out($x), all('SELECT * FROM invoices WHERE tech_id=? AND created>? ORDER BY id DESC LIMIT 30', [$uid, now_ms() - 60 * 86400e3]));
         $notifs = all('SELECT id, ico, title, text, go, t, lu FROM notifs WHERE user_id=? ORDER BY id DESC LIMIT 30', [$uid]);
         $stock = all("SELECT c.id, c.nom, c.unite, c.minimum, c.prix, COALESCE(s.qty,0) AS qty FROM catalog c LEFT JOIN stock s ON s.part_id=c.id AND s.tech_id=? WHERE c.sorte='piece' AND c.actif=1 ORDER BY c.id", [$uid]);
@@ -268,7 +268,12 @@ try {
         else $res['typing'] = (int)val("SELECT t FROM typing WHERE tech_id=? AND side='bureau'", [$tech]) > $lim;
         if ($tech && isset($_GET['since'])) {
             if ($I('open')) q($admin ? "UPDATE messages SET read_office=1 WHERE tech_id=? AND sender='tech' AND read_office=0" : "UPDATE messages SET read_tech=1 WHERE tech_id=? AND sender='bureau' AND read_tech=0", [$tech]);
-            $res['msgs'] = array_map('message_out', all('SELECT * FROM messages WHERE tech_id=? AND id>? ORDER BY id LIMIT 100', [$tech, (int)$_GET['since']]));
+            $hid = $admin ? 'hid_office' : 'hid_tech';
+            $res['msgs'] = array_map('message_out', all("SELECT * FROM messages WHERE tech_id=? AND id>? AND $hid=0 ORDER BY id LIMIT 100", [$tech, (int)$_GET['since']]));
+            // messages supprimés ou masqués depuis le dernier passage
+            $ds = (int)($_GET['ds'] ?? 0);
+            $res['mods'] = array_map(function ($m) use ($hid) { return $m[$hid] ? ['id' => (int)$m['id'], 'hide' => 1] : message_out($m); }, all('SELECT * FROM messages WHERE tech_id=? AND mod_t>? ORDER BY mod_t LIMIT 200', [$tech, $ds]));
+            $res['mod_t'] = max($ds, (int)val('SELECT MAX(mod_t) FROM messages WHERE tech_id=?', [$tech]));
             $res['read_upto'] = (int)val($admin ? "SELECT MAX(id) FROM messages WHERE tech_id=? AND sender='bureau' AND read_tech=1" : "SELECT MAX(id) FROM messages WHERE tech_id=? AND sender='tech' AND read_office=1", [$tech]);
             $res['typing'] = (int)val('SELECT t FROM typing WHERE tech_id=? AND side=?', [$tech, $admin ? 'tech' : 'bureau']) > now_ms() - 5000;
             if ($I('open')) $res['rev'] = (int)setting('rev');
@@ -281,8 +286,32 @@ try {
         $admin = $me['role'] === 'admin';
         $tech = $admin ? ($I('tech') ?: $I('tech_id')) : (int)$me['id'];
         q($admin ? "UPDATE messages SET read_office=1 WHERE tech_id=? AND sender='tech' AND read_office=0" : "UPDATE messages SET read_tech=1 WHERE tech_id=? AND sender='bureau' AND read_tech=0", [$tech]);
-        $msgs = array_reverse(array_map('message_out', all('SELECT * FROM messages WHERE tech_id=? ORDER BY id DESC LIMIT 150', [$tech])));
-        out(['ok' => true, 'msgs' => $msgs, 'read_upto' => (int)val($admin ? "SELECT MAX(id) FROM messages WHERE tech_id=? AND sender='bureau' AND read_tech=1" : "SELECT MAX(id) FROM messages WHERE tech_id=? AND sender='tech' AND read_office=1", [$tech]), 'rev' => (int)setting('rev')]);
+        $hid = $admin ? 'hid_office' : 'hid_tech';
+        $msgs = array_reverse(array_map('message_out', all("SELECT * FROM messages WHERE tech_id=? AND $hid=0 ORDER BY id DESC LIMIT 150", [$tech])));
+        out(['ok' => true, 'msgs' => $msgs, 'mod_t' => (int)val('SELECT MAX(mod_t) FROM messages WHERE tech_id=?', [$tech]), 'read_upto' => (int)val($admin ? "SELECT MAX(id) FROM messages WHERE tech_id=? AND sender='bureau' AND read_tech=1" : "SELECT MAX(id) FROM messages WHERE tech_id=? AND sender='tech' AND read_office=1", [$tech]), 'rev' => (int)setting('rev')]);
+
+    case 'msg_suppr':
+        $me = auth();
+        $admin = $me['role'] === 'admin';
+        $m = one('SELECT * FROM messages WHERE id=?', [$I('id')]);
+        if (!$m || (!$admin && (int)$m['tech_id'] !== (int)$me['id'])) fail('Message introuvable.');
+        $side = $admin ? 'bureau' : 'tech';
+        if (($IN['mode'] ?? '') === 'tous') {
+            if ($m['sender'] !== $side) fail('Vous pouvez supprimer pour tout le monde seulement vos propres messages.');
+            if (!$m['del_all']) {
+                $prev = msg_preview($m);
+                q("UPDATE messages SET del_all=1, text='', file=NULL, fname=NULL, ftype=NULL, fsize=0, read_tech=1, read_office=1, mod_t=? WHERE id=?", [now_ms(), $m['id']]);
+                if ($m['file'] && !val('SELECT COUNT(*) FROM messages WHERE file=?', [$m['file']])) @unlink(priv_dir() . '/media/' . basename($m['file']));
+                // l'aperçu dans la cloche ne doit plus montrer le message
+                q("UPDATE notifs SET text='Ce message a été supprimé' WHERE text=? AND go IN ('messages','msgs') AND t BETWEEN ? AND ?", [mb_substr($prev, 0, 300), (int)$m['t'] - 2000, (int)$m['t'] + 60000]);
+                audit($me['id'], 'message supprimé pour tous', '#' . $m['id']);
+            }
+        } else {
+            q('UPDATE messages SET ' . ($admin ? 'hid_office' : 'hid_tech') . '=1, mod_t=? WHERE id=?', [now_ms(), $m['id']]);
+            if ($admin && $m['sender'] === 'tech') q('UPDATE messages SET read_office=1 WHERE id=?', [$m['id']]);
+            if (!$admin && $m['sender'] === 'bureau') q('UPDATE messages SET read_tech=1 WHERE id=?', [$m['id']]);
+        }
+        out(['ok' => true]);
 
     case 'ecrit':
         $me = auth();

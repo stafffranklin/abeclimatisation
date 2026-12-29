@@ -108,3 +108,27 @@
 .dots3 i:nth-child(2){animation-delay:.15s}.dots3 i:nth-child(3){animation-delay:.3s}
 @keyframes dt3{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-2px)}}
 @media (prefers-reduced-motion:reduce){.dots3 i{animation:none;opacity:.8}}
+/* supprimer un message */
+.ch-b{position:relative}
+@media (pointer:coarse){.ch-m[data-id] .ch-b{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}}
+.ch-m.held .ch-b{transform:scale(.97);transition:transform .15s}
+.ch-mn{position:absolute;z-index:2;top:4px;right:4px;width:24px;height:24px;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;opacity:0;transition:opacity .15s;background:rgba(255,255,255,.92);color:#41506a;box-shadow:0 1px 3px rgba(12,29,54,.18);padding:0}
+.ch-mn svg{width:15px;height:15px}
+.ch-m .ch-b:hover .ch-mn,.ch-mn:focus-visible{opacity:1}
+@media (pointer:coarse){.ch-mn{display:none}}
+.ch-b.del{background:transparent!important;border:1px dashed #c9d1dd;color:#7b879a!important;box-shadow:none}
+.ch-del{display:inline-flex;align-items:center;gap:7px;font-style:italic;font-size:14px}
+.ch-del svg{width:15px;height:15px;flex:none}
+.ch-m.me .ch-b.del .ch-meta{color:#8a96a8}
+.ch-sheet{position:fixed;inset:0;z-index:9999;background:rgba(10,22,42,.45);display:flex;align-items:flex-end;justify-content:center;animation:chf .15s ease-out}
+.ch-sh{background:#fff;width:100%;max-width:420px;border-radius:20px 20px 0 0;padding:20px 16px calc(14px + env(safe-area-inset-bottom));display:grid;gap:8px;animation:chu .2s cubic-bezier(.2,.8,.2,1)}
+@media (min-width:700px){.ch-sheet{align-items:center}.ch-sh{border-radius:18px;padding:20px 16px 14px}}
+.ch-sh>b{font-family:'Barlow Condensed',sans-serif;font-size:22px;color:#0c1d36;padding:0 4px}
+.ch-sh>p{margin:0 4px 6px;font-size:14px;color:#5b6880;overflow-wrap:anywhere}
+.ch-sh button{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;border:0;border-radius:14px;background:#f2f5f9;font:600 15.5px Barlow,sans-serif;color:#0c1d36;padding:0 16px;cursor:pointer;text-align:left}
+.ch-sh button svg{width:20px;height:20px;flex:none}
+.ch-sh button.red{color:#c62828}
+.ch-sh button.no{justify-content:center;background:none;color:#5b6880;margin-top:2px}
+.ch-sh button:hover{background:#e7ecf3}.ch-sh button.no:hover{background:#f2f5f9}
+@keyframes chf{from{opacity:0}}@keyframes chu{from{transform:translateY(30px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.ch-sheet,.ch-sh{animation:none}}

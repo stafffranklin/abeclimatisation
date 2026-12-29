@@ -71,7 +71,7 @@ function audit(?int $uid, string $action, string $detail = ''): void {
 /* ---------- schéma ---------- */
 function schema(PDO $pdo): void {
     $v = (int)($pdo->query("SELECT name FROM sqlite_master WHERE type='table' AND name='settings'")->fetchColumn() ? $pdo->query("SELECT v FROM settings WHERE k='schema'")->fetchColumn() : 0);
-    if ($v >= 3) return;
+    if ($v >= 4) return;
     if ($v < 1) {
     $pdo->exec(<<<SQL
 CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT);
@@ -102,7 +102,15 @@ SQL);
     seed();
     }
     if ($v < 2) migrate_v2($pdo);
-    migrate_v3($pdo);
+    if ($v < 3) migrate_v3($pdo);
+    migrate_v4($pdo);
+}
+/* v4 : messages supprimés pour tous ou masqués pour soi. */
+function migrate_v4(PDO $pdo): void {
+    $cols = array_column($pdo->query('PRAGMA table_info(messages)')->fetchAll(PDO::FETCH_ASSOC), 'name');
+    foreach (['del_all', 'hid_tech', 'hid_office', 'mod_t'] as $c) if (!in_array($c, $cols, true)) $pdo->exec("ALTER TABLE messages ADD COLUMN $c INTEGER NOT NULL DEFAULT 0");
+    $pdo->exec('CREATE INDEX IF NOT EXISTS messages_mod ON messages(tech_id, mod_t)');
+    $pdo->exec("INSERT INTO settings(k,v) VALUES('schema','4') ON CONFLICT(k) DO UPDATE SET v='4'");
 }
 /* v3 : réglages de l'entreprise, journal des textos et courriels. */
 const CO_DEFAULTS = ['co_nom' => 'ABE Climatisation Inc.', 'co_adresse' => '6199 boulevard Métropolitain Est, Saint-Léonard (Québec) H1P 1X7', 'co_tel' => '438 938-8530',
@@ -203,6 +211,8 @@ function save_file(string $dataUrl): ?array {
     return [$id, $mime, strlen($bin)];
 }
 function message_out(array $m): array {
+    if (!empty($m['del_all'])) return ['id' => (int)$m['id'], 'sender' => $m['sender'], 'who' => $m['who'], 'text' => '', 't' => (int)$m['t'], 'kind' => 'deleted', 'del' => 1, 'file' => null,
+        'read_tech' => 1, 'read_office' => 1, 'cid' => $m['cid'], 'tech_id' => (int)$m['tech_id']];
     return ['id' => (int)$m['id'], 'sender' => $m['sender'], 'who' => $m['who'], 'text' => $m['text'], 't' => (int)$m['t'], 'kind' => $m['kind'] ?: 'text',
         'file' => $m['file'] ? '/qrcode/api/?a=fichier&id=' . $m['file'] : null, 'fname' => $m['fname'], 'ftype' => $m['ftype'], 'fsize' => (int)$m['fsize'],
         'read_tech' => (int)$m['read_tech'], 'read_office' => (int)$m['read_office'], 'cid' => $m['cid'], 'tech_id' => (int)$m['tech_id']];
