@@ -1,8 +1,8 @@
 /* ABE Technicien : garde l'application disponible sans réseau (sous-sols, toits). */
-const CACHE = 'abe-tech-v1';
+const CACHE = 'abe-tech-v2';
 const SHELL = [
-  '/qrcode/app/', '/qrcode/app/app.js?v=1', '/qrcode/app/app.css?v=1',
-  '/qrcode/assets/qr.css?v=3', '/qrcode/assets/qr-data.js?v=2', '/qrcode/assets/qr-ui.js?v=2',
+  '/qrcode/app/', '/qrcode/app/app.js?v=2', '/qrcode/app/app.css?v=2',
+  '/qrcode/assets/qr.css?v=4', '/qrcode/assets/qr-data.js?v=2', '/qrcode/assets/qr-ui.js?v=2',
   '/qrcode/assets/icons.svg', '/qrcode/assets/vendor/jsQR.min.js',
   '/assets/img/logo/abe-logo.png', '/assets/img/logo/icon-192.png',
   '/assets/fonts/barlow-condensed-latin-700-normal.woff2', '/assets/fonts/barlow-condensed-latin-800-normal.woff2',

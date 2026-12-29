@@ -6,7 +6,7 @@
 <title>Tableau de bord · Carnet QR · ABE Climatisation</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/assets/img/logo/favicon.svg?v=2" type="image/svg+xml">
-<link rel="stylesheet" href="/qrcode/assets/qr.css?v=3">
+<link rel="stylesheet" href="/qrcode/assets/qr.css?v=4">
 </head>
 <body class="dash">
 <div class="d-app">
@@ -16,6 +16,8 @@
     <a href="#appareils"><svg class="ico"><use href="/qrcode/assets/icons.svg#i-list"/></svg>Appareils</a>
     <a href="#rappels"><svg class="ico"><use href="/qrcode/assets/icons.svg#i-bell"/></svg>Rappels<span class="n" id="n-rem"></span></a>
     <a href="#demandes"><svg class="ico"><use href="/qrcode/assets/icons.svg#i-inbox"/></svg>Demandes<span class="n" id="n-req"></span></a>
+    <a href="#equipe"><svg class="ico"><use href="/qrcode/assets/icons.svg#i-user"/></svg>Équipe<span class="n" id="n-msg"></span></a>
+    <a href="#soumissions"><svg class="ico"><use href="/qrcode/assets/icons.svg#i-doc"/></svg>Soumissions</a>
     <a href="/qrcode/etiquettes/"><svg class="ico"><use href="/qrcode/assets/icons.svg#i-tag"/></svg>Étiquettes</a>
     <a href="/qrcode/app/"><svg class="ico"><use href="/qrcode/assets/icons.svg#i-scan"/></svg>Application technicien</a>
     <span class="sp"></span>
@@ -45,8 +47,26 @@
               <select id="fs" aria-label="Filtrer par état"><option value="">Tous les états</option><option value="late">En retard</option><option value="soon">À prévoir</option><option value="ok">À jour</option></select></div></div>
           <div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Étiquette</th><th>Client</th><th class="hide-m">Appareil</th><th>Prochain entretien</th><th class="hide-m">Scans</th></tr></thead><tbody id="rows"></tbody></table></div>
         </section>
+        <section class="panel" id="soumissions">
+          <div class="panel-h"><h2><svg class="ico"><use href="/qrcode/assets/icons.svg#i-doc"/></svg>Soumissions faites sur place</h2><p>Préparées par les techniciens chez le client, taxes calculées, signées sur l’écran.</p></div>
+          <div id="quotes"></div>
+        </section>
+        <section class="panel" id="stock">
+          <div class="panel-h"><h2><svg class="ico"><use href="/qrcode/assets/icons.svg#i-box"/></svg>Stock des camions</h2><p>Pièces sous le minimum, retirées automatiquement à chaque intervention.</p></div>
+          <div id="stk"></div>
+        </section>
       </div>
       <div>
+        <section class="panel" id="equipe">
+          <div class="panel-h"><h2><svg class="ico"><use href="/qrcode/assets/icons.svg#i-user"/></svg>Équipe sur le terrain</h2><p>Mis à jour par l’application ABE Technicien de chaque technicien.</p></div>
+          <div id="team"></div>
+        </section>
+        <section class="panel" id="messages">
+          <div class="panel-h"><h2><svg class="ico"><use href="/qrcode/assets/icons.svg#i-inbox"/></svg>Messages des techniciens</h2>
+            <select id="mt" aria-label="Technicien"><option value="jb">Jonathan B.</option><option value="kl">Kevin L.</option><option value="sm">Samuel M.</option></select></div>
+          <div class="dchat" id="dchat"></div>
+          <form class="dcmp" id="dcmp"><input id="dtext" placeholder="Répondre au technicien…" autocomplete="off"><button class="btn" type="submit" style="min-height:40px;font-size:15px">Envoyer</button></form>
+        </section>
         <section class="panel" id="rappels">
           <div class="panel-h"><h2><svg class="ico"><use href="/qrcode/assets/icons.svg#i-bell"/></svg>Rappels d’entretien</h2><p>Clients dont l’entretien est dû dans les 45 prochains jours ou en retard.</p></div>
           <div class="rem-list" id="rem"></div>
@@ -58,11 +78,13 @@
           <div class="panel-h"><h2><svg class="ico"><use href="/qrcode/assets/icons.svg#i-inbox"/></svg>Demandes reçues par QR</h2><p>Envoyées par les clients depuis l’étiquette, avec la fiche de l’appareil jointe.</p></div>
           <div id="reqs"></div>
         </section>
+
       </div>
     </div>
   </main>
 </div>
 
+<div class="d-login" id="dlog" hidden></div>
 <div class="drawer" id="drawer" aria-hidden="true"><div class="drawer-in" role="dialog" aria-modal="true" aria-label="Fiche de l’appareil" id="dw"></div></div>
 
 <script src="/qrcode/assets/qr-data.js?v=2"></script>
@@ -190,7 +212,95 @@
   var links = document.querySelectorAll('.d-nav a[href^="#"]');
   links.forEach(function (a) { a.addEventListener('click', function () { links.forEach(function (x) { x.classList.remove('on'); }); a.classList.add('on'); }); });
 
-  render();
+
+  /* ---------- lien avec l'application des techniciens ---------- */
+  var AKEY = 'abe-app-v1';
+  function A() { try { return JSON.parse(localStorage.getItem(AKEY)) || {}; } catch (e) { return {}; } }
+  function saveA(a) { try { localStorage.setItem(AKEY, JSON.stringify(a)); } catch (e) {} }
+  var NOW = Date.now();
+  var SEED_MSGS = [{ id: 'm1', from: 'bureau', tech: 'jb', who: 'André', text: 'Bon matin Jonathan. Le dépanneur de 10 h 30 préfère qu’on appelle avant d’arriver.', t: NOW - 3 * 3600e3 },
+    { id: 'm2', from: 'tech', tech: 'jb', who: 'Jonathan B.', text: 'Parfait, je l’appelle en partant.', t: NOW - 2.9 * 3600e3 },
+    { id: 'm3', from: 'bureau', tech: 'jb', who: 'André', text: 'Ajout à 15 h 30 : installation chez Nguyen à Anjou. L’étiquette ABE-0601 est dans le coffre.', t: NOW - 50 * 60e3 },
+    { id: 'k1', from: 'tech', tech: 'kl', who: 'Kevin L.', text: 'Chez Nadia, serpentins très gras. Je recommande l’entretien aux 6 mois.', t: NOW - 70 * 60e3, seen: false }];
+  var JOBS_JB = [['8 h 30', 'ABE-0418', 'Résidence Pelletier'], ['10 h 30', 'ABE-0416', 'Dépanneur Côté'], ['13 h 30', 'ABE-0413', 'Résidence Gagnon'], ['15 h 30', 'ABE-0601', 'Résidence Nguyen']];
+  function allMsgs() { var a = A(), m = {}; SEED_MSGS.concat(a.msgs || []).forEach(function (x) { m[x.id] = Object.assign({}, m[x.id] || {}, x); }); return Object.keys(m).map(function (k) { return m[k]; }).sort(function (x, y) { return x.t - y.t; }); }
+  function hm(t) { var d = new Date(t); return String(d.getHours()).padStart(2, '0') + ' h ' + String(d.getMinutes()).padStart(2, '0'); }
+  function money(n) { return n.toLocaleString('fr-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' $'; }
+
+  function renderTeam() {
+    var a = A(), jobs = a.jobs || {}, ids = ['J1', 'J2', 'J3', 'J4'];
+    var done = ids.filter(function (i) { return jobs[i] === 'done'; }).length, cur = ids.findIndex(function (i) { return jobs[i] !== 'done'; });
+    var st = cur < 0 ? ['done', 'Journée terminée'] : ({ todo: ['todo', 'Prochain : ' + JOBS_JB[cur][0]], route: ['route', 'En route'], site: ['site', 'Sur place'] }[jobs[ids[cur]] || 'todo']);
+    var where = cur < 0 ? 'Tous les rapports reçus' : JOBS_JB[cur][2] + ' · ' + JOBS_JB[cur][1];
+    var ck = (a.clock || {})[Q.today];
+    var rows = [['J', 'Jonathan B.', 'Camion 1', st, where, done + ' sur 4', ck && ck.in ? 'Pointé à ' + ck.in : 'Pas encore pointé'],
+      ['K', 'Kevin L.', 'Camion 2', ['site', 'Sur place'], 'Restaurant Chez Nadia · ABE-0423', '2 sur 3', 'Pointé à 07:42'],
+      ['S', 'Samuel M.', 'Camion 3', ['route', 'En route'], 'Triplex Bouchard · ABE-0415', '1 sur 3', 'Pointé à 07:55']];
+    document.getElementById('team').innerHTML = rows.map(function (r) {
+      return '<div class="tm"><i>' + r[0] + '</i><div><strong>' + r[1] + ' <small>' + r[2] + '</small></strong><span>' + esc(r[4]) + '</span><span class="s">' + r[6] + ' · ' + r[5] + ' visites</span></div><span class="st2 ' + r[3][0] + '">' + r[3][1] + '</span></div>';
+    }).join('');
+  }
+  function renderChat() {
+    var t = document.getElementById('mt').value, M = allMsgs().filter(function (m) { return m.tech === t; });
+    var box = document.getElementById('dchat');
+    box.innerHTML = M.length ? M.map(function (m) { return '<div class="dm ' + (m.from === 'bureau' ? 'me' : 'them') + '">' + (m.from !== 'bureau' ? '<small>' + esc(m.who) + '</small>' : '') + esc(m.text) + '<time>' + hm(m.t) + '</time></div>'; }).join('') : '<p class="emp">Aucun message.</p>';
+    box.scrollTop = box.scrollHeight;
+    var unseen = allMsgs().filter(function (m) { return m.from === 'tech' && !m.seenByOffice; }).length;
+    document.getElementById('n-msg').textContent = unseen || '';
+  }
+  document.getElementById('mt').addEventListener('change', renderChat);
+  document.getElementById('dcmp').addEventListener('submit', function (e) {
+    e.preventDefault(); var v = document.getElementById('dtext').value.trim(); if (!v) return;
+    var a = A(); a.msgs = allMsgs(); a.msgs.forEach(function (m) { m.seenByOffice = true; });
+    a.msgs.push({ id: 'm' + Date.now(), from: 'bureau', tech: document.getElementById('mt').value, who: 'André', text: v, t: Date.now(), unread: true });
+    saveA(a); document.getElementById('dtext').value = ''; renderChat(); Q.toast('Message envoyé dans l’application du technicien');
+  });
+  function renderQuotes() {
+    var a = A(), Lq = (a.quotes || []).concat([{ no: 'SOU-' + Q.at(-1).replace(/-/g, '').slice(2) + '-01', date: Q.at(-1), site: 'Restaurant Chez Nadia', unit: 'ABE-0423', tech: 'Kevin L.', total: 175 * 1.14975, signed: true, lines: [['Contrat d’entretien annuel', 1, 175]] }]);
+    document.getElementById('quotes').innerHTML = Lq.map(function (q) {
+      return '<div class="req"><div class="top"><strong>' + esc(q.site) + ' · ' + money(q.total) + '</strong><span class="pill pill--' + (q.signed ? 'done' : 'new') + '">' + (q.signed ? 'Signée' : 'À relancer') + '</span></div><p>' + q.lines.map(function (l) { return l[1] + ' × ' + esc(l[0]); }).join(', ') + '</p><div class="meta"><span>' + q.no + '</span><span>' + Q.fmtShort(q.date) + '</span><span>' + esc(q.tech) + '</span><a href="#" data-u="' + q.unit + '">' + q.unit + '</a></div></div>';
+    }).join('');
+  }
+  var PMIN = { 'Filtre 16×25×1': 3, 'Condensateur de démarrage': 2, 'Contacteur': 2, 'Sonde de température': 1, 'Télécommande': 1, 'Réfrigérant R-410A': 5, 'Réfrigérant R-32': 5, 'Pompe de condensat': 1, 'Tuyau de drain': 15 };
+  function renderStock() {
+    var a = A(), st = a.stock || { 'Filtre 16×25×1': 2 }, rows = [];
+    Object.keys(PMIN).forEach(function (p) { if (st[p] != null && st[p] < PMIN[p]) rows.push(['Camion 1 · Jonathan', p, st[p], PMIN[p]]); });
+    rows.push(['Camion 2 · Kevin', 'Réfrigérant R-410A', 4, 5]);
+    document.getElementById('stk').innerHTML = rows.map(function (r) { return '<div class="rem" style="cursor:default"><span class="pill pill--soon">' + r[2] + '</span><span><strong>' + esc(r[1]) + '</strong><span>' + r[0] + ' · minimum ' + r[3] + '</span></span><span></span></div>'; }).join('') || '<p class="emp">Tout est en stock.</p>';
+  }
+  function renderLinks() { renderTeam(); renderChat(); renderQuotes(); renderStock(); }
+  window.addEventListener('storage', function (e) { if (e.key === AKEY || e.key === null) { renderLinks(); render(); } });
+  setInterval(renderTeam, 30000);
+
+  /* ---------- connexion du bureau ---------- */
+  function login(cb) {
+    try { if (sessionStorage.getItem('abe-dash') === 'ok') return cb(); } catch (e) {}
+    var L = document.getElementById('dlog'), pin = '', msg = '', tries = 0;
+    L.hidden = false;
+    function draw(err) {
+      L.innerHTML = '<div class="dl-in"><div class="logo"><img src="/assets/img/logo/abe-logo.png" alt="ABE Climatisation Inc."></div><h1>Tableau de bord</h1><p>André · Direction</p>' +
+        '<div class="dots' + (err ? ' err' : '') + '">' + [0, 1, 2, 3].map(function (i) { return '<i class="' + (i < pin.length ? 'on' : '') + '"></i>'; }).join('') + '</div>' +
+        '<p class="lm' + (msg ? ' on' : '') + '">' + (msg || 'Entrez votre NIP') + '</p>' +
+        '<div class="pad">' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return '<button type="button" data-n="' + n + '">' + n + '</button>'; }).join('') + '<button type="button" class="ghost" data-codes>Code</button><button type="button" data-n="0">0</button><button type="button" class="ghost" data-del>Effacer</button></div>' +
+        '<p class="hint">Démonstration · données fictives · Conçu par TagVolt Agency</p></div>';
+    }
+    draw();
+    function key(k) {
+      if (k === 'del') pin = pin.slice(0, -1);
+      else if (k === 'codes') msg = 'Code de démonstration : 0000';
+      else if (pin.length < 4) { pin += k; msg = ''; }
+      draw();
+      if (pin.length === 4) {
+        if (pin === '0000') { try { sessionStorage.setItem('abe-dash', 'ok'); } catch (e) {} L.classList.add('out'); setTimeout(function () { L.hidden = true; }, 300); cb(); }
+        else { tries++; pin = ''; msg = tries >= 5 ? 'Trop d’essais, rechargez la page dans un moment' : 'NIP incorrect'; draw(true); }
+      }
+    }
+    L.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; key(b.hasAttribute('data-del') ? 'del' : b.hasAttribute('data-codes') ? 'codes' : b.dataset.n); });
+    document.addEventListener('keydown', function kd(e) { if (L.hidden) return document.removeEventListener('keydown', kd); if (/^\d$/.test(e.key)) key(e.key); if (e.key === 'Backspace') key('del'); });
+  }
+
+  login(function () {});
+  render(); renderLinks();
   if (location.hash === '#demandes') setTimeout(function () { document.getElementById('demandes').scrollIntoView({ behavior: 'smooth' }); }, 300);
 })();
 </script>
