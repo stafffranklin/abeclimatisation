@@ -96,13 +96,13 @@
   var NAV = [['Aujourd’hui', null], ['aujourdhui', 'home', 'Vue du jour'], ['planning', 'cal', 'Planification'], ['messages', 'inbox', 'Messages'],
     ['Clients', null], ['clients', 'user', 'Clients'], ['entretiens', 'snow', 'Entretiens et rappels'], ['demandes', 'bell', 'Demandes par QR'],
     ['Argent', null], ['rapports', 'doc', 'Rapports reçus'], ['factures', 'tag', 'Factures'], ['soumissions', 'list', 'Soumissions'],
-    ['Réglages', null], ['equipe', 'wrench', 'Équipe et comptes'], ['prix', 'box', 'Prix et stock']];
+    ['Réglages', null], ['equipe', 'wrench', 'Équipe et comptes'], ['prix', 'box', 'Prix et stock'], ['etiquettes', 'tag', 'Étiquettes QR'], ['reglages', 'key', 'Entreprise et réglages']];
   function shell() {
     root.innerHTML = '<div class="bu-mbar"><button type="button" id="mb" aria-label="Menu">' + ico('list') + '</button><img src="/assets/img/logo/abe-logo.png" alt="ABE"><b id="bu-title">Bureau</b><button type="button" id="mn" aria-label="Messages">' + ico('bell') + '<span class="n" hidden></span></button></div>' +
       '<div class="bu-app"><aside class="bu-side" id="side"><a class="logo" href="/qrcode/bureau/"><img src="/assets/img/logo/abe-logo.png" alt="ABE Climatisation Inc."></a><nav>' +
       NAV.map(function (n) { return n[1] === null ? '<small>' + n[0] + '</small>' : '<a href="#' + n[0] + '" data-v="' + n[0] + '">' + ico(n[1]) + n[2] + '<span class="n" id="n-' + n[0] + '"></span></a>'; }).join('') +
       '</nav><span class="sp"></span><div class="foot"><div class="me"><i>' + esc(D.me.prenom[0]) + '</i><div>' + esc(D.me.prenom) + '<small>ABE Climatisation</small></div></div>' +
-      '<button type="button" id="pushb">' + ico('bell') + 'Notifications sur cet appareil</button><a href="/qrcode/etiquettes/" target="_blank">' + ico('print') + 'Imprimer des étiquettes</a><a href="/qrcode/app/" target="_blank">' + ico('scan') + 'Application technicien</a>' +
+      '<button type="button" id="pushb">' + ico('bell') + 'Notifications sur cet appareil</button><a href="/qrcode/confidentialite/" target="_blank">' + ico('shield') + 'Confidentialité</a><a href="/qrcode/app/" target="_blank">' + ico('scan') + 'Application technicien</a>' +
       (D.demo ? '<button type="button" id="rst">' + ico('refresh') + 'Remettre la démo à zéro</button>' : '') + '<button type="button" id="lo">' + ico('logout') + 'Se déconnecter</button>' +
       '<p class="credit">Site conçu par <a href="https://tagvolt.com" target="_blank" rel="noopener">TagVolt Agency</a></p></div></aside><main class="bu-main" id="main"></main></div>';
     var side = document.getElementById('side');
@@ -173,7 +173,7 @@
       if (first) { shell(); go((location.hash || '#aujourdhui').slice(1)); syncPush(); }
       else if (silent) {
         var typing = document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
-        if (!document.querySelector('.dw') && !typing && view !== 'planning' && view !== 'messages') go(view, true); else badges();
+        if (!document.querySelector('.dw') && !typing && ['planning', 'messages', 'reglages', 'etiquettes'].indexOf(view) < 0) go(view, true); else badges();
         if (view === 'messages') msgList();
       } else go(view, true);
     });
@@ -462,13 +462,13 @@
     function body() {
       var t = tot();
       return '<div class="inv"><div class="inv-h"><img src="/assets/img/logo/abe-logo.png" alt="ABE Climatisation"><div class="r"><b>Facture</b>' + esc(f.no) + '<br>Date : ' + fmt(f.date) + '<br>Échéance : ' + fmt(f.echeance) + '</div></div><div class="inv-b">' +
-        '<div class="inv-to"><div><span>Facturé à</span><b>' + esc(c.nom || '') + '</b><br>' + esc(c.rue || '') + (c.quartier ? '<br>' + esc(c.quartier) : '') + (c.tel ? '<br>' + esc(c.tel) : '') + '</div><div><span>Émise par</span><b>ABE Climatisation Inc.</b><br>6199 boulevard Métropolitain Est<br>Saint-Léonard (Québec)<br>438 938-8530 · RBQ 5747-7218-01</div></div>' +
+        '<div class="inv-to"><div><span>Facturé à</span><b>' + esc(c.nom || '') + '</b><br>' + esc(c.rue || '') + (c.quartier ? '<br>' + esc(c.quartier) : '') + (c.tel ? '<br>' + esc(c.tel) : '') + '</div><div><span>Émise par</span>' + coBlock() + '</div></div>' +
         '<table><thead><tr><th>Description</th><th class="num">Qté</th><th class="num">Prix</th><th class="num">Montant</th>' + (edit ? '<th></th>' : '') + '</tr></thead><tbody>' +
         lines.map(function (l, i) { return edit ? '<tr><td><input data-l="' + i + '" data-k="0" value="' + esc(l[0]) + '"></td><td class="num"><input class="q" type="number" step="0.5" min="0" data-l="' + i + '" data-k="1" value="' + l[1] + '"></td><td class="num"><input class="p" type="number" step="0.01" min="0" data-l="' + i + '" data-k="2" value="' + l[2] + '"></td><td class="num">' + money(l[1] * l[2]) + '</td><td><button class="rm" type="button" data-rm="' + i + '" aria-label="Retirer">×</button></td></tr>' : '<tr><td>' + esc(l[0]) + '</td><td class="num">' + String(l[1]).replace('.', ',') + '</td><td class="num">' + money(l[2]) + '</td><td class="num">' + money(l[1] * l[2]) + '</td></tr>'; }).join('') +
         '</tbody><tfoot><tr><td colspan="3" class="num">Sous-total</td><td class="num">' + money(t.s) + '</td></tr><tr><td colspan="3" class="num">TPS 5 %</td><td class="num">' + money(t.tps) + '</td></tr><tr><td colspan="3" class="num">TVQ 9,975 %</td><td class="num">' + money(t.tvq) + '</td></tr><tr class="g"><td colspan="3" class="num">Total</td><td class="num">' + money(t.t) + '</td></tr></tfoot></table>' +
         (edit ? '<div class="noprint" style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="chip2" type="button" data-addl>+ Ligne libre</button><select class="sel" data-addc><option value="">+ Depuis la liste de prix…</option>' + D.catalog.filter(function (x) { return +x.actif; }).map(function (x) { return '<option value="' + x.id + '">' + esc(x.nom) + ' · ' + money(x.prix) + '</option>'; }).join('') + '</select></div>' : '') +
         (f.statut === 'payée' ? '<p style="margin-top:18px"><span class="paid">PAYÉE</span> <span style="color:var(--sub);font-size:14px;margin-left:10px">le ' + fmt(f.paid_at) + ' · ' + esc(f.mode) + '</span></p>' : '<p style="margin-top:16px;font-size:13.5px;color:var(--sub)">Paiement par virement Interac à info@abeclimatisation.com, par carte ou par chèque à l’ordre d’ABE Climatisation Inc.</p>') +
-        '</div><div class="inv-f">Merci de votre confiance. TPS et TVQ : numéros d’inscription à indiquer par ABE.</div></div>';
+        '</div><div class="inv-f">' + taxLine() + '</div></div>';
     }
     var d = drawer({ title: 'Facture ' + esc(f.no), sub: esc(c.nom || '') + ' · ' + money(f.total), body: sendBar(f, 'facture', c) + '<div id="ib">' + body() + '</div>',
       foot: f.statut === 'payée' ? '<button class="btn btn--line" type="button" data-pr>' + ico('print') + 'Imprimer ou PDF</button>' + (c.courriel ? '<a class="btn btn--navy" href="mailto:' + esc(c.courriel) + '?subject=' + encodeURIComponent('Facture ' + f.no + ' · ABE Climatisation') + '">' + ico('send') + 'Courriel</a>' : '') :
@@ -481,7 +481,7 @@
       var ac = ib.querySelector('[data-addc]'); if (ac) ac.onchange = function () { var x = D.catalog.find(function (y) { return +y.id === +ac.value; }); if (x) { lines.push([x.nom, 1, +x.prix]); ib.innerHTML = body(); rebind(); } };
     }
     rebind();
-    d.querySelector('[data-pr]').onclick = printDw; bindSend(d, f);
+    d.querySelector('[data-pr]').onclick = printDw; bindSend(d, f, 'facture');
     var ed = d.querySelector('[data-ed]'); if (ed) ed.onclick = function () {
       if (!edit) { closeDw(true); openInvoice(id, true); return; }
       api('facture_maj', { id: f.id, lines: lines }).then(function (j) { if (!j.ok) return toast(j.message); toast('Facture mise à jour'); load().then(function () { openInvoice(id); }); });
@@ -493,15 +493,22 @@
   }
 
   /* ---------- Envoi au client et création à la main ---------- */
+  function coBlock() { var e = D.entreprise || {}; return '<b>' + esc(e.nom) + '</b><br>' + esc(e.adresse).replace(/, /, '<br>') + '<br>' + esc(e.tel) + (e.rbq ? ' · RBQ ' + esc(e.rbq) : ''); }
+  function taxLine() { var e = D.entreprise || {}; return (e.tps || e.tvq ? 'TPS ' + esc(e.tps || '—') + ' · TVQ ' + esc(e.tvq || '—') + ' · ' : '<b style="color:var(--red)">Numéros de TPS et TVQ à inscrire dans Entreprise et réglages</b> · ') + 'Merci de votre confiance.'; }
+  function stLabel(st) { return { 'envoyé': 'envoyé', 'simulé': 'simulé (mode démonstration, rien n’est parti)', 'en attente': 'en attente : service de textos pas encore configuré', 'invalide': 'numéro ou adresse invalide', 'échec': 'échec de l’envoi' }[st] || st; }
   function sendBar(x, kind, c) {
     c = c || {};
-    var url = location.origin + x.lien, txt = 'Bonjour, voici votre ' + kind + ' ' + x.no + ' d’ABE Climatisation : ' + url;
-    return '<div class="noprint sendb"><span>Envoyer au client</span><button class="chip2" type="button" data-copy="' + esc(url) + '">' + ico('copy') + ' Copier le lien</button>' +
-      (c.courriel ? '<a class="chip2" href="mailto:' + esc(c.courriel) + '?subject=' + encodeURIComponent((kind === 'facture' ? 'Facture ' : 'Soumission ') + x.no + ' · ABE Climatisation') + '&body=' + encodeURIComponent(txt) + '">' + ico('send') + ' Courriel</a>' : '') +
-      (c.tel ? '<a class="chip2" href="sms:' + esc(String(c.tel).replace(/[^\d+]/g, '')) + '?&body=' + encodeURIComponent(txt) + '">' + ico('phone') + ' Texto</a>' : '') +
+    var url = location.origin + x.lien;
+    return '<div class="noprint sendb"><span>Envoyer au client</span>' +
+      '<button class="chip2" type="button" data-send="texto"' + (c.tel ? '' : ' disabled title="Pas de téléphone dans la fiche"') + '>' + ico('phone') + ' Texto' + (c.tel ? ' · ' + esc(c.tel) : '') + '</button>' +
+      '<button class="chip2" type="button" data-send="courriel"' + (c.courriel ? '' : ' disabled title="Pas de courriel dans la fiche"') + '>' + ico('send') + ' Courriel</button>' +
+      '<button class="chip2" type="button" data-copy="' + esc(url) + '">' + ico('copy') + ' Copier le lien</button>' +
       '<a class="chip2" href="' + esc(x.lien) + '" target="_blank" rel="noopener">' + ico('share') + ' Page du client</a></div>';
   }
-  function bindSend(d, x) { var c = d.querySelector('[data-copy]'); if (c) c.onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(c.dataset.copy) : Promise.reject()).then(function () { toast('Lien copié'); }).catch(function () { prompt('Copiez le lien :', c.dataset.copy); }); }; }
+  function bindSend(d, x, kind) {
+    var c = d.querySelector('[data-copy]'); if (c) c.onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(c.dataset.copy) : Promise.reject()).then(function () { toast('Lien copié'); }).catch(function () { prompt('Copiez le lien :', c.dataset.copy); }); };
+    d.querySelectorAll('[data-send]').forEach(function (b) { b.onclick = function () { b.disabled = true; api('doc_envoyer', { kind: kind, id: x.id, canal: b.dataset.send }).then(function (j) { b.disabled = false; toast(j.ok ? (b.dataset.send === 'texto' ? 'Texto ' : 'Courriel ') + stLabel(j.resultat.statut) : j.message); }); }; });
+  }
   function docForm(kind, x) {
     var lines = [['', 1, 0]];
     var d = drawer({ title: kind === 'facture' ? 'Nouvelle facture' : 'Nouvelle soumission', sub: kind === 'facture' ? 'Pour un travail sans rapport (vente, appel, ajustement)' : 'Le client reçoit un lien pour accepter et signer',
@@ -552,7 +559,7 @@
         '<tfoot><tr><td colspan="2" class="num">Sous-total</td><td class="num">' + money(q.sub) + '</td></tr><tr><td colspan="2" class="num">TPS et TVQ</td><td class="num">' + money(q.tps + q.tvq) + '</td></tr><tr class="g"><td colspan="2" class="num">Total</td><td class="num">' + money(q.total) + '</td></tr></tfoot></table>' +
         (q.note ? '<p style="margin-top:14px;font-size:14px">' + esc(q.note) + '</p>' : '') + '<div class="sec2" style="margin-top:18px">Accord du client</div>' + (q.sig ? '<img class="sigi" src="' + q.sig + '" alt="Signature">' + (q.signed_by ? '<p style="font-size:13px;color:var(--sub)">Signée en ligne par ' + esc(q.signed_by) + '</p>' : '') : '<p style="color:var(--sub)">Pas encore signée. Envoyez le lien au client : il signe sur son téléphone.</p>') + '</div></div>',
       foot: '<button class="btn btn--line" type="button" data-pr>' + ico('print') + 'PDF</button>' + (q.statut === 'facturée' ? '' : (q.statut !== 'acceptée' ? '<button class="btn btn--line" type="button" data-st="acceptée">Acceptée</button><button class="btn btn--line" type="button" data-st="refusée" style="color:var(--red)">Refusée</button>' : '') + '<button class="btn" type="button" data-bill>' + ico('tag') + 'Facturer</button>') });
-    d.querySelector('[data-pr]').onclick = printDw; bindSend(d, q);
+    d.querySelector('[data-pr]').onclick = printDw; bindSend(d, q, 'soumission');
     d.querySelectorAll('[data-st]').forEach(function (b) { b.onclick = function () { api('quote_statut', { id: q.id, statut: b.dataset.st }).then(function () { toast('Soumission ' + b.dataset.st); closeDw(); load(); }); }; });
     var bl = d.querySelector('[data-bill]'); if (bl) bl.onclick = function () { api('facture_creer', { quote_id: q.id }).then(function (j) { if (!j.ok) return toast(j.message); toast('Facture ' + j.invoice.no + ' créée'); load().then(function () { openInvoice(j.invoice.id); }); }); };
   }
@@ -639,7 +646,7 @@
     on('[data-rem]', 'click', function (b) {
       var ids = Object.keys(eSel).filter(function (k) { return eSel[k]; });
       if (!ids.length) return toast('Cochez au moins un appareil');
-      api('rappels', { ids: ids, canal: b.dataset.rem }).then(function (j) { if (!j.ok) return toast(j.message); eSel = {}; toast(j.n + ' rappel' + (j.n > 1 ? 's' : '') + ' enregistré' + (j.n > 1 ? 's' : '') + (b.dataset.rem === 'Texto' ? ' · envoi des textos à brancher (Twilio)' : '')); load(); });
+      api('rappels', { ids: ids, canal: b.dataset.rem }).then(function (j) { if (!j.ok) return toast(j.message); eSel = {}; var st = j.stats || {}; toast(Object.keys(st).map(function (k) { return st[k] + ' ' + stLabel(k); }).join(' · ') || 'Aucun rappel envoyé'); load(); });
     }, m);
   };
 
@@ -673,9 +680,11 @@
   views.prix = function (m) {
     var row = function (c) { return '<tr class="k" data-ec="' + c.id + '"><td><b>' + esc(c.nom) + '</b>' + (+c.actif ? '' : ' <span class="tag r">retiré</span>') + '</td><td class="num">' + money(c.prix) + '</td>' + (c.sorte === 'piece' ? '<td class="num hide-m">' + c.minimum + ' ' + esc(c.unite || '') + '</td>' : '') + '</tr>'; };
     m.innerHTML = top('Prix et stock', 'Les techniciens utilisent ces prix pour les soumissions, et le bureau pour les factures', '<button class="btn" type="button" data-nc>' + ico('tag') + 'Ajouter un prix</button>') +
+      (D.prix_a_verifier ? '<div class="pn" style="border-left:4px solid var(--orange)"><div class="pn-b" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:240px"><b>Vérifiez vos prix.</b> Cette liste vient de la démonstration : cliquez chaque ligne pour mettre vos vrais prix avant la première soumission.</span><button class="btn btn--sm" type="button" data-okp>' + ico('check') + 'Mes prix sont à jour</button></div></div>' : '') +
       '<div class="g2e"><section class="pn"><div class="pn-h"><h2>' + ico('wrench') + 'Travaux</h2></div><div class="tbw"><table class="tb"><tbody>' + D.catalog.filter(function (c) { return c.sorte === 'travail'; }).map(row).join('') + '</tbody></table></div></section>' +
       '<section class="pn"><div class="pn-h"><h2>' + ico('box') + 'Pièces</h2><p>Le minimum déclenche l’alerte de stock bas dans chaque camion.</p></div><div class="tbw"><table class="tb"><thead><tr><th>Pièce</th><th class="num">Prix</th><th class="num hide-m">Minimum</th></tr></thead><tbody>' + D.catalog.filter(function (c) { return c.sorte === 'piece'; }).map(row).join('') + '</tbody></table></div></section></div>';
     on('[data-nc]', 'click', function () { catForm({ sorte: 'travail', actif: 1 }); }, m);
+    on('[data-okp]', 'click', function () { api('prix_verifies', {}).then(function () { load(); }); }, m);
     on('[data-ec]', 'click', function (b) { catForm(D.catalog.find(function (c) { return +c.id === +b.dataset.ec; })); }, m);
   };
   function catForm(c) {
@@ -687,6 +696,117 @@
       var b = { id: c.id || 0, nom: val(d, 'nom'), sorte: val(d, 'sorte'), prix: +val(d, 'prix'), unite: val(d, 'unite'), minimum: +val(d, 'minimum'), actif: c.id ? val(d, 'actif') : 1 };
       api('catalog_save', b).then(function (r) { if (!r.ok) return toast(r.message); closeDw(); toast('Prix enregistré'); load(); });
     };
+  }
+
+  /* ---------- Étiquettes QR ---------- */
+  views.etiquettes = function (m) {
+    var L = D.labels || [];
+    m.innerHTML = top('Étiquettes QR', 'Chaque étiquette a un numéro unique. Le technicien l’active en la scannant sur l’appareil.', '<button class="btn" type="button" data-new>' + ico('tag') + 'Créer des étiquettes</button>') +
+      '<div class="g2"><section class="pn"><div class="pn-h"><h2>' + ico('tag') + 'Étiquettes prêtes à coller</h2><span class="tag">' + L.length + ' vierge' + (L.length > 1 ? 's' : '') + '</span></div>' +
+      (L.length ? '<div class="pn-b"><div style="display:flex;flex-wrap:wrap;gap:6px">' + L.map(function (l) { return '<label class="chip2" style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" value="' + l + '" checked> ' + l + '</label>'; }).join('') + '</div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><button class="btn btn--sm" type="button" data-print>' + ico('print') + 'Imprimer les étiquettes cochées (3 × 2 po)</button><button class="btn btn--line btn--sm" type="button" data-mini>' + ico('print') + 'En format mini</button></div></div>'
+        : '<p class="pn-e">Aucune étiquette vierge. Créez-en, puis imprimez la planche.</p>') + '</section>' +
+      '<section class="pn"><div class="pn-h"><h2>' + ico('alert') + 'Conseils d’impression</h2></div><div class="pn-b"><ul class="mini"><li>Vinyle extérieur avec laminé anti-UV, adhésif permanent.</li><li>Format 3 × 2 po pour les unités extérieures, mini 1,5 po pour les têtes intérieures.</li><li>Scannez une étiquette au hasard avant de partir avec la planche.</li><li>Une étiquette abîmée se remplace : on scanne la nouvelle et le carnet reste le même.</li></ul></div></section></div>';
+    var sel2 = function () { return [].map.call(m.querySelectorAll('input[type=checkbox]:checked'), function (x) { return x.value; }); };
+    on('[data-print]', 'click', function () { var ids = sel2(); if (!ids.length) return toast('Cochez au moins une étiquette'); window.open('/qrcode/etiquettes/?ids=' + ids.join(','), '_blank'); }, m);
+    on('[data-mini]', 'click', function () { var ids = sel2(); if (!ids.length) return toast('Cochez au moins une étiquette'); window.open('/qrcode/etiquettes/?mini=' + ids.join(','), '_blank'); }, m);
+    on('[data-new]', 'click', function () {
+      var d = drawer({ title: 'Créer des étiquettes', sub: 'Numéros suivants, réservés pour vos appareils', body: sel('n', 'Combien ?', [['8', '8 (une planche)'], ['16', '16'], ['24', '24'], ['48', '48'], ['96', '96']], '8'), foot: '<button class="btn" type="button" data-ok>' + ico('check') + 'Créer</button>' });
+      d.querySelector('[data-ok]').onclick = function () { api('etiquettes_creer', { n: +val(d, 'n') }).then(function (j) { if (!j.ok) return toast(j.message); closeDw(); toast(j.ids.length + ' étiquettes créées : ' + j.ids[0] + ' à ' + j.ids[j.ids.length - 1]); load(); }); };
+    }, m);
+  };
+
+  /* ---------- Entreprise et réglages ---------- */
+  var IMPORT_COLS = [['nom', 'Nom du client *'], ['tel', 'Téléphone'], ['courriel', 'Courriel'], ['rue', 'Adresse'], ['quartier', 'Ville ou quartier'], ['acces', 'Consignes d’accès'], ['notes', 'Notes'], ['consent_sms', 'Accepte les textos (oui/non)'],
+    ['etiquette', 'Numéro d’étiquette'], ['type', 'Type d’appareil'], ['marque', 'Marque'], ['modele', 'Modèle'], ['serie', 'Numéro de série'], ['btu', 'BTU'], ['refr', 'Réfrigérant'], ['installe_le', 'Date d’installation'], ['dernier_entretien', 'Dernier entretien'], ['entretien_mois', 'Entretien aux (mois)']];
+  views.reglages = function (m) {
+    m.innerHTML = top('Entreprise et réglages', 'Coordonnées sur les factures, textos et courriels, sauvegardes, import et mise en service') + '<p class="pn-e">Chargement…</p>';
+    api('reglages').then(function (j) {
+      if (!j.ok) return toast(j.message);
+      var R = j.reglages, f = function (k, l, t) { return fld(k, l, R[k], t); };
+      m.innerHTML = top('Entreprise et réglages', 'Coordonnées sur les factures, textos et courriels, sauvegardes, import et mise en service') +
+        '<div class="g2e">' +
+        '<section class="pn"><div class="pn-h"><h2>' + ico('home') + 'Coordonnées et taxes</h2><p>Ces informations apparaissent sur les factures, les soumissions et la page du client.</p></div><div class="pn-b" id="co">' +
+          f('co_nom', 'Nom de l’entreprise') + f('co_adresse', 'Adresse') + '<div class="f2">' + f('co_tel', 'Téléphone') + f('co_courriel', 'Courriel', 'email') + '</div>' +
+          '<div class="f2">' + f('co_tps', 'Numéro de TPS') + f('co_tvq', 'Numéro de TVQ') + '</div><div class="f2">' + f('co_rbq', 'Licence RBQ') + f('co_interac', 'Courriel Interac') + '</div>' +
+          '<div class="sec2">Loi 25 · protection des renseignements personnels</div><div class="f2">' + f('co_resp_nom', 'Personne responsable') + f('co_resp_courriel', 'Son courriel', 'email') + '</div>' + f('co_serveur', 'Où sont gardées les données (affiché dans la politique)') +
+          '<p style="font-size:13px;color:var(--sub);margin:-4px 0 12px">La politique de confidentialité de l’application se met à jour avec ces champs : <a href="/qrcode/confidentialite/" target="_blank">la voir</a>.</p>' +
+          '<button class="btn btn--sm" type="button" data-save-co>' + ico('check') + 'Enregistrer</button></div></section>' +
+        '<section class="pn"><div class="pn-h"><h2>' + ico('phone') + 'Textos et courriels</h2></div><div class="pn-b">' +
+          '<div class="kv2" style="margin-bottom:14px"><div><span>Textos</span><b>' + (j.sms_pret ? '<span class="tag g">Actifs · ' + esc(j.sms_de) + '</span>' : '<span class="tag o">À configurer (Twilio)</span>') + '</b></div><div><span>Courriels envoyés par</span><b>' + esc(j.courriel_de) + '</b></div></div>' +
+          (j.demo ? '<p class="note-i" style="margin-bottom:12px">Mode démonstration : les textos et courriels aux clients sont simulés et notés dans le journal ci-dessous. Le test ci-dessous, lui, envoie pour vrai.</p>' : '') +
+          (j.sms_pret ? '' : '<p style="font-size:13.5px;color:var(--sub);margin-bottom:12px">Pour activer les textos : TagVolt crée un compte Twilio au nom d’ABE avec un numéro canadien, puis inscrit les clés dans le fichier privé du serveur. Environ 0,01 $ par texto.</p>') +
+          '<div class="f2">' + sel('t_canal', 'Tester', [['texto', 'Un texto à'], ['courriel', 'Un courriel à']], 'texto') + fld('t_dest', 'Numéro ou adresse', '') + '</div><button class="btn btn--line btn--sm" type="button" data-test>' + ico('send') + 'Envoyer le test</button>' +
+          '<div class="sec2">Messages envoyés aux clients</div>' + area('co_msg_route', '« En route » ({tech}, {tel}, {entreprise})', R.co_msg_route) + area('co_msg_rappel', 'Rappel d’entretien ({client}, {appareil}, {date}, {lien})', R.co_msg_rappel) + area('co_msg_doc', 'Envoi d’un document ({document}, {no}, {montant}, {lien})', R.co_msg_doc) +
+          '<button class="btn btn--sm" type="button" data-save-msg>' + ico('check') + 'Enregistrer les messages</button></div></section>' +
+        '<section class="pn"><div class="pn-h"><h2>' + ico('shield') + 'Sauvegardes et export</h2><p>Une copie complète de la base est faite automatiquement chaque jour ; les 30 dernières sont gardées.</p></div><div class="pn-b">' +
+          '<div class="kv2" style="margin-bottom:12px"><div><span>Clients</span><b>' + j.chiffres.clients + '</b></div><div><span>Appareils</span><b>' + j.chiffres.appareils + '</b></div><div><span>Interventions</span><b>' + j.chiffres.rapports + '</b></div><div><span>Factures</span><b>' + j.chiffres.factures + '</b></div></div>' +
+          (j.sauvegardes.length ? '<table class="tb"><tbody>' + j.sauvegardes.slice(0, 6).map(function (b) { return '<tr><td>' + esc(b.nom) + '</td><td class="num">' + Math.round(b.taille / 1024) + ' Ko</td><td class="num">' + ago(b.t) + '</td></tr>'; }).join('') + '</tbody></table>' : '<p style="color:var(--sub)">Aucune sauvegarde encore.</p>') +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn btn--line btn--sm" type="button" data-bk>' + ico('refresh') + 'Sauvegarder maintenant</button><button class="btn btn--sm" type="button" data-exp>' + ico('doc') + 'Télécharger toutes mes données (ZIP)</button></div>' +
+          '<p style="font-size:13px;color:var(--sub);margin-top:10px">Le ZIP contient vos clients, appareils, interventions, factures, soumissions et rendez-vous en fichiers Excel (CSV), et la base complète. Gardez-en une copie chaque mois sur votre ordinateur.</p></div></section>' +
+        '<section class="pn"><div class="pn-h"><h2>' + ico('list') + 'Importer vos clients et appareils</h2><p>Depuis un fichier Excel (.xlsx) ou CSV : une ligne par appareil, ou par client s’il n’a pas d’appareil.</p></div><div class="pn-b" id="imp">' +
+          '<input type="file" id="impf" accept=".xlsx,.xls,.csv,text/csv"><p style="font-size:13px;color:var(--sub);margin-top:8px">Colonnes reconnues : nom, téléphone, courriel, adresse, ville, type, marque, modèle, série, BTU, date d’installation, dernier entretien. Les doublons (même nom et même téléphone) ne sont pas recréés.</p><div id="impz"></div></div></section>' +
+        '</div>' +
+        (j.demo ? '<section class="pn" style="border:2px solid var(--red)"><div class="pn-h"><h2 style="color:var(--red)">' + ico('alert') + 'Mettre en service (passer en mode réel)</h2><p>Efface toutes les données de démonstration (clients, appareils, techniciens inventés, rapports, messages). Une sauvegarde est faite juste avant. Vos coordonnées, vos prix et votre compte sont gardés.</p></div><div class="pn-b"><div class="f2">' + fld('r_prenom', 'Votre prénom', D.me.prenom) + fld('r_nom', 'Votre nom', '') + '</div><div class="f2">' + fld('r_pin', 'Nouveau NIP du bureau (4 chiffres)', '', 'text', ' inputmode="numeric" maxlength="4" autocomplete="off"') + fld('r_conf', 'Tapez EFFACER pour confirmer', '') + '</div><button class="btn" type="button" data-reel style="background:var(--red)">' + ico('check') + 'Passer en mode réel</button></div></section>' : '') +
+        '<section class="pn"><div class="pn-h"><h2>' + ico('inbox') + 'Journal des envois</h2><p>Les 40 derniers textos et courriels, avec leur statut.</p></div>' + (j.envois.length ? '<div class="tbw"><table class="tb"><thead><tr><th>Quand</th><th>Canal</th><th>À</th><th>Message</th><th>Statut</th></tr></thead><tbody>' + j.envois.map(function (e) { return '<tr><td>' + ago(+e.t) + '</td><td>' + esc(e.canal) + '</td><td>' + esc(e.dest) + '</td><td style="max-width:360px;font-size:13px">' + esc(e.corps).slice(0, 140) + '</td><td><span class="tag ' + (e.statut === 'envoyé' ? 'g' : e.statut === 'simulé' ? '' : e.statut === 'en attente' ? 'o' : 'r') + '" title="' + esc(e.err || '') + '">' + esc(e.statut) + '</span></td></tr>'; }).join('') + '</tbody></table></div>' : '<p class="pn-e">Aucun envoi pour le moment.</p>') + '</section>';
+      var keys = Object.keys(R);
+      var save = function (list) { var b = {}; list.forEach(function (k) { var el = m.querySelector('[name="' + k + '"]'); if (el) b[k] = el.value.trim(); }); api('reglages_save', b).then(function (r) { if (!r.ok) return toast(r.message); D.entreprise = r.entreprise; toast('Enregistré'); }); };
+      m.querySelector('[data-save-co]').onclick = function () { save(keys.filter(function (k) { return k.indexOf('co_msg') !== 0; })); };
+      m.querySelector('[data-save-msg]').onclick = function () { save(['co_msg_route', 'co_msg_rappel', 'co_msg_doc']); };
+      m.querySelector('[data-test]').onclick = function () { var d = val(m, 't_dest'); if (!d) return toast('Indiquez un numéro ou une adresse'); api('comms_test', { canal: val(m, 't_canal'), dest: d }).then(function (r) { if (!r.ok) return toast(r.message); toast('Test : ' + stLabel(r.resultat.statut) + (r.resultat.err && r.resultat.statut !== 'envoyé' ? ' · ' + r.resultat.err : '')); views.reglages(m); }); };
+      m.querySelector('[data-bk]').onclick = function () { api('sauvegarde_maintenant', {}).then(function (r) { toast(r.ok ? 'Sauvegarde faite' : r.message); views.reglages(m); }); };
+      m.querySelector('[data-exp]').onclick = function () {
+        toast('Préparation du fichier…');
+        fetch(API + '?a=export', { headers: { 'X-ABE-Token': TOK } }).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'abe-donnees-' + D.today + '.zip'; document.body.appendChild(a); a.click(); a.remove(); }).catch(function () { toast('Export impossible'); });
+      };
+      var rb = m.querySelector('[data-reel]'); if (rb) rb.onclick = function () {
+        if (!confirm('Effacer toutes les données de démonstration et passer en mode réel ? Cette action ne peut pas être annulée (une sauvegarde est faite avant).')) return;
+        api('passer_en_reel', { prenom: val(m, 'r_prenom'), nom: val(m, 'r_nom'), pin: val(m, 'r_pin'), confirm: val(m, 'r_conf') }).then(function (r) { if (!r.ok) return toast(r.message); toast('Mode réel activé. Créez vos techniciens dans Équipe et comptes.'); load().then(function () { shell(); go('equipe'); }); });
+      };
+      m.querySelector('#impf').onchange = function (e) { var file = e.target.files[0]; if (file) readImport(file, m.querySelector('#impz')); };
+    });
+  };
+  function guessCol(h) {
+    h = String(h || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    var map = [['etiquette', /etiquette|qr|code/], ['dernier_entretien', /dernier|last/], ['installe_le', /install/], ['entretien_mois', /frequence|mois|freq/], ['courriel', /courriel|mail/], ['tel', /tel|phone|cell/], ['rue', /adresse|rue|address|street/], ['quartier', /ville|quartier|city/], ['consent_sms', /texto|sms|consent/],
+      ['marque', /marque|brand/], ['modele', /modele|model/], ['serie', /serie|serial/], ['btu', /btu/], ['refr', /refrig|gaz/], ['type', /type|appareil/], ['acces', /acces/], ['notes', /note/], ['nom', /nom|client|name/]];
+    for (var i = 0; i < map.length; i++) if (map[i][1].test(h)) return map[i][0];
+    return '';
+  }
+  function readImport(file, box) {
+    var go2 = function (rows) {
+      if (!rows.length) return toast('Fichier vide');
+      var heads = rows[0].map(function (x) { return String(x || '').trim(); }), data = rows.slice(1).filter(function (r) { return r.some(function (c) { return String(c || '').trim(); }); });
+      var mapping = heads.map(guessCol);
+      box.innerHTML = '<div class="sec2" style="margin-top:14px">' + data.length + ' lignes · associez les colonnes</div><div class="tbw"><table class="tb"><thead><tr><th>Colonne du fichier</th><th>Exemple</th><th>Devient</th></tr></thead><tbody>' +
+        heads.map(function (h, i) { return '<tr><td><b>' + esc(h || '(sans titre)') + '</b></td><td style="font-size:13px;color:var(--sub)">' + esc(String((data[0] || [])[i] == null ? '' : data[0][i])).slice(0, 40) + '</td><td><select class="sel" data-col="' + i + '"><option value="">Ignorer</option>' + IMPORT_COLS.map(function (c) { return '<option value="' + c[0] + '"' + (mapping[i] === c[0] ? ' selected' : '') + '>' + c[1] + '</option>'; }).join('') + '</select></td></tr>'; }).join('') +
+        '</tbody></table></div><button class="btn btn--sm" type="button" data-go style="margin-top:12px">' + ico('check') + 'Importer ' + data.length + ' lignes</button><div id="impr"></div>';
+      box.querySelector('[data-go]').onclick = function () {
+        var cols = [].map.call(box.querySelectorAll('[data-col]'), function (s2) { return s2.value; });
+        if (cols.indexOf('nom') < 0) return toast('Choisissez la colonne « Nom du client »');
+        var out = data.map(function (r) { var o = {}; cols.forEach(function (k, i) { if (k && r[i] != null && String(r[i]).trim() !== '') o[k] = r[i] instanceof Date ? r[i].toISOString().slice(0, 10) : String(r[i]); }); return o; });
+        this.disabled = true;
+        api('import', { rows: out }).then(function (j) {
+          if (!j.ok) return toast(j.message);
+          var R2 = j.resultat; box.querySelector('#impr').innerHTML = '<div class="note-i" style="margin-top:12px">' + R2.clients + ' clients et ' + R2.appareils + ' appareils créés, ' + R2.historique + ' entretiens passés ajoutés, ' + R2.ignorees + ' lignes ignorées.' + (R2.erreurs.length ? '<br>' + R2.erreurs.slice(0, 8).map(esc).join('<br>') : '') + '</div>';
+          toast('Import terminé'); load(true);
+        });
+      };
+    };
+    if (/\.csv$/i.test(file.name)) {
+      var r = new FileReader(); r.onload = function () { var t = String(r.result).replace(/^\uFEFF/, ''), sep = (t.split('\n')[0].match(/;/g) || []).length > (t.split('\n')[0].match(/,/g) || []).length ? ';' : ','; go2(parseCSV(t, sep)); }; r.readAsText(file);
+    } else {
+      var load2 = function () { var r = new FileReader(); r.onload = function () { try { var wb = XLSX.read(r.result, { type: 'array', cellDates: true }); go2(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true })); } catch (e) { toast('Fichier Excel illisible'); } }; r.readAsArrayBuffer(file); };
+      if (window.XLSX) load2(); else { var sc = document.createElement('script'); sc.src = '/qrcode/assets/vendor/xlsx.mini.min.js'; sc.onload = load2; document.head.appendChild(sc); }
+    }
+  }
+  function parseCSV(t, sep) {
+    var rows = [], row = [], cur = '', q = false;
+    for (var i = 0; i < t.length; i++) { var ch = t[i];
+      if (q) { if (ch === '"') { if (t[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; }
+      else if (ch === '"') q = true; else if (ch === sep) { row.push(cur); cur = ''; } else if (ch === '\n') { row.push(cur.replace(/\r$/, '')); rows.push(row); row = []; cur = ''; } else cur += ch; }
+    if (cur || row.length) { row.push(cur); rows.push(row); }
+    return rows;
   }
 
   /* ---------- départ ---------- */

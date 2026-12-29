@@ -33,7 +33,7 @@
     <div class="e-tools">
       <button class="btn" type="button" onclick="window.print()"><svg class="ico"><use href="/qrcode/assets/icons.svg#i-print"/></svg>Imprimer la planche</button>
       <a class="btn btn--line" href="/qrcode/bureau/">Bureau</a>
-      <span style="color:var(--sub);font-size:14px">Planche de démonstration : 8 étiquettes vierges ABE-0601 à 0608, plus 4 mini.</span>
+      <span style="color:var(--sub);font-size:14px" id="cap">Planche de démonstration : 8 étiquettes vierges ABE-0601 à 0608, plus 4 mini.</span>
     </div>
   </section>
   <div class="sheet" id="sheet"></div>
@@ -42,13 +42,20 @@
 <footer class="h-ftr no-print"><div class="w"><span>ABE Climatisation Inc. · 438 938-8530 · Licence RBQ 5747-7218-01</span><span>Site conçu par <a href="https://tagvolt.com" target="_blank" rel="noopener">TagVolt Agency</a> · <a href="/confidentialite/">Confidentialité</a> · <a href="/conditions-utilisation/">Conditions d’utilisation</a></span></div></footer>
 
 <script src="/qrcode/assets/qr-data.js?v=2"></script>
-<script src="/qrcode/assets/qr-ui.js?v=3"></script>
+<script src="/qrcode/assets/vendor/qrcode.js"></script>
+<script src="/qrcode/assets/qr-ui.js?v=4"></script>
 <script>
-  ABEQR.demoBar('<a href="/qrcode/">Présentation</a>');
-  document.getElementById('big').innerHTML = ABEQR.label(ABEQR.param('id') || 'ABE-0601');
-  var ids = ABEQR.blanks.slice(0, 8);
-  document.getElementById('sheet').innerHTML = ids.map(function (i) { return ABEQR.label(i); }).join('') +
-    '<div class="mini-row">' + ['ABE-0609', 'ABE-0610', 'ABE-0611', 'ABE-0612'].map(function (i) { return ABEQR.label(i, true); }).join('') + '</div>';
+  (function () {
+    var Q = ABEQR, p = new URLSearchParams(location.search);
+    var ids = (p.get('ids') || '').split(',').map(function (x) { return x.trim().toUpperCase(); }).filter(function (x) { return /^ABE-\d{4}$/.test(x); });
+    var mini = (p.get('mini') || '').split(',').map(function (x) { return x.trim().toUpperCase(); }).filter(function (x) { return /^ABE-\d{4}$/.test(x); });
+    fetch('/qrcode/api/?a=entreprise').then(function (r) { return r.json(); }).then(function (j) { if (j.demo) Q.demoBar('<a href="/qrcode/">Présentation</a>'); }).catch(function () {});
+    if (!ids.length && !mini.length) { ids = Q.blanks.slice(0, 8); mini = ['ABE-0609', 'ABE-0610', 'ABE-0611', 'ABE-0612']; }
+    else document.getElementById('cap').textContent = ids.length + ' étiquette' + (ids.length > 1 ? 's' : '') + (mini.length ? ' et ' + mini.length + ' mini' : '') + ' : ' + (ids[0] || mini[0]) + ' à ' + (mini.length ? mini[mini.length - 1] : ids[ids.length - 1]) + '. Imprimez sur des feuilles d’étiquettes 3 × 2 po.';
+    document.getElementById('big').innerHTML = Q.label(p.get('id') || ids[0] || mini[0]);
+    document.getElementById('sheet').innerHTML = ids.map(function (i) { return Q.label(i); }).join('') +
+      (mini.length ? '<div class="mini-row">' + mini.map(function (i) { return Q.label(i, true); }).join('') + '</div>' : '');
+  })();
 </script>
 </body>
 </html>

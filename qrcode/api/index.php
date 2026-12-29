@@ -20,6 +20,7 @@ $I = fn(string $k) => (int)($IN[$k] ?? ($_GET[$k] ?? 0));
 try {
     db();
     demo_day();
+    backup_daily();
     switch ($a) {
 
     /* ================= public ================= */
@@ -48,9 +49,12 @@ try {
     case 'carnet':
         $id = strtoupper($P('id', 12));
         $u = one('SELECT * FROM units WHERE id=?', [$id]);
-        if (!$u) { if (one('SELECT id FROM labels WHERE id=?', [$id])) out(['ok' => true, 'blank' => true, 'id' => $id]); fail('Étiquette introuvable.', 404); }
+        if (!$u) { if (one('SELECT id FROM labels WHERE id=?', [$id])) out(['ok' => true, 'blank' => true, 'id' => $id, 'demo' => setting('demo') === '1']); fail('Étiquette introuvable.', 404); }
         if (($_GET['scan'] ?? '') === '1') q('UPDATE units SET scans=scans+1 WHERE id=?', [$id]);
-        out(['ok' => true, 'unit' => unit_full($u, true)]);
+        out(['ok' => true, 'unit' => unit_full($u, true), 'demo' => setting('demo') === '1', 'entreprise' => entreprise()]);
+
+    case 'entreprise':
+        out(['ok' => true, 'entreprise' => entreprise(), 'demo' => setting('demo') === '1']);
 
     case 'demande':
         if (!empty($IN['site_web'])) out(['ok' => true, 'id' => 0]);
@@ -94,8 +98,8 @@ try {
 
     case 'doc':
         $t = $P('t', 40); if (!preg_match('/^[a-f0-9]{32}$/', $t)) fail('Lien invalide.', 404);
-        if ($x = one('SELECT * FROM invoices WHERE token=?', [$t])) out(['ok' => true, 'kind' => 'facture', 'doc' => invoice_out($x)]);
-        if ($x = one('SELECT * FROM quotes WHERE token=?', [$t])) { $o = quote_out($x); $o['client'] = $x['client_id'] ? one('SELECT nom, quartier, rue, tel, courriel FROM clients WHERE id=?', [$x['client_id']]) : null; out(['ok' => true, 'kind' => 'soumission', 'doc' => $o]); }
+        if ($x = one('SELECT * FROM invoices WHERE token=?', [$t])) out(['ok' => true, 'kind' => 'facture', 'doc' => invoice_out($x), 'entreprise' => entreprise()]);
+        if ($x = one('SELECT * FROM quotes WHERE token=?', [$t])) { $o = quote_out($x); $o['client'] = $x['client_id'] ? one('SELECT nom, quartier, rue, tel, courriel FROM clients WHERE id=?', [$x['client_id']]) : null; out(['ok' => true, 'kind' => 'soumission', 'doc' => $o, 'entreprise' => entreprise()]); }
         fail('Ce document n’existe plus. Appelez ABE au 438 938-8530.', 404);
 
     case 'doc_signer':
@@ -151,7 +155,7 @@ try {
         $week = []; for ($k = 4; $k >= 0; $k--) { $d = today(-$k); $c = one('SELECT in_t, out_t FROM clock WHERE user_id=? AND date=?', [$uid, $d]); $week[] = [$d, $c && $c['in_t'] ? (int)round((($c['out_t'] ?: ($d === today() ? now_ms() : $c['in_t'])) - $c['in_t']) / 60000) : ($d === today() ? 0 : [0, 432, 455, 418, 470][$k] ?? 0)]; }
         $blanks = array_column(all('SELECT l.id FROM labels l LEFT JOIN units u ON u.id=l.id WHERE u.id IS NULL ORDER BY l.id LIMIT 4'), 'id');
         out(['ok' => true, 'me' => ['id' => $uid, 'prenom' => $me['prenom'], 'nom' => $me['nom'], 'role' => $me['role'], 'camion' => $me['camion']], 'today' => today(),
-            'jobs' => $jobs, 'units' => $units, 'msgs' => array_reverse($msgs), 'invoices' => $inv, 'rev' => (int)setting('rev'), 'notifs' => $notifs, 'stock' => $stock, 'catalog' => $cat, 'quotes' => $quotes, 'reports' => $reports,
+            'jobs' => $jobs, 'units' => $units, 'msgs' => array_reverse($msgs), 'invoices' => $inv, 'rev' => (int)setting('rev'), 'entreprise' => entreprise(), 'notifs' => $notifs, 'stock' => $stock, 'catalog' => $cat, 'quotes' => $quotes, 'reports' => $reports,
             'clock' => $ck, 'week' => $week, 'blanks' => $blanks, 'demo' => setting('demo') === '1', 'checklist' => CHECKLIST]);
 
     case 'appareil':
@@ -167,9 +171,16 @@ try {
         if (!$j || ((int)$j['tech_id'] !== (int)$me['id'] && $me['role'] !== 'admin')) fail('Rendez-vous introuvable.', 404);
         $st = $P('statut', 10); if (!in_array($st, ['todo', 'route', 'site'], true)) fail('Statut invalide.');
         q('UPDATE jobs SET statut=?, updated=? WHERE id=?', [$st, now_ms(), $j['id']]);
-        if ($st === 'route') { audit((int)$me['id'], 'texto « en route »', 'job ' . $j['id']); }
+        $texto = null;
+        if ($st === 'route') {
+            require_once __DIR__ . '/comms.php';
+            $c = $j['client_id'] ? one('SELECT nom, tel FROM clients WHERE id=?', [$j['client_id']]) : null;
+            if ($c && $c['tel']) $texto = sms_send($c['tel'], msg_fill(setting('co_msg_route') ?: CO_DEFAULTS['co_msg_route'], ['entreprise' => setting('co_nom'), 'tech' => $me['prenom'], 'tel' => setting('co_tel'), 'client' => $c['nom']]), 'job ' . $j['id'])['statut'];
+            else $texto = 'sans numéro';
+            audit((int)$me['id'], 'texto « en route »', 'job ' . $j['id'] . ' · ' . $texto);
+        }
         if (!val('SELECT in_t FROM clock WHERE user_id=? AND date=?', [$me['id'], today()])) q('INSERT INTO clock(user_id,date,in_t) VALUES(?,?,?) ON CONFLICT(user_id,date) DO UPDATE SET in_t=excluded.in_t', [$me['id'], today(), now_ms()]);
-        out(['ok' => true]);
+        out(['ok' => true, 'texto' => $texto]);
 
     case 'pointage':
         $me = auth();
@@ -342,7 +353,7 @@ try {
         $clients = all('SELECT c.*, (SELECT COUNT(*) FROM units u WHERE u.client_id=c.id) AS n_units FROM clients c ORDER BY c.nom');
         $notifs = all('SELECT id, ico, title, text, go, t, lu FROM notifs WHERE user_id=? ORDER BY id DESC LIMIT 30', [$me['id']]);
         out(['ok' => true, 'me' => ['id' => (int)$me['id'], 'prenom' => $me['prenom']], 'today' => today(), 'units' => $units, 'team' => $team, 'users' => $techs, 'reports' => $reports, 'requests' => $reqs,
-            'quotes' => $quotes, 'invoices' => $inv, 'low' => $low, 'clients' => $clients, 'catalog' => all('SELECT * FROM catalog ORDER BY sorte DESC, id'), 'notifs' => $notifs, 'demo' => setting('demo') === '1', 'rev' => (int)setting('rev'),
+            'quotes' => $quotes, 'invoices' => $inv, 'low' => $low, 'clients' => $clients, 'catalog' => all('SELECT * FROM catalog ORDER BY sorte DESC, id'), 'notifs' => $notifs, 'demo' => setting('demo') === '1', 'rev' => (int)setting('rev'), 'entreprise' => entreprise(), 'prix_a_verifier' => setting('prix_a_verifier') === '1',
             'labels' => array_column(all('SELECT l.id FROM labels l LEFT JOIN units u ON u.id=l.id WHERE u.id IS NULL ORDER BY l.id'), 'id')]);
 
     case 'planning':
@@ -429,10 +440,20 @@ try {
 
     case 'rappels':
         $me = auth('admin');
+        require_once __DIR__ . '/comms.php';
         $canal = $P('canal', 10) === 'Courriel' ? 'Courriel' : 'Texto';
-        $n = 0; foreach ((is_array($IN['ids'] ?? null) ? $IN['ids'] : []) as $id) { $id = strtoupper(clean($id, 12)); if (one('SELECT id FROM units WHERE id=?', [$id])) { q('INSERT INTO reminders(unit_id,date,canal) VALUES(?,?,?) ON CONFLICT(unit_id) DO UPDATE SET date=excluded.date, canal=excluded.canal', [$id, today(), $canal]); $n++; } }
-        audit((int)$me['id'], 'rappels ' . $canal, (string)$n);
-        out(['ok' => true, 'n' => $n]);
+        $n = 0; $stats = [];
+        foreach (array_slice(is_array($IN['ids'] ?? null) ? $IN['ids'] : [], 0, 300) as $id) {
+            $id = strtoupper(clean($id, 12)); $u = one('SELECT * FROM units WHERE id=?', [$id]); if (!$u) continue;
+            $f = unit_full($u); $c = $f['client'] ?? null;
+            $msg = msg_fill(setting('co_msg_rappel') ?: CO_DEFAULTS['co_msg_rappel'], ['client' => $c['nom'] ?? '', 'appareil' => mb_strtolower($f['type'] ?: 'appareil'), 'date' => date('j/m/Y', strtotime($f['next'])), 'tel' => setting('co_tel'), 'lien' => site_url('/qrcode/a/?id=' . $id), 'entreprise' => setting('co_nom')]);
+            if ($canal === 'Texto') { if (!$c || !$c['tel'] || !(int)$c['consent_sms']) { $stats['sans consentement ou numéro'] = ($stats['sans consentement ou numéro'] ?? 0) + 1; continue; } $r = sms_send($c['tel'], $msg, 'rappel ' . $id); }
+            else { if (!$c || !$c['courriel']) { $stats['sans courriel'] = ($stats['sans courriel'] ?? 0) + 1; continue; } $r = mail_send($c['courriel'], 'Entretien de votre appareil · ' . setting('co_nom'), $msg . "\n\n" . setting('co_nom') . ' · ' . setting('co_tel'), 'rappel ' . $id); }
+            $stats[$r['statut']] = ($stats[$r['statut']] ?? 0) + 1;
+            if (in_array($r['statut'], ['envoyé', 'simulé'], true)) { q('INSERT INTO reminders(unit_id,date,canal) VALUES(?,?,?) ON CONFLICT(unit_id) DO UPDATE SET date=excluded.date, canal=excluded.canal', [$id, today(), $canal]); $n++; }
+        }
+        audit((int)$me['id'], 'rappels ' . $canal, jd($stats));
+        out(['ok' => true, 'n' => $n, 'stats' => $stats]);
 
     case 'demande_statut':
         $me = auth('admin');
@@ -567,10 +588,136 @@ try {
     case 'demo_reset':
         $me = auth('admin');
         if (setting('demo') !== '1') fail('Réservé à la démonstration.', 403);
-        foreach (['typing', 'tokens', 'messages', 'notifs', 'reports', 'quotes', 'invoices', 'requests', 'reminders', 'clock', 'stock', 'jobs', 'units', 'labels', 'clients', 'catalog', 'audit', 'ratelimit', 'users', 'settings'] as $t) db()->exec("DELETE FROM $t");
-        db()->exec("INSERT INTO settings(k,v) VALUES('schema','2'),('rev','1')");
+        foreach (['typing', 'tokens', 'messages', 'notifs', 'reports', 'quotes', 'invoices', 'requests', 'reminders', 'clock', 'stock', 'jobs', 'units', 'labels', 'clients', 'catalog', 'audit', 'ratelimit', 'users', 'comms'] as $t) db()->exec("DELETE FROM $t");
+        db()->exec("DELETE FROM settings WHERE k NOT LIKE 'co\_%' ESCAPE '\\' AND k NOT IN ('vapid_private','backup_day','schema','rev')");
+        db()->exec("UPDATE settings SET v=CAST(v AS INTEGER)+1 WHERE k='rev'");
         seed();
         out(['ok' => true]);
+
+    /* ================= réglages, envois, sauvegardes, import ================= */
+    case 'reglages':
+        auth('admin');
+        require_once __DIR__ . '/comms.php';
+        $co = []; foreach (CO_DEFAULTS as $k => $v) $co[$k] = setting($k) ?? $v;
+        out(['ok' => true, 'reglages' => $co, 'sms_pret' => sms_ready(), 'sms_de' => sms_ready() ? preg_replace('/\d(?=\d{4})/', '•', (string)ABE_TWILIO_FROM) : null, 'courriel_de' => mail_from(),
+            'demo' => setting('demo') === '1', 'sauvegardes' => backups_list(), 'base' => defined('ABE_DB_DSN') ? 'mysql' : 'sqlite',
+            'envois' => all('SELECT canal, dest, sujet, corps, statut, ref, err, t FROM comms ORDER BY id DESC LIMIT 40'),
+            'chiffres' => ['clients' => (int)val('SELECT COUNT(*) FROM clients'), 'appareils' => (int)val('SELECT COUNT(*) FROM units'), 'rapports' => (int)val('SELECT COUNT(*) FROM reports'), 'factures' => (int)val('SELECT COUNT(*) FROM invoices')]]);
+
+    case 'reglages_save':
+        $me = auth('admin');
+        foreach (CO_DEFAULTS as $k => $v) if (array_key_exists($k, $IN)) setting($k, clean($IN[$k], str_starts_with($k, 'co_msg') ? 480 : 200));
+        bump(); audit((int)$me['id'], 'réglages de l’entreprise');
+        out(['ok' => true, 'entreprise' => entreprise()]);
+
+    case 'comms_test':
+        $me = auth('admin');
+        require_once __DIR__ . '/comms.php';
+        $r = $P('canal', 10) === 'courriel'
+            ? mail_send($P('dest', 120), 'Test des courriels · ' . setting('co_nom'), "Ce courriel de test confirme que le bureau ABE peut envoyer des courriels.\n\n" . setting('co_nom'), 'test', true)
+            : sms_send($P('dest', 30), 'Test des textos du bureau ' . setting('co_nom') . ' : tout fonctionne.', 'test', true);
+        out(['ok' => true, 'resultat' => $r]);
+
+    case 'doc_envoyer':
+        $me = auth();
+        require_once __DIR__ . '/comms.php';
+        $kind = $P('kind', 12) === 'soumission' ? 'quotes' : 'invoices';
+        $x = one("SELECT * FROM $kind WHERE id=?", [$I('id')]); if (!$x) fail('Document introuvable.', 404);
+        if ($me['role'] !== 'admin' && (int)($x['tech_id'] ?? 0) !== (int)$me['id']) fail('Ce document n’est pas le vôtre.', 403);
+        $c = one('SELECT * FROM clients WHERE id=?', [$x['client_id']]) ?: [];
+        $lien = site_url('/qrcode/f/?t=' . doc_token($kind, $x));
+        $msg = msg_fill(setting('co_msg_doc') ?: CO_DEFAULTS['co_msg_doc'], ['client' => $c['nom'] ?? '', 'document' => $kind === 'quotes' ? 'soumission' : 'facture', 'no' => $x['no'], 'entreprise' => setting('co_nom'), 'montant' => number_format((float)$x['total'], 2, ',', ' ') . ' $', 'lien' => $lien]);
+        $canal = $P('canal', 10) === 'courriel' ? 'courriel' : 'texto';
+        $dest = $P('dest', 120) ?: ($canal === 'courriel' ? ($c['courriel'] ?? '') : ($c['tel'] ?? ''));
+        if (!$dest) fail($canal === 'courriel' ? 'Ce client n’a pas de courriel. Ajoutez-le dans sa fiche.' : 'Ce client n’a pas de numéro de téléphone.');
+        $r = $canal === 'courriel' ? mail_send($dest, ($kind === 'quotes' ? 'Votre soumission ' : 'Votre facture ') . $x['no'] . ' · ' . setting('co_nom'), $msg . "\n\n" . setting('co_nom') . ' · ' . setting('co_tel'), $x['no']) : sms_send($dest, $msg, $x['no']);
+        audit((int)$me['id'], 'document envoyé ' . $x['no'], $canal . ' · ' . $r['statut']);
+        out(['ok' => true, 'resultat' => $r, 'lien' => $lien]);
+
+    case 'sauvegarde_maintenant':
+        $me = auth('admin');
+        $f = backup_now('-' . date('His')); if (!$f) fail('Sauvegarde impossible sur ce serveur.');
+        audit((int)$me['id'], 'sauvegarde manuelle');
+        out(['ok' => true, 'sauvegardes' => backups_list()]);
+
+    case 'export':
+        $me = auth('admin');
+        if (!class_exists('ZipArchive')) fail('Le module ZIP manque sur le serveur.');
+        $tmp = tempnam(sys_get_temp_dir(), 'abe'); $z = new ZipArchive(); $z->open($tmp, ZipArchive::OVERWRITE);
+        $csv = function (string $name, array $rows) use ($z) {
+            $h = fopen('php://temp', 'r+'); fwrite($h, "\xEF\xBB\xBF");
+            if ($rows) { fputcsv($h, array_keys($rows[0]), ';'); foreach ($rows as $r) fputcsv($h, array_map(fn($v) => is_scalar($v) || $v === null ? $v : jd($v), $r), ';'); }
+            rewind($h); $z->addFromString($name, stream_get_contents($h)); fclose($h);
+        };
+        $csv('clients.csv', all('SELECT id, nom, tel, courriel, rue, quartier, acces, notes, consent_sms FROM clients ORDER BY id'));
+        $csv('appareils.csv', all('SELECT u.id AS etiquette, c.nom AS client, u.type, u.marque, u.modele, u.serie, u.btu, u.refr, u.installed AS installe_le, u.freq AS entretien_mois FROM units u LEFT JOIN clients c ON c.id=u.client_id ORDER BY u.id'));
+        $csv('interventions.csv', all("SELECT r.no, r.date, r.type, r.unit_id AS etiquette, c.nom AS client, us.prenom || ' ' || us.nom AS technicien, r.start, r.fin, r.dur, r.note, r.interne, r.reco, r.note5 FROM reports r LEFT JOIN clients c ON c.id=r.client_id LEFT JOIN users us ON us.id=r.tech_id ORDER BY r.id"));
+        $csv('factures.csv', all('SELECT i.no, i.date, i.echeance, c.nom AS client, i.sub AS sous_total, i.tps, i.tvq, i.total, i.statut, i.paid_at AS payee_le, i.mode, i.lines AS lignes FROM invoices i LEFT JOIN clients c ON c.id=i.client_id ORDER BY i.id'));
+        $csv('soumissions.csv', all('SELECT q.no, q.date, c.nom AS client, q.unit_id AS etiquette, q.sub AS sous_total, q.tps, q.tvq, q.total, q.statut, q.signed_by AS signee_par, q.lines AS lignes FROM quotes q LEFT JOIN clients c ON c.id=q.client_id ORDER BY q.id'));
+        $csv('rendez-vous.csv', all("SELECT j.date, j.heure, j.type, c.nom AS client, j.unit_id AS etiquette, us.prenom AS technicien, j.statut, j.note FROM jobs j LEFT JOIN clients c ON c.id=j.client_id LEFT JOIN users us ON us.id=j.tech_id ORDER BY j.date, j.heure"));
+        if (!defined('ABE_DB_DSN')) { $b = backup_now('-export'); if ($b) { $z->addFile($b, 'base-complete.sqlite'); } }
+        $z->addFromString('LISEZMOI.txt', "Données de " . setting('co_nom') . " exportées le " . date('Y-m-d H:i') . ".\nLes fichiers CSV s'ouvrent dans Excel (séparateur point-virgule).\nbase-complete.sqlite contient toute la base (photos non incluses).\n");
+        $z->close(); audit((int)$me['id'], 'export des données');
+        header('Content-Type: application/zip'); header('Content-Disposition: attachment; filename="abe-donnees-' . date('Y-m-d') . '.zip"'); header('Content-Length: ' . filesize($tmp));
+        readfile($tmp); @unlink($tmp); exit;
+
+    case 'import':
+        $me = auth('admin');
+        $rows = is_array($IN['rows'] ?? null) ? array_slice($IN['rows'], 0, 3000) : [];
+        if (!$rows) fail('Aucune ligne à importer.');
+        $res = ['clients' => 0, 'appareils' => 0, 'historique' => 0, 'ignorees' => 0, 'erreurs' => []];
+        $nextLabel = function () { $m = (int)val("SELECT MAX(CAST(substr(id,5) AS INTEGER)) FROM labels"); return sprintf('ABE-%04d', max($m, 999) + 1); };
+        $date = function ($v) { $v = trim((string)$v); if ($v === '') return null; if (preg_match('/^\d{4}-\d{2}-\d{2}/', $v)) return substr($v, 0, 10); if (preg_match('#^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$#', $v, $m)) return sprintf('%04d-%02d-%02d', $m[3], $m[2], $m[1]); if (is_numeric($v) && $v > 20000 && $v < 80000) return date('Y-m-d', (int)(((float)$v - 25569) * 86400)); $t = strtotime($v); return $t ? date('Y-m-d', $t) : null; };
+        db()->beginTransaction();
+        foreach ($rows as $i => $r) {
+            $g = fn($k, $max = 120) => clean($r[$k] ?? '', $max);
+            $nom = $g('nom', 80); if ($nom === '') { $res['ignorees']++; continue; }
+            $tel = $g('tel', 30);
+            $cid = (int)val('SELECT id FROM clients WHERE lower(nom)=lower(?) AND COALESCE(tel,\'\')=?', [$nom, $tel]);
+            if (!$cid) { q('INSERT INTO clients(nom,tel,courriel,rue,quartier,acces,notes,consent_sms,created) VALUES(?,?,?,?,?,?,?,?,?)', [$nom, $tel, $g('courriel'), $g('rue'), $g('quartier', 60), $g('acces', 300), $g('notes', 1000), isset($r['consent_sms']) && in_array(mb_strtolower(trim((string)$r['consent_sms'])), ['0', 'non', 'no', 'false'], true) ? 0 : 1, now_ms()]); $cid = (int)db()->lastInsertId(); $res['clients']++; }
+            if ($g('type') === '' && $g('marque') === '' && $g('etiquette') === '') continue;
+            $lab = strtoupper($g('etiquette', 12)); if ($lab !== '' && preg_match('/^\d{1,4}$/', $lab)) $lab = sprintf('ABE-%04d', (int)$lab);
+            if ($lab === '' || !preg_match('/^ABE-\d{4}$/', $lab)) $lab = $nextLabel();
+            if (one('SELECT id FROM units WHERE id=?', [$lab])) { $res['erreurs'][] = 'Ligne ' . ($i + 2) . ' : l’étiquette ' . $lab . ' est déjà utilisée.'; continue; }
+            q('INSERT INTO labels(id,created) VALUES(?,?) ON CONFLICT(id) DO NOTHING', [$lab, now_ms()]);
+            $inst = $date($r['installe_le'] ?? '') ?: ($date($r['dernier_entretien'] ?? '') ?: today());
+            $fm = (int)($r['entretien_mois'] ?? 12); $freq = in_array($fm, [6, 12, 24], true) ? $fm : 12;
+            q('INSERT INTO units(id,client_id,type,marque,modele,serie,btu,refr,installed,freq,garanties,created) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)', [$lab, $cid, $g('type', 60) ?: 'Thermopompe murale', $g('marque', 40), $g('modele', 60), $g('serie', 60), (int)preg_replace('/\D/', '', (string)($r['btu'] ?? '')), $g('refr', 20), $inst, $freq, jd([['nom' => 'Compresseur', 'ans' => 10], ['nom' => 'Pièces', 'ans' => 10], ['nom' => 'Main-d’œuvre', 'ans' => 2]]), now_ms()]);
+            $res['appareils']++;
+            if (($le = $date($r['dernier_entretien'] ?? '')) && $le !== $inst) {
+                q("INSERT INTO reports(no,unit_id,client_id,tech_id,date,start,fin,dur,type,checks,mes,parts,note,interne,reco,avant,apres,created) VALUES(?,?,?,NULL,?,'','',0,'Entretien','[]','{}','{}',?,'', 'Aucune','[]','[]',?)", ['IMP-' . substr($lab, 4) . '-' . str_replace('-', '', $le), $lab, $cid, $le, 'Entretien antérieur (historique importé).', now_ms()]);
+                $res['historique']++;
+            }
+        }
+        db()->commit();
+        audit((int)$me['id'], 'import', jd(array_diff_key($res, ['erreurs' => 1])));
+        out(['ok' => true, 'resultat' => $res]);
+
+    case 'etiquettes_creer':
+        $me = auth('admin');
+        $n = max(1, min(200, $I('n') ?: 12)); $m = (int)val("SELECT MAX(CAST(substr(id,5) AS INTEGER)) FROM labels"); $start = max($m, 999) + 1; $ids = [];
+        for ($k = 0; $k < $n; $k++) { $id = sprintf('ABE-%04d', $start + $k); q('INSERT INTO labels(id,created) VALUES(?,?) ON CONFLICT(id) DO NOTHING', [$id, now_ms()]); $ids[] = $id; }
+        audit((int)$me['id'], 'étiquettes créées', $ids[0] . ' à ' . end($ids));
+        out(['ok' => true, 'ids' => $ids]);
+
+    case 'passer_en_reel':
+        $me = auth('admin');
+        if (setting('demo') !== '1') fail('Le système est déjà en mode réel.');
+        if ($P('confirm', 20) !== 'EFFACER') fail('Tapez EFFACER pour confirmer.');
+        $pin = $P('pin', 8); if (!preg_match('/^\d{4}$/', $pin) || $pin === '0000') fail('Choisissez un nouveau NIP de 4 chiffres (pas 0000).');
+        $pr = $P('prenom', 40); $nm = $P('nom', 40); if (!$pr) fail('Indiquez votre prénom.');
+        backup_now('-avant-reel');
+        db()->beginTransaction();
+        foreach (['typing', 'messages', 'notifs', 'reports', 'quotes', 'invoices', 'requests', 'reminders', 'clock', 'stock', 'jobs', 'units', 'labels', 'clients', 'comms', 'ratelimit'] as $t) db()->exec("DELETE FROM $t");
+        q('DELETE FROM push_subs WHERE user_id<>?', [$me['id']]); q('DELETE FROM tokens WHERE user_id<>?', [$me['id']]); q('DELETE FROM users WHERE id<>?', [$me['id']]);
+        q('UPDATE users SET prenom=?, nom=?, pin_hash=?, fails=0, lock_until=0 WHERE id=?', [$pr, $nm, password_hash($pin, PASSWORD_DEFAULT), $me['id']]);
+        setting('demo', '0'); setting('prix_a_verifier', '1'); q("DELETE FROM settings WHERE k LIKE 'cid\\_%' ESCAPE '\\'");
+        db()->commit();
+        audit((int)$me['id'], 'passage en mode réel');
+        out(['ok' => true]);
+
+    case 'prix_verifies':
+        auth('admin'); setting('prix_a_verifier', '0'); bump(); out(['ok' => true]);
 
     default:
         fail('Action inconnue.', 404);

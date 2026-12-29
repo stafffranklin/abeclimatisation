@@ -29,25 +29,25 @@
   <a class="logo" href="/"><img src="/assets/img/logo/abe-logo.webp?v=2" alt="ABE Climatisation Inc." width="461" height="140"></a>
   <p>ABE Climatisation Inc. · 6199 boulevard Métropolitain Est, Saint-Léonard (Québec) H1P 1X7 · <a href="tel:+14389388530">438 938-8530</a> · Licence RBQ 5747-7218-01</p>
   <div class="legal">
-    <a href="/confidentialite/">Politique de confidentialité</a>
+    <a href="/qrcode/confidentialite/">Politique de confidentialité</a>
     <a href="/conditions-utilisation/">Conditions d’utilisation</a>
     <span>Site conçu par <a href="https://tagvolt.com" target="_blank" rel="noopener">TagVolt Agency</a></span>
   </div>
 </footer>
 
 <script src="/qrcode/assets/qr-data.js?v=2"></script>
-<script src="/qrcode/assets/qr-ui.js?v=3"></script>
+<script src="/qrcode/assets/vendor/qrcode.js"></script>
+<script src="/qrcode/assets/qr-ui.js?v=4"></script>
 <script>
 (function () {
   'use strict';
   var Q = ABEQR, esc = Q.esc, ico = Q.ico;
   var app = document.getElementById('app');
   var id = (Q.param('id') || 'ABE-0412').toUpperCase();
-  Q.demoBar('<a href="/qrcode/">Retour à la présentation</a>');
 
   app.innerHTML = '<div class="blank"><p>Chargement du carnet…</p></div>';
   fetch('/qrcode/api/?a=carnet&scan=1&id=' + encodeURIComponent(id), { cache: 'no-store' }).then(function (r) { return r.json(); })
-    .then(function (j) { if (j.ok && j.unit) render(j.unit); else renderBlank(!!(j.ok && j.blank)); })
+    .then(function (j) { if (j.demo) Q.demoBar('<a href="/qrcode/">Retour à la présentation</a>'); if (j.ok && j.unit) render(j.unit); else renderBlank(!!(j.ok && j.blank)); })
     .catch(function () { app.innerHTML = '<div class="blank"><h1>Pas de connexion</h1><p>Le carnet s’affichera dès que le téléphone aura du réseau. En attendant, ABE répond au 438 938-8530.</p><a class="btn" href="tel:+14389388530">' + ico('phone') + '438 938-8530</a></div>'; });
 
   function render(u) {

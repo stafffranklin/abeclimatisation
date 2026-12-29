@@ -56,10 +56,11 @@ tfoot .g td{font-family:var(--fd);font-weight:800;font-size:26px;color:var(--nav
   function money(n) { return (+n || 0).toLocaleString('fr-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' $'; }
   var MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
   function fmt(s) { if (!s) return ''; var d = new Date(s + 'T12:00:00'); return d.getDate() + ' ' + MOIS[d.getMonth()] + ' ' + d.getFullYear(); }
-  var foot = '<p class="credit noprint">ABE Climatisation Inc. · 438 938-8530 · Site conçu par <a href="https://tagvolt.com" target="_blank" rel="noopener">TagVolt Agency</a></p><p class="legal noprint"><a href="/confidentialite/">Politique de confidentialité</a><a href="/conditions-utilisation/">Conditions d’utilisation</a></p>';
+  var CO = { nom: 'ABE Climatisation Inc.', adresse: '6199 boulevard Métropolitain Est, Saint-Léonard (Québec) H1P 1X7', tel: '438 938-8530', rbq: '5747-7218-01', interac: 'info@abeclimatisation.com', tps: '', tvq: '' };
+  var foot = '<p class="credit noprint">Site conçu par <a href="https://tagvolt.com" target="_blank" rel="noopener">TagVolt Agency</a></p><p class="legal noprint"><a href="/qrcode/confidentialite/">Politique de confidentialité</a><a href="/conditions-utilisation/">Conditions d’utilisation</a></p>';
   fetch('/qrcode/api/?a=doc&t=' + encodeURIComponent(t), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
     if (!j.ok) { app.innerHTML = '<div class="dc-p"><div class="dc-b" style="text-align:center"><h1 style="font-size:30px;color:var(--navy-900)">Document introuvable</h1><p style="margin:10px 0 18px">' + esc(j.message) + '</p><a class="btn" href="tel:+14389388530">438 938-8530</a></div></div>' + foot; return; }
-    render(j.kind, j.doc);
+    CO = j.entreprise || CO; render(j.kind, j.doc);
   }).catch(function () { app.innerHTML = '<p style="text-align:center;padding:60px 0">Pas de connexion. Réessayez dans un instant.</p>'; });
 
   function render(kind, x) {
@@ -69,12 +70,12 @@ tfoot .g td{font-family:var(--fd);font-weight:800;font-size:26px;color:var(--nav
       : (x.signed ? '<span class="st ok">Acceptée' + (x.signed_by ? ' par ' + esc(x.signed_by) : '') + '</span>' : (x.statut === 'refusée' ? '<span class="st wait">Refusée</span>' : '<span class="st wait">En attente de votre accord</span>'));
     app.innerHTML = '<div class="dc-p"><div class="dc-h"><img src="/assets/img/logo/abe-logo.png" alt="ABE Climatisation Inc."><div class="r"><b>' + (fac ? 'Facture' : 'Soumission') + '</b>' + esc(x.no) + '<br>' + fmt(x.date) + '</div></div><div class="dc-b">' +
       '<p style="margin-bottom:18px">' + status + '</p>' +
-      '<div class="dc-to"><div><span>' + (fac ? 'Facturé à' : 'Préparée pour') + '</span><b>' + esc(c.nom || x.site || '') + '</b><br>' + esc(c.rue || '') + (c.quartier || x.quartier ? '<br>' + esc(c.quartier || x.quartier) : '') + '</div><div><span>De</span><b>ABE Climatisation Inc.</b><br>6199 boulevard Métropolitain Est<br>Saint-Léonard (Québec) H1P 1X7<br>438 938-8530 · Licence RBQ 5747-7218-01</div></div>' +
+      '<div class="dc-to"><div><span>' + (fac ? 'Facturé à' : 'Préparée pour') + '</span><b>' + esc(c.nom || x.site || '') + '</b><br>' + esc(c.rue || '') + (c.quartier || x.quartier ? '<br>' + esc(c.quartier || x.quartier) : '') + '</div><div><span>De</span><b>' + esc(CO.nom) + '</b><br>' + esc(CO.adresse).replace(', ', '<br>') + '<br>' + esc(CO.tel) + (CO.rbq ? ' · Licence RBQ ' + esc(CO.rbq) : '') + (CO.tps ? '<br>TPS ' + esc(CO.tps) + ' · TVQ ' + esc(CO.tvq) : '') + '</div></div>' +
       '<table><thead><tr><th>Description</th><th class="num">Qté</th><th class="num">Prix</th><th class="num">Montant</th></tr></thead><tbody>' +
       x.lines.map(function (l) { return '<tr><td>' + esc(l[0]) + '</td><td class="num">' + String(l[1]).replace('.', ',') + '</td><td class="num">' + money(l[2]) + '</td><td class="num">' + money(l[1] * l[2]) + '</td></tr>'; }).join('') +
       '</tbody><tfoot><tr><td colspan="3" class="num">Sous-total</td><td class="num">' + money(x.sub) + '</td></tr><tr><td colspan="3" class="num">TPS 5 %</td><td class="num">' + money(x.tps) + '</td></tr><tr><td colspan="3" class="num">TVQ 9,975 %</td><td class="num">' + money(x.tvq) + '</td></tr><tr class="g"><td colspan="3" class="num">Total</td><td class="num">' + money(x.total) + '</td></tr></tfoot></table>' +
       (x.note ? '<p style="margin-top:18px;font-size:14.5px">' + esc(x.note) + '</p>' : '') +
-      (fac && x.statut !== 'payée' ? '<div class="box"><h2>Comment payer</h2>Virement Interac à <b>info@abeclimatisation.com</b> en indiquant le numéro ' + esc(x.no) + ', par carte au 438 938-8530, ou par chèque à l’ordre d’ABE Climatisation Inc.</div>' : '') +
+      (fac && x.statut !== 'payée' ? '<div class="box"><h2>Comment payer</h2>Virement Interac à <b>' + esc(CO.interac) + '</b> en indiquant le numéro ' + esc(x.no) + ', par carte au ' + esc(CO.tel) + ', ou par chèque à l’ordre de ' + esc(CO.nom) + '.</div>' : '') +
       (!fac && x.signed && x.sig ? '<div class="box"><h2>Accord du client</h2><img src="' + x.sig + '" alt="Signature" style="max-width:280px"></div>' : '') +
       (!fac && !x.signed && x.statut !== 'refusée' ? '<div class="box noprint" id="sg"><h2>Accepter la soumission</h2><p>Écrivez votre nom et signez avec le doigt. ABE est prévenu tout de suite et vous rappelle pour fixer la date des travaux.</p>' +
         '<div class="fld" style="margin-top:12px"><label for="nm">Votre nom</label><input id="nm" autocomplete="name"></div><div class="sigw"><canvas></canvas><span>Signature</span><button type="button" id="clr">Effacer</button></div>' +

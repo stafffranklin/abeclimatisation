@@ -3,6 +3,20 @@
   'use strict';
   var Q = window.ABEQR;
   var LOGO = '/assets/img/logo/abe-logo.png';
+  // Code QR fabriqué dans le navigateur pour n'importe quel numéro (qrcode-generator, MIT) ;
+  // sinon, image toute faite du dossier assets/qr (étiquettes de démonstration).
+  var QRC = {};
+  var staticQr = Q.qr;
+  Q.qr = function (id) {
+    if (!window.qrcode) return staticQr(id);
+    if (QRC[id]) return QRC[id];
+    var host = /abeclimatisation\.com$/.test(location.hostname) ? location.host : 'abeclimatisation.com';
+    var q = window.qrcode(0, 'M'); q.addData('https://' + host + '/qrcode/a/?id=' + id); q.make();
+    var n = q.getModuleCount(), d = '';
+    for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (q.isDark(r, c)) d += 'M' + (c + 2) + ' ' + (r + 2) + 'h1v1h-1z';
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + (n + 4) + ' ' + (n + 4) + '" shape-rendering="crispEdges"><path fill="#0c1d36" d="' + d + '"/></svg>';
+    return (QRC[id] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
+  };
 
   Q.label = function (id, mini) {
     if (mini) {

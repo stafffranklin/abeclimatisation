@@ -1,0 +1,15 @@
+<?php
+/*
+ * ABE · fichier de configuration privé
+ * Copiez ce fichier sous le nom abe-config.php DANS LE DOSSIER QUI CONTIENT public_html
+ * (au-dessus du site, jamais dans public_html), puis remplacez les valeurs.
+ * Ce fichier n'est jamais envoyé sur GitHub.
+ */
+
+// Textos (Twilio) : console.twilio.com › Account Info
+define('ABE_TWILIO_SID', 'ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx');
+define('ABE_TWILIO_TOKEN', 'votre_jeton_twilio');
+define('ABE_TWILIO_FROM', '+14385550000'); // numéro Twilio canadien acheté
+
+// Courriels : adresse d'expédition qui existe sur le domaine (créée dans hPanel › Courriels)
+define('ABE_MAIL_FROM', 'noreply@abeclimatisation.com');

@@ -71,7 +71,7 @@ function audit(?int $uid, string $action, string $detail = ''): void {
 /* ---------- schéma ---------- */
 function schema(PDO $pdo): void {
     $v = (int)($pdo->query("SELECT name FROM sqlite_master WHERE type='table' AND name='settings'")->fetchColumn() ? $pdo->query("SELECT v FROM settings WHERE k='schema'")->fetchColumn() : 0);
-    if ($v >= 2) return;
+    if ($v >= 3) return;
     if ($v < 1) {
     $pdo->exec(<<<SQL
 CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT);
@@ -101,7 +101,44 @@ SQL);
     $pdo->exec("INSERT INTO settings(k,v) VALUES('rev','1') ON CONFLICT(k) DO NOTHING");
     seed();
     }
-    migrate_v2($pdo);
+    if ($v < 2) migrate_v2($pdo);
+    migrate_v3($pdo);
+}
+/* v3 : réglages de l'entreprise, journal des textos et courriels. */
+const CO_DEFAULTS = ['co_nom' => 'ABE Climatisation Inc.', 'co_adresse' => '6199 boulevard Métropolitain Est, Saint-Léonard (Québec) H1P 1X7', 'co_tel' => '438 938-8530',
+    'co_courriel' => 'info@abeclimatisation.com', 'co_site' => 'abeclimatisation.com', 'co_rbq' => '5747-7218-01', 'co_tps' => '', 'co_tvq' => '', 'co_interac' => 'info@abeclimatisation.com',
+    'co_resp_nom' => '', 'co_resp_courriel' => 'info@abeclimatisation.com', 'co_serveur' => 'chez notre hébergeur Hostinger, dans un centre de données situé aux États-Unis',
+    'co_msg_route' => 'Bonjour, ici {entreprise}. {tech} est en route vers chez vous. Pour nous joindre : {tel}.',
+    'co_msg_rappel' => 'Bonjour {client}, l’entretien de votre {appareil} est recommandé vers le {date}. Prenez rendez-vous au {tel} ou ici : {lien}. {entreprise}. Répondez STOP pour ne plus recevoir de rappels.',
+    'co_msg_doc' => 'Bonjour {client}, voici votre {document} {no} de {entreprise} ({montant}) : {lien}'];
+function migrate_v3(PDO $pdo): void {
+    $pdo->exec('CREATE TABLE IF NOT EXISTS comms(id INTEGER PRIMARY KEY, canal TEXT, dest TEXT, sujet TEXT, corps TEXT, statut TEXT, ref TEXT, err TEXT, sid TEXT, t INTEGER)');
+    $st = $pdo->prepare('INSERT INTO settings(k,v) VALUES(?,?) ON CONFLICT(k) DO NOTHING');
+    foreach (CO_DEFAULTS as $k => $v) $st->execute([$k, $v]);
+    $pdo->exec("INSERT INTO settings(k,v) VALUES('schema','3') ON CONFLICT(k) DO UPDATE SET v='3'");
+}
+function entreprise(): array { $o = []; foreach (CO_DEFAULTS as $k => $v) if (!str_starts_with($k, 'co_msg')) $o[substr($k, 3)] = setting($k) ?? $v; return $o; }
+
+/* Sauvegarde automatique : une copie de la base par jour (30 gardées), faite à la première requête du jour. */
+function backup_dir(): string { $d = priv_dir() . '/backups'; if (!is_dir($d)) @mkdir($d, 0750, true); return $d; }
+function backup_now(string $suffix = ''): ?string {
+    if (defined('ABE_DB_DSN')) return null;
+    $f = backup_dir() . '/abe-' . date('Y-m-d') . $suffix . '.sqlite';
+    if (is_file($f)) @unlink($f);
+    try { db()->exec('VACUUM INTO ' . db()->quote($f)); }
+    catch (Throwable $e) { db()->exec('PRAGMA wal_checkpoint(FULL)'); if (!@copy(priv_dir() . '/abe.sqlite', $f)) return null; }
+    $all = glob(backup_dir() . '/abe-*.sqlite') ?: []; rsort($all);
+    foreach (array_slice($all, 30) as $old) @unlink($old);
+    return $f;
+}
+function backup_daily(): void {
+    if (setting('backup_day') === today()) return;
+    setting('backup_day', today());
+    backup_now();
+}
+function backups_list(): array {
+    $o = []; foreach (glob(backup_dir() . '/abe-*.sqlite') ?: [] as $f) $o[] = ['nom' => basename($f), 'taille' => filesize($f), 't' => filemtime($f) * 1000];
+    usort($o, fn($a, $b) => $b['t'] <=> $a['t']); return $o;
 }
 /* v2 : pièces jointes dans le chat, chiffrement des notifications, liens clients des factures et soumissions. */
 function migrate_v2(PDO $pdo): void {
