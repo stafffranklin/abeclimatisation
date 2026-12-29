@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Document · ABE Climatisation</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1B3F72">
+<link rel="icon" href="/favicon.ico?v=3" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/logo/favicon-32.png?v=3">
+<link rel="apple-touch-icon" href="/assets/img/logo/apple-touch-icon.png?v=3">
+<link rel="stylesheet" href="/qrcode/assets/qr.css?v=5">
+<style>
+body{background:#eef1f5}
+.dc{max-width:760px;margin:0 auto;padding:22px 14px 50px}
+.dc-p{background:#fff;border-radius:10px;box-shadow:0 1px 0 rgba(12,29,54,.06),0 0 0 1px rgba(12,29,54,.06);overflow:hidden}
+.dc-h{display:flex;justify-content:space-between;gap:16px;padding:24px;border-bottom:4px solid var(--navy);flex-wrap:wrap}
+.dc-h img{height:64px;width:auto}
+.dc-h .r{text-align:right;font-size:14px;color:var(--sub)}
+.dc-h .r b{display:block;font-family:var(--fd);font-size:30px;color:var(--navy-900);text-transform:uppercase}
+.dc-b{padding:24px}
+.dc-to{display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:14.5px;margin-bottom:22px}
+.dc-to span{display:block;font-size:11.5px;color:var(--sub);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:12px;color:var(--sub);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--line);padding:8px 6px}
+td{padding:10px 6px;border-bottom:1px solid var(--line)}
+.num{text-align:right;white-space:nowrap}
+tfoot td{border:0;padding:5px 6px}
+tfoot .g td{font-family:var(--fd);font-weight:800;font-size:26px;color:var(--navy-900);border-top:2px solid var(--navy);padding-top:12px}
+.st{display:inline-flex;align-items:center;gap:8px;font-weight:600;border-radius:99px;padding:6px 14px;font-size:14px}
+.st.ok{background:#e3f3ea;color:var(--green)}.st.wait{background:#fdeedf;color:var(--orange-600)}
+.box{background:#f6f8fb;border-radius:8px;padding:16px;margin-top:20px;font-size:14.5px}
+.box h2{font-size:22px;color:var(--navy-900);margin-bottom:8px}
+.sigw{position:relative;background:#fff;border:1.5px dashed rgba(27,63,114,.3);border-radius:8px;height:170px;margin:10px 0;touch-action:none}
+.sigw canvas{width:100%;height:100%;display:block}
+.sigw span{position:absolute;left:16px;right:16px;bottom:34px;border-top:1px solid var(--line);font-size:12px;color:var(--sub);padding-top:4px;pointer-events:none}
+.sigw button{position:absolute;top:8px;right:8px;border:0;background:#eef1f5;border-radius:6px;padding:4px 10px;font-size:13px;cursor:pointer}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 0}
+.dc-f{padding:14px 24px;background:#f6f8fb;font-size:12.5px;color:var(--sub)}
+.credit{text-align:center;font-size:12.5px;color:var(--sub);margin-top:22px}
+.credit a{color:inherit}
+.legal{text-align:center;font-size:12.5px;margin-top:6px}.legal a{color:var(--sub);margin:0 6px}
+@media (max-width:560px){.dc-to{grid-template-columns:1fr}.dc-h,.dc-b{padding:18px}.dc-h .r{text-align:left}}
+@media print{body{background:#fff}.noprint{display:none!important}.dc{padding:0;max-width:none}.dc-p{box-shadow:none}}
+</style>
+</head>
+<body>
+<main class="dc" id="app"><p style="text-align:center;padding:60px 0;color:var(--sub)">Chargement du document…</p></main>
+<script>
+(function () {
+  'use strict';
+  var app = document.getElementById('app');
+  var t = new URLSearchParams(location.search).get('t') || '';
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function money(n) { return (+n || 0).toLocaleString('fr-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' $'; }
+  var MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+  function fmt(s) { if (!s) return ''; var d = new Date(s + 'T12:00:00'); return d.getDate() + ' ' + MOIS[d.getMonth()] + ' ' + d.getFullYear(); }
+  var foot = '<p class="credit noprint">ABE Climatisation Inc. · 438 938-8530 · Site conçu par <a href="https://tagvolt.com" target="_blank" rel="noopener">TagVolt Agency</a></p><p class="legal noprint"><a href="/confidentialite/">Politique de confidentialité</a><a href="/conditions-utilisation/">Conditions d’utilisation</a></p>';
+  fetch('/qrcode/api/?a=doc&t=' + encodeURIComponent(t), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+    if (!j.ok) { app.innerHTML = '<div class="dc-p"><div class="dc-b" style="text-align:center"><h1 style="font-size:30px;color:var(--navy-900)">Document introuvable</h1><p style="margin:10px 0 18px">' + esc(j.message) + '</p><a class="btn" href="tel:+14389388530">438 938-8530</a></div></div>' + foot; return; }
+    render(j.kind, j.doc);
+  }).catch(function () { app.innerHTML = '<p style="text-align:center;padding:60px 0">Pas de connexion. Réessayez dans un instant.</p>'; });
+
+  function render(kind, x) {
+    var fac = kind === 'facture', c = x.client || {};
+    document.title = (fac ? 'Facture ' : 'Soumission ') + x.no + ' · ABE Climatisation';
+    var status = fac ? (x.statut === 'payée' ? '<span class="st ok">Payée le ' + fmt(x.paid_at) + '</span>' : '<span class="st wait">À payer avant le ' + fmt(x.echeance) + '</span>')
+      : (x.signed ? '<span class="st ok">Acceptée' + (x.signed_by ? ' par ' + esc(x.signed_by) : '') + '</span>' : (x.statut === 'refusée' ? '<span class="st wait">Refusée</span>' : '<span class="st wait">En attente de votre accord</span>'));
+    app.innerHTML = '<div class="dc-p"><div class="dc-h"><img src="/assets/img/logo/abe-logo.png" alt="ABE Climatisation Inc."><div class="r"><b>' + (fac ? 'Facture' : 'Soumission') + '</b>' + esc(x.no) + '<br>' + fmt(x.date) + '</div></div><div class="dc-b">' +
+      '<p style="margin-bottom:18px">' + status + '</p>' +
+      '<div class="dc-to"><div><span>' + (fac ? 'Facturé à' : 'Préparée pour') + '</span><b>' + esc(c.nom || x.site || '') + '</b><br>' + esc(c.rue || '') + (c.quartier || x.quartier ? '<br>' + esc(c.quartier || x.quartier) : '') + '</div><div><span>De</span><b>ABE Climatisation Inc.</b><br>6199 boulevard Métropolitain Est<br>Saint-Léonard (Québec) H1P 1X7<br>438 938-8530 · Licence RBQ 5747-7218-01</div></div>' +
+      '<table><thead><tr><th>Description</th><th class="num">Qté</th><th class="num">Prix</th><th class="num">Montant</th></tr></thead><tbody>' +
+      x.lines.map(function (l) { return '<tr><td>' + esc(l[0]) + '</td><td class="num">' + String(l[1]).replace('.', ',') + '</td><td class="num">' + money(l[2]) + '</td><td class="num">' + money(l[1] * l[2]) + '</td></tr>'; }).join('') +
+      '</tbody><tfoot><tr><td colspan="3" class="num">Sous-total</td><td class="num">' + money(x.sub) + '</td></tr><tr><td colspan="3" class="num">TPS 5 %</td><td class="num">' + money(x.tps) + '</td></tr><tr><td colspan="3" class="num">TVQ 9,975 %</td><td class="num">' + money(x.tvq) + '</td></tr><tr class="g"><td colspan="3" class="num">Total</td><td class="num">' + money(x.total) + '</td></tr></tfoot></table>' +
+      (x.note ? '<p style="margin-top:18px;font-size:14.5px">' + esc(x.note) + '</p>' : '') +
+      (fac && x.statut !== 'payée' ? '<div class="box"><h2>Comment payer</h2>Virement Interac à <b>info@abeclimatisation.com</b> en indiquant le numéro ' + esc(x.no) + ', par carte au 438 938-8530, ou par chèque à l’ordre d’ABE Climatisation Inc.</div>' : '') +
+      (!fac && x.signed && x.sig ? '<div class="box"><h2>Accord du client</h2><img src="' + x.sig + '" alt="Signature" style="max-width:280px"></div>' : '') +
+      (!fac && !x.signed && x.statut !== 'refusée' ? '<div class="box noprint" id="sg"><h2>Accepter la soumission</h2><p>Écrivez votre nom et signez avec le doigt. ABE est prévenu tout de suite et vous rappelle pour fixer la date des travaux.</p>' +
+        '<div class="fld" style="margin-top:12px"><label for="nm">Votre nom</label><input id="nm" autocomplete="name"></div><div class="sigw"><canvas></canvas><span>Signature</span><button type="button" id="clr">Effacer</button></div>' +
+        '<p id="er" style="color:var(--red);font-size:14px" hidden></p><button class="btn btn--block" type="button" id="ok">J’accepte et je signe</button></div>' : '') +
+      '<div class="acts noprint"><button class="btn btn--line" type="button" onclick="window.print()">Imprimer ou enregistrer en PDF</button><a class="btn btn--navy" href="tel:+14389388530">Appeler ABE</a></div>' +
+      '</div><div class="dc-f">Merci de votre confiance. Pour toute question sur ce document, appelez ABE au 438 938-8530.</div></div>' + foot;
+    var sg = document.getElementById('sg'); if (!sg) return;
+    var cv = sg.querySelector('canvas'), r = cv.getBoundingClientRect(); cv.width = r.width * 2; cv.height = r.height * 2;
+    var cx = cv.getContext('2d'); cx.scale(2, 2); cx.lineWidth = 2.4; cx.lineCap = 'round'; cx.strokeStyle = '#0c1d36';
+    var dn = false, drawn = false;
+    function p(e) { var b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; }
+    cv.onpointerdown = function (e) { e.preventDefault(); dn = true; var q = p(e); cx.beginPath(); cx.moveTo(q[0], q[1]); try { cv.setPointerCapture(e.pointerId); } catch (x) {} };
+    cv.onpointermove = function (e) { if (!dn) return; var q = p(e); cx.lineTo(q[0], q[1]); cx.stroke(); drawn = true; };
+    cv.onpointerup = function () { dn = false; };
+    sg.querySelector('#clr').onclick = function () { cx.clearRect(0, 0, cv.width, cv.height); drawn = false; };
+    sg.querySelector('#ok').onclick = function () {
+      var nm = sg.querySelector('#nm').value.trim(), er = sg.querySelector('#er');
+      if (!nm || !drawn) { er.textContent = 'Écrivez votre nom et signez dans le cadre.'; er.hidden = false; return; }
+      this.disabled = true;
+      fetch('/qrcode/api/?a=doc_signer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: t, nom: nm, sig: cv.toDataURL('image/png') }) })
+        .then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) { er.textContent = j.message; er.hidden = false; sg.querySelector('#ok').disabled = false; return; } x = j.doc; x.client = c; render('soumission', x); window.scrollTo(0, 0); })
+        .catch(function () { er.textContent = 'Pas de connexion. Réessayez.'; er.hidden = false; sg.querySelector('#ok').disabled = false; });
+    };
+  }
+})();
+</script>
+</body>
+</html>

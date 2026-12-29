@@ -53,7 +53,7 @@
       // on garde les éléments locaux pas encore envoyés
       var pend = had ? D.reports.filter(function (r) { return !r.synced; }) : [];
       D = j; D.reports = pend.concat(D.reports); ls('cache-' + j.me.id, j);
-      if (silent && had && (unreadMsgs() > prevMsg || unreadNotifs() > prevN)) { var n = D.notifs.find(function (x) { return !+x.lu; }); if (n) banner(n.title, n.text, n.go); }
+      if (silent && had && (unreadMsgs() > prevMsg || unreadNotifs() > prevN)) { var n = D.notifs.find(function (x) { return !+x.lu; }); if (n && !(current === 'msgs' && n.go === 'msgs')) banner(n.title, n.text, n.go); }
       if (!sheets.length) go(current, true); else refreshBadges();
     }).catch(function () {});
   }
@@ -143,7 +143,14 @@
   window.addEventListener('online', function () { refreshOff(); flush().then(function () { refresh(); }); });
   window.addEventListener('offline', refreshOff);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { flush(); refresh(true); } });
-  setInterval(function () { if (!document.hidden) { flush(); refresh(true); } }, 20000);
+  // Synchronisation instantanée : un petit signal toutes les 3 secondes, rechargement seulement si quelque chose a changé.
+  var pinging = false;
+  setInterval(function () {
+    if (document.hidden || !TOK || !D || offline() || pinging || chat) return;
+    pinging = true;
+    api('ping').then(function (j) { pinging = false; if (j.ok && j.rev !== D.rev) refresh(true); }).catch(function () { pinging = false; });
+  }, 3000);
+  setInterval(function () { if (!document.hidden) flush(); }, 20000);
 
   setTimeout(function () {
     document.getElementById('splash').classList.add('out');
@@ -187,6 +194,7 @@
     };
   }
   function afterLogin() {
+    syncPush();
     var sp = new URLSearchParams(location.search), g = sp.get('go'), sc = sp.get('scan');
     if (!L.onb[tech().id]) onboarding(); else go(g && ['today', 'agenda', 'msgs', 'plus'].indexOf(g) > -1 ? g : 'today');
     if (sc) setTimeout(function () { openUnit(sc.toUpperCase()); }, 400);
@@ -219,15 +227,32 @@
       if (p !== 'granted') { toast('Notifications refusées. Changez-le dans les réglages du navigateur.'); return; }
       Promise.all([navigator.serviceWorker.ready, api('vapid')]).then(function (r) {
         return r[0].pushManager.getSubscription().then(function (s) { return s || r[0].pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToU8(r[1].key) }); });
-      }).then(function (sub) { return api('push_sub', { endpoint: sub.endpoint }); }).then(function () { L.push = 1; saveL(); api('push_test', {}); toast('Notifications activées'); if (current === 'today' && !sheets.length) vToday(); })
+      }).then(function (sub) { var k = sub.toJSON().keys || {}; return api('push_sub', { endpoint: sub.endpoint, keys: k }); }).then(function () { L.push = 1; saveL(); return api('push_test', {}); }).then(function (r) { toast(pushMsg(r)); if (current === 'today' && !sheets.length) vToday(); })
         .catch(function () { toast('Impossible d’activer les notifications ici'); });
     });
+  }
+
+  function pushMsg(r) {
+    if (!r || !r.ok) return 'Test impossible pour le moment';
+    if (!r.devices) return 'Aucun appareil abonné : touchez « Activer les notifications »';
+    var ok = r.results.filter(function (x) { return x.code >= 200 && x.code < 300; }).length;
+    return ok ? 'Notification envoyée à ' + ok + ' appareil' + (ok > 1 ? 's' : '') + '. Verrouillez le téléphone pour vérifier.' : 'Le service de notifications a refusé l’envoi (code ' + r.results[0].code + ')';
+  }
+  // Réabonne en silence (clés de chiffrement à jour) si les notifications sont déjà permises.
+  function syncPush() {
+    if (pushState() !== 'granted') return;
+    Promise.all([navigator.serviceWorker.ready, api('vapid')]).then(function (r) {
+      return r[0].pushManager.getSubscription().then(function (s) { return s || r[0].pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToU8(r[1].key) }); });
+    }).then(function (sub) { L.push = 1; saveL(); return api('push_sub', { endpoint: sub.endpoint, keys: sub.toJSON().keys || {} }); }).catch(function () {});
   }
 
   tabs.addEventListener('click', function (e) { var b = e.target.closest('[data-tab]'); if (!b) return; buzz(); if (b.dataset.tab === 'scan') openCam(); else go(b.dataset.tab); });
 
   function go(t, keepScroll) {
     if (!D) return;
+    if (t === 'msgs' && current === 'msgs' && keepScroll && chat) { refreshBadges(); return; }
+    if (chat && t !== 'msgs') { chat.destroy(); chat = null; }
+    main.classList.remove('chatmode');
     current = t;
     tabs.querySelectorAll('[data-tab]').forEach(function (b) { b.classList.toggle('on', b.dataset.tab === t); });
     refreshOff();
@@ -329,31 +354,20 @@
     bindCommon();
   }
 
-  /* ---------- Messages ---------- */
+  /* ---------- Messages (instantané) ---------- */
+  var chat = null;
   function vMsgs() {
-    header('Messages', 'Bureau ABE', { noSync: true });
-    var M = D.msgs;
-    if (unreadMsgs()) { M.forEach(function (m) { m.read_tech = 1; }); send('lu', { type: 'messages' }); }
-    var day = '';
-    main.innerHTML = '<div class="ap-view chat" id="chat">' + (M.length ? M.map(function (m) {
-      var d = new Date(+m.t).toLocaleDateString('fr-CA', { weekday: 'long', day: 'numeric', month: 'long' }), sep = '';
-      if (d !== day) { day = d; sep = '<div class="day">' + d + '</div>'; }
-      return sep + '<div class="msg ' + (m.sender === 'tech' ? 'me' : 'them') + (m.pending ? ' pend' : '') + '">' + (m.sender !== 'tech' ? '<small>' + esc(m.who) + '</small>' : '') + esc(m.text) + '<time>' + (m.pending ? 'en attente · ' : '') + hhmm(new Date(+m.t)) + '</time></div>';
-    }).join('') : '<p class="empty">Écrivez au bureau ici. André reçoit le message tout de suite.</p>') + '</div>' +
-      '<div class="quick">' + ['Je suis en route', 'J’ai 15 min de retard', 'Besoin d’une pièce', 'Client absent', 'Terminé chez le client'].map(function (q) { return '<button type="button" data-q="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div>' +
-      '<form class="compose" id="cmp"><input id="ctext" placeholder="Écrire au bureau…" autocomplete="off" enterkeyhint="send">' + (Speech ? '<button class="mic" type="button" data-mic2 aria-label="Dicter">' + ico('mic') + '</button>' : '') + '<button type="submit" class="snd" aria-label="Envoyer">' + ico('send') + '</button></form>';
-    requestAnimationFrame(function () { main.scrollTop = main.scrollHeight; });
-    var inp = document.getElementById('ctext');
-    main.querySelectorAll('[data-q]').forEach(function (b) { b.onclick = function () { sendMsg(b.dataset.q); }; });
-    document.getElementById('cmp').onsubmit = function (e) { e.preventDefault(); if (inp.value.trim()) sendMsg(inp.value.trim()); };
-    var mc = main.querySelector('[data-mic2]'); if (mc) mc.onclick = function () { dictate(mc, inp); };
+    header('Messages', 'Bureau ABE · en direct', { noSync: true });
+    main.classList.add('chatmode');
+    main.innerHTML = '<div class="ch-host"></div>';
+    if (chat) chat.destroy();
+    chat = ABEChat.create({ el: main.firstChild, side: 'tech', api: function (a, b, q) { return api(a, b, { q: q || '' }); }, toast: toast, otherName: 'Le bureau', placeholder: 'Écrire au bureau…',
+      emptyTitle: 'Écrivez au bureau', emptyText: 'André reçoit votre message tout de suite. Photos, documents et messages vocaux sont acceptés.',
+      quick: ['Je suis en route', 'J’ai 15 min de retard', 'Besoin d’une pièce', 'Client absent', 'Terminé chez le client'],
+      onRead: function () { D.msgs.forEach(function (m) { m.read_tech = 1; }); if (D.notifs.some(function (n) { return n.go === 'msgs' && !+n.lu; })) api('lu', { type: 'notifs', go: 'msgs' }); D.notifs.forEach(function (n) { if (n.go === 'msgs') n.lu = 1; }); refreshBadges(); },
+      onIncoming: function () { if (navigator.vibrate) navigator.vibrate(25); },
+      onRev: function (r) { if (D && r !== D.rev) { D.rev = r; refresh(true); } } });
     refreshBadges();
-  }
-  function sendMsg(text) {
-    buzz();
-    var m = { id: 'l' + Date.now(), sender: 'tech', who: nomCourt(), text: text, t: Date.now(), read_tech: 1, pending: true };
-    D.msgs.push(m); vMsgs();
-    send('message', { text: text }).then(function (r) { if (r.ok && !r.queued) { m.pending = false; refresh(true); } else if (!r.ok) toast(r.message || 'Message non envoyé'); if (current === 'msgs' && !sheets.length) vMsgs(); });
   }
 
   /* ---------- Plus ---------- */
@@ -362,10 +376,11 @@
     var low = lowStock().length, qn = D.quotes.length, ck = D.clock;
     var tiles = [['reports', 'doc', 'Rapports', D.reports.length + ' rapport' + (D.reports.length > 1 ? 's' : '') + ' récents'], ['quotes', 'tag', 'Soumissions', qn ? qn + ' envoyée' + (qn > 1 ? 's' : '') : 'Faire un prix sur place'],
       ['units', 'list', 'Appareils', D.units.length + ' carnets actifs'], ['stock', 'box', 'Inventaire du camion', low ? low + ' pièce' + (low > 1 ? 's' : '') + ' en stock bas' : 'Tout est en stock', low],
-      ['time', 'clock', 'Feuille de temps', ck && ck.in_t ? 'Pointé à ' + hhmm(new Date(+ck.in_t)) : 'Pas encore pointé'], ['help', 'alert', 'Aide', 'Comment utiliser l’application']];
+      ['invoices', 'tag', 'Factures', (D.invoices || []).length ? (D.invoices || []).filter(function (f) { return f.statut !== 'payée'; }).length + ' à encaisser' : 'Facturer sur place'], ['time', 'clock', 'Feuille de temps', ck && ck.in_t ? 'Pointé à ' + hhmm(new Date(+ck.in_t)) : 'Pas encore pointé'], ['help', 'alert', 'Aide', 'Comment utiliser l’application']];
+    tiles.splice(2, 0, tiles.splice(tiles.findIndex(function (t) { return t[0] === 'invoices'; }), 1)[0]);
     main.innerHTML = '<div class="ap-view"><div class="tiles">' + tiles.map(function (t) { return '<button type="button" class="tile' + (t[4] ? ' warn' : '') + '" data-open="' + t[0] + '">' + ico(t[1]) + '<b>' + t[2] + '</b><span>' + t[3] + '</span></button>'; }).join('') + '</div>' +
       '<div class="menu" style="margin-top:14px"><button type="button" data-open="profile">' + ico('user') + 'Profil et réglages<span class="r">' + ico('chev') + '</span></button><a href="tel:+14389388530">' + ico('phone') + 'Appeler le bureau<span class="r">438 938-8530</span></a></div></div>';
-    main.querySelectorAll('[data-open]').forEach(function (b) { b.onclick = function () { buzz(); ({ reports: openReports, quotes: openQuotes, units: openUnits, stock: openStock, time: openTime, help: openHelp, profile: openProfile })[b.dataset.open](); }; });
+    main.querySelectorAll('[data-open]').forEach(function (b) { b.onclick = function () { buzz(); ({ reports: openReports, invoices: openInvoices, quotes: openQuotes, units: openUnits, stock: openStock, time: openTime, help: openHelp, profile: openProfile })[b.dataset.open](); }; });
   }
 
   /* ---------- écrans poussés ---------- */
@@ -464,6 +479,7 @@
         '<div class="stats" style="margin:14px 0 18px"><div><b>' + mine.length + '</b><span>rapports</span></div><div><b>' + (avg ? avg.toFixed(1).replace('.', ',') : '—') + '</b><span>note clients</span></div><div><b>' + mine.reduce(function (a, r) { return a + r.avant.length + r.apres.length; }, 0) + '</b><span>photos</span></div></div>' +
         '<div class="menu">' +
           '<button type="button" id="pu">' + ico('bell') + 'Notifications sur le téléphone<span class="r">' + (ps === 'granted' && L.push === 1 ? 'activées' : ps === 'denied' ? 'bloquées' : ps === 'non' ? 'non disponibles' : 'à activer') + '</span></button>' +
+          '<button type="button" id="pt">' + ico('send') + 'Tester les notifications<span class="r">écran verrouillé</span></button>' +
           '<label>' + ico('refresh') + 'Simuler une zone sans réseau<input type="checkbox" id="offt"' + (L.offline ? ' checked' : '') + '><span class="sw"></span></label>' +
           '<button type="button" data-install>' + ico('home') + 'Installer sur l’écran d’accueil<span class="r">' + (isStandalone ? 'installée' : '') + '</span></button>' +
           '<button type="button" id="tour">' + ico('alert') + 'Revoir la visite guidée</button>' +
@@ -471,6 +487,7 @@
         '</div><p class="empty" style="padding-top:18px">ABE Technicien · version 3<br>Conçu par TagVolt Agency</p>' });
     bindCommon(el);
     el.querySelector('#pu').onclick = function () { if (ps === 'denied') toast('Notifications bloquées : autorisez-les dans les réglages du navigateur pour abeclimatisation.com'); else enablePush(); };
+    el.querySelector('#pt').onclick = function () { toast('Envoi du test…'); api('push_test', {}).then(function (r) { toast(pushMsg(r)); }); };
     el.querySelector('#offt').onchange = function (e) { L.offline = e.target.checked; saveL(); refreshOff(); if (!L.offline) flush(); toast(L.offline ? 'Mode sans réseau : tout continue de fonctionner' : 'Réseau retrouvé'); };
     el.querySelector('#tour').onclick = function () { closeAll(); L.onb[tech().id] = 0; saveL(); onboarding(); };
     el.querySelector('#lo').onclick = function () { api('logout', {}).catch(function () {}); logout(); };
@@ -517,6 +534,51 @@
     };
   }
 
+  /* ---------- factures sur place ---------- */
+  function billReport(r) {
+    if (offline()) return toast('La facture demande du réseau. Le bureau peut aussi la faire depuis votre rapport.');
+    api('facture_creer', { report_id: r.id }).then(function (j) {
+      if (!j.ok) return toast(j.message);
+      r.facture_id = j.invoice.id; D.invoices = D.invoices || [];
+      if (!D.invoices.some(function (f) { return f.id === j.invoice.id; })) D.invoices.unshift(j.invoice);
+      viewInvoice(j.invoice);
+    });
+  }
+  function openInvoices() {
+    var F = D.invoices || [];
+    var el = sheet({ title: 'Factures', sub: 'Faites sur place depuis vos rapports',
+      body: '<p class="wz-s" style="margin-bottom:12px">Après une intervention, touchez « Faire la facture » : les travaux et les pièces du rapport sont repris avec les taxes. Le client paie sur place ou reçoit un lien pour payer plus tard.</p>' +
+        (F.length ? F.map(function (f, i) { return '<button class="list-i" type="button" data-f="' + i + '"><span class="qi">' + ico('tag') + '</span><span><span class="uid">' + esc(f.no) + '</span><strong>' + esc(f.client ? f.client.nom : '') + '</strong><span>' + fmt(f.date) + ' · ' + money(f.total) + '</span></span><span class="st ' + (f.statut === 'payée' ? 'done' : 'route') + '">' + esc(f.statut) + '</span></button>'; }).join('') : '<p class="empty">Aucune facture pour le moment.</p>') });
+    el.querySelectorAll('[data-f]').forEach(function (b) { b.onclick = function () { viewInvoice(F[+b.dataset.f]); }; });
+  }
+  function shareDoc(d, kind) {
+    var url = location.origin + d.lien, txt = (kind === 'f' ? 'Votre facture ' : 'Votre soumission ') + d.no + ' de ABE Climatisation : ' + url;
+    if (navigator.share) navigator.share({ title: (kind === 'f' ? 'Facture ' : 'Soumission ') + d.no, text: txt, url: url }).catch(function () {});
+    else { navigator.clipboard && navigator.clipboard.writeText(url); toast('Lien copié : collez-le dans un texto au client'); }
+  }
+  function viewInvoice(f) {
+    var c = f.client || {};
+    var el = sheet({ title: 'Facture', sub: esc(f.no) + ' · ' + money(f.total),
+      body: '<div class="rep"><div class="rep-h"><img src="/assets/img/logo/abe-logo.png" alt="ABE Climatisation"><div><b>Facture</b>' + esc(f.no) + '<br>' + fmt(f.date) + '</div></div><div class="rep-b">' +
+        '<h3>Facturé à</h3><div class="kv"><div><span>Client</span><b>' + esc(c.nom || '') + '</b></div><div><span>Adresse</span><b>' + esc((c.rue || '') + (c.quartier ? ', ' + c.quartier : '')) + '</b></div></div>' +
+        '<h3>Détail</h3><table class="qtab">' + f.lines.map(function (l) { return '<tr><td>' + String(l[1]).replace('.', ',') + ' × ' + esc(l[0]) + '</td><td>' + money(l[1] * l[2]) + '</td></tr>'; }).join('') +
+        '<tr class="s"><td>Sous-total</td><td>' + money(f.sub) + '</td></tr><tr><td>TPS 5 %</td><td>' + money(f.tps) + '</td></tr><tr><td>TVQ 9,975 %</td><td>' + money(f.tvq) + '</td></tr><tr class="g"><td>Total</td><td>' + money(f.total) + '</td></tr></table>' +
+        (f.statut === 'payée' ? '<p style="margin-top:14px;font-weight:700;color:var(--green)">Payée le ' + fmt(f.paid_at) + ' · ' + esc(f.mode) + '</p>' : '<p style="margin-top:14px;color:var(--sub);font-size:13.5px">À payer avant le ' + fmt(f.echeance) + '. Le client peut aussi l’ouvrir avec le lien envoyé.</p>') +
+        '</div><div class="rep-f">ABE Climatisation Inc. · 438 938-8530 · Licence RBQ 5747-7218-01</div></div>',
+      foot: f.statut === 'payée' ? '<div class="row"><button class="btn btn--line" type="button" id="sh">' + ico('share') + 'Envoyer au client</button><button class="btn" type="button" id="cl2">' + ico('check') + 'Fermer</button></div>' :
+        '<div class="row"><button class="btn btn--line" type="button" id="sh">' + ico('share') + 'Envoyer le lien</button><button class="btn" type="button" id="pay">' + ico('check') + 'Payée sur place</button></div>' });
+    el.querySelector('#sh').onclick = function () { shareDoc(f, 'f'); };
+    var c2 = el.querySelector('#cl2'); if (c2) c2.onclick = function () { closeSheet(el); };
+    var pay = el.querySelector('#pay'); if (pay) pay.onclick = function () {
+      var w = sheet({ title: 'Paiement reçu', sub: money(f.total), close: true, body: '<p class="wz-s">Comment le client a-t-il payé ?</p><div class="reco">' + ['Interac', 'Carte', 'Comptant', 'Chèque'].map(function (m, i) { return '<label><input type="radio" name="pm" value="' + m + '"' + (i === 0 ? ' checked' : '') + '><span>' + m + '</span></label>'; }).join('') + '</div>',
+        foot: '<button class="btn btn--block" type="button" id="ok">' + ico('check') + 'Confirmer le paiement</button>' });
+      w.querySelector('#ok').onclick = function () {
+        var mode = w.querySelector('input[name=pm]:checked').value;
+        api('facture_payee', { id: f.id, mode: mode }).then(function (j) { if (!j.ok) return toast(j.message); Object.assign(f, j.invoice); closeSheet(w); closeSheet(el); toast('Paiement enregistré · le bureau est prévenu'); setTimeout(function () { viewInvoice(f); }, 360); });
+      };
+    };
+  }
+
   /* ---------- soumissions ---------- */
   function openQuotes() {
     var el = sheet({ title: 'Soumissions', sub: D.quotes.length + ' soumission' + (D.quotes.length > 1 ? 's' : ''),
@@ -550,13 +612,14 @@
     };
   }
   function viewQuote(q) {
-    sheet({ title: 'Soumission', sub: esc(q.no || 'En attente d’envoi'), body: '<div class="rep"><div class="rep-h"><img src="/assets/img/logo/abe-logo.png" alt="ABE Climatisation"><div><b>Soumission</b>' + esc(q.no || '') + '<br>' + fmt(q.date) + '</div></div><div class="rep-b">' +
+    var el = sheet({ title: 'Soumission', sub: esc(q.no || 'En attente d’envoi'), body: '<div class="rep"><div class="rep-h"><img src="/assets/img/logo/abe-logo.png" alt="ABE Climatisation"><div><b>Soumission</b>' + esc(q.no || '') + '<br>' + fmt(q.date) + '</div></div><div class="rep-b">' +
       '<h3>Client</h3><div class="kv"><div><span>Client</span><b>' + esc(q.site) + '</b></div><div><span>Lieu</span><b>' + esc(q.quartier) + '</b></div><div><span>Appareil</span><b>' + esc(q.unit) + '</b></div><div><span>Préparée par</span><b>' + esc(q.tech) + '</b></div></div>' +
       '<h3>Travaux</h3><table class="qtab">' + q.lines.map(function (l) { return '<tr><td>' + l[1] + ' × ' + esc(l[0]) + '</td><td>' + money(l[1] * l[2]) + '</td></tr>'; }).join('') +
       '<tr class="s"><td>Sous-total</td><td>' + money(q.sub) + '</td></tr><tr><td>TPS 5 %</td><td>' + money(q.tps) + '</td></tr><tr><td>TVQ 9,975 %</td><td>' + money(q.tvq) + '</td></tr><tr class="g"><td>Total</td><td>' + money(q.total) + '</td></tr></table>' +
       (q.note ? '<h3>Conditions</h3><p>' + esc(q.note) + '</p>' : '') + '<h3>Accord du client</h3>' + (q.sig ? '<img class="sg" src="' + q.sig + '" alt="Signature">' : '<p style="color:var(--sub)">Envoyée au client pour signature.</p>') +
       '</div><div class="rep-f">ABE Climatisation Inc. · 438 938-8530 · Licence RBQ 5747-7218-01</div></div>',
-      foot: '<div class="row"><button class="btn btn--line" type="button" onclick="window.print()">' + ico('print') + 'PDF</button><button class="btn" type="button" onclick="this.closest(\'.scr\').querySelector(\'.back\').click()">' + ico('check') + 'Fermer</button></div>' });
+      foot: '<div class="row"><button class="btn btn--line" type="button" onclick="window.print()">' + ico('print') + 'PDF</button>' + (q.lien ? '<button class="btn" type="button" data-shq>' + ico('share') + (q.signed ? 'Envoyer au client' : 'Envoyer pour signature') + '</button>' : '<button class="btn" type="button" onclick="this.closest(\'.scr\').querySelector(\'.back\').click()">' + ico('check') + 'Fermer</button>') + '</div>' });
+    var shq = el.querySelector('[data-shq]'); if (shq) shq.onclick = function () { shareDoc(q, 'q'); };
   }
 
   /* ---------- caméra ---------- */
@@ -730,11 +793,13 @@
       var nextJ = todayJobs().find(function (j) { return j.statut !== 'done'; });
       var el = sheet({ title: 'Intervention terminée', sub: esc(rep.no || 'En attente d’envoi'), close: true,
         body: '<div class="done-scr" style="padding-top:10px"><div class="big">' + ico('check') + '</div><h2>' + (rep.synced ? 'Rapport envoyé' : 'Rapport enregistré') + '</h2><p>' + (rep.synced ? 'Le bureau l’a reçu et le carnet ' + esc(W.unit) + ' est à jour.' : 'Pas de réseau : il partira tout seul dès le retour du réseau.') + ' Durée : ' + dur + ' min.</p>' +
+          (rep.id ? '<button class="btn btn--block" type="button" id="mkf" style="margin-bottom:10px">' + ico('tag') + 'Faire la facture maintenant</button>' : '') +
           (W.reco === 'Soumission à préparer' ? '<button class="btn btn--line btn--block" type="button" id="mkq" style="margin-bottom:10px">' + ico('tag') + 'Préparer la soumission maintenant</button>' : '') +
           (nextJ ? '<div class="card" style="text-align:left"><small style="color:var(--sub);font-size:12.5px">Prochain rendez-vous · ' + heure(nextJ.heure) + '</small><b style="display:block;font-size:17px;margin-top:2px">' + esc(nextJ.site) + '</b><span style="font-size:13.5px;color:var(--sub)">' + esc(nextJ.type) + ' · ' + esc(nextJ.quartier) + '</span></div>' : '') + '</div>',
         foot: '<button class="btn btn--block" type="button" id="vr">' + ico('doc') + 'Voir le rapport</button><button class="btn btn--line btn--block" style="margin-top:8px" type="button" id="bk">Retour à la journée</button>' });
       el.querySelector('#vr').onclick = function () { openReport(rep); };
       el.querySelector('#bk').onclick = function () { closeAll(); go('today'); };
+      var mf = el.querySelector('#mkf'); if (mf) mf.onclick = function () { billReport(rep); };
       var mk = el.querySelector('#mkq'); if (mk) mk.onclick = function () { var uu = unitById(W.unit) || u; newQuote(uu); };
       if (!r.queued) refresh(true);
     });
@@ -761,7 +826,8 @@
       '</div><div class="rep-f">ABE Climatisation Inc. · 6199 boulevard Métropolitain Est, Saint-Léonard · 438 938-8530 · Licence RBQ 5747-7218-01</div></div>' +
       (r.interne ? '<div class="card" style="margin-top:12px"><b style="font-size:13px;color:var(--orange-600)">Note interne (non envoyée au client)</b><p style="font-size:14px;margin-top:4px">' + esc(r.interne) + '</p></div>' : '');
     var el = sheet({ title: 'Rapport', sub: esc(r.no || ''), body: html,
-      foot: '<div class="row"><button class="btn btn--line" type="button" onclick="window.print()">' + ico('print') + 'PDF</button><button class="btn" type="button" id="shr">' + ico('share') + 'Partager</button></div>' });
+      foot: '<div class="row"><button class="btn btn--line" type="button" onclick="window.print()">' + ico('print') + 'PDF</button><button class="btn btn--line" type="button" id="shr">' + ico('share') + 'Partager</button>' + (r.id ? '<button class="btn" type="button" id="bil">' + ico('tag') + (r.facture_id ? 'Facture' : 'Facturer') + '</button>' : '') + '</div>' });
+    var bil = el.querySelector('#bil'); if (bil) bil.onclick = function () { billReport(r); };
     var bai = el.querySelector('.ba-b img'); if (bai) bai.style.width = el.querySelector('.ba').offsetWidth + 'px';
     var rg = el.querySelector('#ba input'); if (rg) rg.oninput = function () { el.querySelector('.ba-b').style.width = rg.value + '%'; el.querySelector('.ba-h').style.left = rg.value + '%'; };
     el.querySelector('#shr').onclick = function () {

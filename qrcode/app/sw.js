@@ -1,7 +1,7 @@
 /* ABE Technicien : hors réseau + notifications push. */
-const CACHE = 'abe-tech-v3';
+const CACHE = 'abe-tech-v4';
 const SHELL = [
-  '/qrcode/app/', '/qrcode/app/app.js?v=3', '/qrcode/app/app.css?v=3',
+  '/qrcode/app/', '/qrcode/app/app.js?v=4', '/qrcode/app/app.css?v=4', '/qrcode/assets/chat.js?v=1', '/qrcode/assets/chat.css?v=1',
   '/qrcode/assets/qr.css?v=5', '/qrcode/assets/qr-data.js?v=2', '/qrcode/assets/qr-ui.js?v=3',
   '/qrcode/assets/icons.svg', '/qrcode/assets/vendor/jsQR.min.js',
   '/assets/img/logo/abe-logo.png', '/assets/img/logo/icon-192.png',
@@ -23,16 +23,19 @@ self.addEventListener('fetch', e => {
 // Push sans contenu : on demande au serveur la dernière notification non lue.
 self.addEventListener('push', e => {
   e.waitUntil((async () => {
-    let n = { title: 'ABE Technicien', text: 'Nouvelle notification', go: 'today' }, count = 0;
-    try {
+    let n = null, count = 0;
+    // Contenu chiffré joint à la notification : affiché même sans réseau.
+    try { if (e.data) { n = e.data.json(); count = n.count || 0; } } catch (err) {}
+    if (!n) try {
       const sub = await self.registration.pushManager.getSubscription();
       const r = await fetch('/qrcode/api/?a=push_dernier', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ endpoint: sub ? sub.endpoint : '' }) });
       const j = await r.json(); if (j.n) n = j.n; count = j.count || 0;
     } catch (err) {}
+    n = n || { title: 'ABE Technicien', text: 'Nouveau message du bureau', go: 'today' };
     if (self.navigator && self.navigator.setAppBadge && count) { try { await self.navigator.setAppBadge(count); } catch (x) {} }
     const cl = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     cl.forEach(c => c.postMessage({ type: 'push' }));
-    await self.registration.showNotification(n.title, { body: n.text, icon: '/assets/img/logo/icon-192.png', badge: '/assets/img/logo/icon-192.png', tag: 'abe-' + Date.now(), data: { go: n.go || 'today' }, vibrate: [60, 40, 60] });
+    await self.registration.showNotification(n.title, { body: n.text, icon: '/assets/img/logo/icon-192.png', badge: '/assets/img/logo/icon-192.png', tag: 'abe-' + Date.now(), renotify: true, data: { go: n.go || 'today' }, vibrate: [80, 50, 80], timestamp: Date.now() });
   })());
 });
 self.addEventListener('notificationclick', e => {

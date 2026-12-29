@@ -70,6 +70,48 @@ try {
         header('Cache-Control: private, max-age=31536000, immutable');
         readfile($f); exit;
 
+    case 'fichier':
+        $id = $_GET['id'] ?? '';
+        if (!preg_match('/^[a-f0-9]{24}[a-z0-9]$/', $id) || !is_file($f = priv_dir() . '/media/' . $id)) { http_response_code(404); exit; }
+        $m = one('SELECT ftype, fname FROM messages WHERE file=? LIMIT 1', [$id]);
+        if (!$m) { http_response_code(404); exit; }
+        $size = filesize($f); $start = 0; $end = $size - 1;
+        header('Content-Type: ' . $m['ftype']);
+        header('X-Content-Type-Options: nosniff');
+        header('Accept-Ranges: bytes');
+        header('Cache-Control: private, max-age=31536000, immutable');
+        $inline = preg_match('#^(image|audio|video)/|^application/pdf$#', $m['ftype']);
+        header('Content-Disposition: ' . ($inline ? 'inline' : 'attachment') . "; filename*=UTF-8''" . rawurlencode($m['fname'] ?: 'fichier'));
+        if (preg_match('/bytes=(\d*)-(\d*)/', $_SERVER['HTTP_RANGE'] ?? '', $r)) {
+            if ($r[1] !== '') { $start = (int)$r[1]; if ($r[2] !== '') $end = min($end, (int)$r[2]); } elseif ($r[2] !== '') { $start = max(0, $size - (int)$r[2]); }
+            if ($start > $end) { http_response_code(416); header("Content-Range: bytes */$size"); exit; }
+            http_response_code(206); header("Content-Range: bytes $start-$end/$size");
+        }
+        header('Content-Length: ' . ($end - $start + 1));
+        $fh = fopen($f, 'rb'); fseek($fh, $start); $left = $end - $start + 1;
+        while ($left > 0 && !feof($fh)) { $chunk = fread($fh, min(65536, $left)); echo $chunk; $left -= strlen($chunk); }
+        fclose($fh); exit;
+
+    case 'doc':
+        $t = $P('t', 40); if (!preg_match('/^[a-f0-9]{32}$/', $t)) fail('Lien invalide.', 404);
+        if ($x = one('SELECT * FROM invoices WHERE token=?', [$t])) out(['ok' => true, 'kind' => 'facture', 'doc' => invoice_out($x)]);
+        if ($x = one('SELECT * FROM quotes WHERE token=?', [$t])) { $o = quote_out($x); $o['client'] = $x['client_id'] ? one('SELECT nom, quartier, rue, tel, courriel FROM clients WHERE id=?', [$x['client_id']]) : null; out(['ok' => true, 'kind' => 'soumission', 'doc' => $o]); }
+        fail('Ce document n’existe plus. Appelez ABE au 438 938-8530.', 404);
+
+    case 'doc_signer':
+        $t = $P('t', 40);
+        $x = preg_match('/^[a-f0-9]{32}$/', $t) ? one('SELECT * FROM quotes WHERE token=?', [$t]) : null;
+        if (!$x) fail('Soumission introuvable.', 404);
+        if ($x['sig']) out(['ok' => true, 'doc' => quote_out($x)]);
+        if (!ratelimit('sig' . ip_key(), 10, 600)) fail('Trop d’essais. Réessayez plus tard.', 429);
+        $sig = !empty($IN['sig']) && is_string($IN['sig']) ? save_photo($IN['sig']) : null;
+        $nom = $P('nom', 80);
+        if (!$sig || !$nom) fail('Écrivez votre nom et signez dans le cadre.');
+        q("UPDATE quotes SET sig=?, statut='acceptée', signed_at=?, signed_by=? WHERE id=?", [$sig, now_ms(), $nom, $x['id']]);
+        $site = (string)val('SELECT nom FROM clients WHERE id=?', [$x['client_id']]);
+        notify(array_merge(admins(), $x['tech_id'] ? [(int)$x['tech_id']] : []), 'tag', 'Soumission acceptée en ligne · ' . $site, $x['no'] . ' signée par ' . $nom . ' · ' . number_format((float)$x['total'], 2, ',', ' ') . ' $', 'soumissions');
+        out(['ok' => true, 'doc' => quote_out(one('SELECT * FROM quotes WHERE id=?', [$x['id']]))]);
+
     case 'vapid':
         require_once __DIR__ . '/push.php';
         out(['ok' => true, 'key' => vapid_keys()[1]]);
@@ -98,7 +140,8 @@ try {
                 'u' => $uf ? ['type' => $uf['type'], 'marque' => $uf['marque'], 'photo' => $uf['photo'], 'status' => $uf['status'], 'statusLabel' => $uf['statusLabel']] : null];
         }, $jobs);
         $units = array_map(function ($u) { $f = unit_full($u); unset($f['hist'], $f['client']); return $f; }, all('SELECT * FROM units ORDER BY id'));
-        $msgs = all('SELECT id, sender, who, text, t, read_tech FROM messages WHERE tech_id=? ORDER BY t DESC LIMIT 80', [$uid]);
+        $msgs = array_map('message_out', all('SELECT * FROM messages WHERE tech_id=? ORDER BY id DESC LIMIT 100', [$uid]));
+        $inv = array_map(fn($x) => invoice_out($x), all('SELECT * FROM invoices WHERE tech_id=? AND created>? ORDER BY id DESC LIMIT 30', [$uid, now_ms() - 60 * 86400e3]));
         $notifs = all('SELECT id, ico, title, text, go, t, lu FROM notifs WHERE user_id=? ORDER BY id DESC LIMIT 30', [$uid]);
         $stock = all("SELECT c.id, c.nom, c.unite, c.minimum, c.prix, COALESCE(s.qty,0) AS qty FROM catalog c LEFT JOIN stock s ON s.part_id=c.id AND s.tech_id=? WHERE c.sorte='piece' AND c.actif=1 ORDER BY c.id", [$uid]);
         $cat = all("SELECT id, nom, prix FROM catalog WHERE sorte='travail' AND actif=1 ORDER BY id");
@@ -108,7 +151,7 @@ try {
         $week = []; for ($k = 4; $k >= 0; $k--) { $d = today(-$k); $c = one('SELECT in_t, out_t FROM clock WHERE user_id=? AND date=?', [$uid, $d]); $week[] = [$d, $c && $c['in_t'] ? (int)round((($c['out_t'] ?: ($d === today() ? now_ms() : $c['in_t'])) - $c['in_t']) / 60000) : ($d === today() ? 0 : [0, 432, 455, 418, 470][$k] ?? 0)]; }
         $blanks = array_column(all('SELECT l.id FROM labels l LEFT JOIN units u ON u.id=l.id WHERE u.id IS NULL ORDER BY l.id LIMIT 4'), 'id');
         out(['ok' => true, 'me' => ['id' => $uid, 'prenom' => $me['prenom'], 'nom' => $me['nom'], 'role' => $me['role'], 'camion' => $me['camion']], 'today' => today(),
-            'jobs' => $jobs, 'units' => $units, 'msgs' => array_reverse($msgs), 'notifs' => $notifs, 'stock' => $stock, 'catalog' => $cat, 'quotes' => $quotes, 'reports' => $reports,
+            'jobs' => $jobs, 'units' => $units, 'msgs' => array_reverse($msgs), 'invoices' => $inv, 'rev' => (int)setting('rev'), 'notifs' => $notifs, 'stock' => $stock, 'catalog' => $cat, 'quotes' => $quotes, 'reports' => $reports,
             'clock' => $ck, 'week' => $week, 'blanks' => $blanks, 'demo' => setting('demo') === '1', 'checklist' => CHECKLIST]);
 
     case 'appareil':
@@ -187,14 +230,44 @@ try {
 
     case 'message':
         $me = auth();
-        $txt = $P('text', 1000); if (!$txt) fail('Message vide.');
-        q('INSERT INTO messages(tech_id,sender,who,text,t,read_tech) VALUES(?,?,?,?,?,1)', [$me['id'], 'tech', user_name((int)$me['id']), $txt, now_ms()]);
-        notify(admins(), 'inbox', 'Message de ' . $me['prenom'], $txt, 'messages');
+        $m = msg_insert((int)$me['id'], 'tech', user_name((int)$me['id']), $IN);
+        if (empty($IN['_dup'])) notify(admins(), 'inbox', 'Message de ' . $me['prenom'], msg_preview($m), 'messages');
+        out(['ok' => true, 'msg' => message_out($m)]);
+
+    case 'ping':
+        $me = auth();
+        $admin = $me['role'] === 'admin';
+        $res = ['ok' => true, 'rev' => (int)setting('rev')];
+        $tech = $admin ? $I('tech') : (int)$me['id'];
+        if ($tech && isset($_GET['since'])) {
+            if ($I('open')) q($admin ? "UPDATE messages SET read_office=1 WHERE tech_id=? AND sender='tech' AND read_office=0" : "UPDATE messages SET read_tech=1 WHERE tech_id=? AND sender='bureau' AND read_tech=0", [$tech]);
+            $res['msgs'] = array_map('message_out', all('SELECT * FROM messages WHERE tech_id=? AND id>? ORDER BY id LIMIT 100', [$tech, (int)$_GET['since']]));
+            $res['read_upto'] = (int)val($admin ? "SELECT MAX(id) FROM messages WHERE tech_id=? AND sender='bureau' AND read_tech=1" : "SELECT MAX(id) FROM messages WHERE tech_id=? AND sender='tech' AND read_office=1", [$tech]);
+            $res['typing'] = (int)val('SELECT t FROM typing WHERE tech_id=? AND side=?', [$tech, $admin ? 'tech' : 'bureau']) > now_ms() - 5000;
+            if ($I('open')) $res['rev'] = (int)setting('rev');
+        }
+        out($res);
+
+    case 'chat':
+    case 'thread':
+        $me = auth();
+        $admin = $me['role'] === 'admin';
+        $tech = $admin ? ($I('tech') ?: $I('tech_id')) : (int)$me['id'];
+        q($admin ? "UPDATE messages SET read_office=1 WHERE tech_id=? AND sender='tech' AND read_office=0" : "UPDATE messages SET read_tech=1 WHERE tech_id=? AND sender='bureau' AND read_tech=0", [$tech]);
+        $msgs = array_reverse(array_map('message_out', all('SELECT * FROM messages WHERE tech_id=? ORDER BY id DESC LIMIT 150', [$tech])));
+        out(['ok' => true, 'msgs' => $msgs, 'read_upto' => (int)val($admin ? "SELECT MAX(id) FROM messages WHERE tech_id=? AND sender='bureau' AND read_tech=1" : "SELECT MAX(id) FROM messages WHERE tech_id=? AND sender='tech' AND read_office=1", [$tech]), 'rev' => (int)setting('rev')]);
+
+    case 'ecrit':
+        $me = auth();
+        $admin = $me['role'] === 'admin';
+        $tech = $admin ? $I('tech_id') : (int)$me['id'];
+        if ($tech) q('INSERT INTO typing(tech_id,side,t) VALUES(?,?,?) ON CONFLICT(tech_id,side) DO UPDATE SET t=excluded.t', [$tech, $admin ? 'bureau' : 'tech', now_ms()]);
         out(['ok' => true]);
 
     case 'lu':
         $me = auth();
         if ($P('type', 10) === 'messages') q('UPDATE messages SET read_tech=1 WHERE tech_id=?', [$me['id']]);
+        elseif ($P('go', 20) !== '') q('UPDATE notifs SET lu=1 WHERE user_id=? AND go=?', [$me['id'], $P('go', 20)]);
         else q('UPDATE notifs SET lu=1 WHERE user_id=?' . ($I('id') ? ' AND id=' . $I('id') : ''), [$me['id']]);
         out(['ok' => true]);
 
@@ -208,7 +281,7 @@ try {
         [$s, $tps, $tvq, $tot] = taxes($sub);
         $sig = !empty($IN['sig']) && is_string($IN['sig']) ? save_photo($IN['sig']) : null;
         $no = next_no('quotes', 'SOU-');
-        q('INSERT INTO quotes(no,client_id,unit_id,tech_id,date,lines,note,sub,tps,tvq,total,sig,statut,created) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)', [$no, $u['client_id'], $unit, $me['id'], today(), jd($lines), $P('note', 600), $s, $tps, $tvq, $tot, $sig, $sig ? 'acceptée' : 'envoyée', now_ms()]);
+        q('INSERT INTO quotes(no,client_id,unit_id,tech_id,date,lines,note,sub,tps,tvq,total,sig,statut,created,token) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', [$no, $u['client_id'], $unit, $me['id'], today(), jd($lines), $P('note', 600), $s, $tps, $tvq, $tot, $sig, $sig ? 'acceptée' : 'envoyée', now_ms(), bin2hex(random_bytes(16))]);
         $site = (string)val('SELECT nom FROM clients WHERE id=?', [$u['client_id']]);
         notify(admins(), 'tag', 'Soumission ' . ($sig ? 'signée' : 'envoyée') . ' · ' . $site, user_name((int)$me['id']) . ' · ' . number_format($tot, 2, ',', ' ') . ' $', 'soumissions');
         out(['ok' => true, 'quote' => quote_out(one('SELECT * FROM quotes WHERE no=?', [$no]))]);
@@ -231,19 +304,26 @@ try {
         $me = auth();
         $ep = clean($IN['endpoint'] ?? '', 1000);
         if (!preg_match('#^https://#', $ep)) fail('Abonnement invalide.');
-        q('INSERT INTO push_subs(user_id,endpoint,created) VALUES(?,?,?) ON CONFLICT(endpoint) DO UPDATE SET user_id=excluded.user_id', [$me['id'], $ep, now_ms()]);
+        $keys = is_array($IN['keys'] ?? null) ? $IN['keys'] : [];
+        q('INSERT INTO push_subs(user_id,endpoint,created,p256dh,auth,ua) VALUES(?,?,?,?,?,?) ON CONFLICT(endpoint) DO UPDATE SET user_id=excluded.user_id, p256dh=excluded.p256dh, auth=excluded.auth, ua=excluded.ua',
+            [$me['id'], $ep, now_ms(), clean($keys['p256dh'] ?? '', 200) ?: null, clean($keys['auth'] ?? '', 100) ?: null, clean($_SERVER['HTTP_USER_AGENT'] ?? '', 200)]);
         out(['ok' => true]);
 
     case 'push_test':
         $me = auth();
-        notify([(int)$me['id']], 'bell', 'Notifications activées', 'Vous recevrez les messages du bureau et les nouveaux rendez-vous ici.', 'today');
-        out(['ok' => true]);
+        $target = ($me['role'] === 'admin' && $I('user_id')) ? $I('user_id') : (int)$me['id'];
+        $go = (string)val('SELECT role FROM users WHERE id=?', [$target]) === 'admin' ? 'aujourdhui' : 'today';
+        q('INSERT INTO notifs(user_id,ico,title,text,go,t) VALUES(?,?,?,?,?,?)', [$target, 'bell', 'Test des notifications', 'Si vous lisez ceci sur l’écran verrouillé, tout fonctionne.', $go, now_ms()]);
+        require_once __DIR__ . '/push.php';
+        $r = push_users([$target], ['title' => 'Test des notifications', 'text' => 'Si vous lisez ceci sur l’écran verrouillé, tout fonctionne.', 'go' => $go]);
+        out(['ok' => true, 'results' => $r, 'devices' => count($r)]);
 
     /* ================= bureau ================= */
     case 'bureau':
         $me = auth('admin');
         $units = array_map(function ($u) { $f = unit_full($u); $f['hist_n'] = count($f['hist']); unset($f['hist']); return $f; }, all('SELECT * FROM units ORDER BY id'));
-        $techs = all("SELECT id, prenom, nom, camion, tel, actif, role FROM users ORDER BY role DESC, prenom");
+        $techs = all("SELECT u.id, u.prenom, u.nom, u.camion, u.tel, u.actif, u.role, (SELECT COUNT(*) FROM push_subs p WHERE p.user_id=u.id) AS push_n, (SELECT MAX(last_t) FROM push_subs p WHERE p.user_id=u.id) AS push_t,
+            (SELECT last_code FROM push_subs p WHERE p.user_id=u.id ORDER BY last_t DESC LIMIT 1) AS push_code FROM users u ORDER BY u.role DESC, u.prenom");
         $team = [];
         foreach ($techs as $t) {
             if ($t['role'] !== 'tech' || !$t['actif']) continue;
@@ -262,7 +342,7 @@ try {
         $clients = all('SELECT c.*, (SELECT COUNT(*) FROM units u WHERE u.client_id=c.id) AS n_units FROM clients c ORDER BY c.nom');
         $notifs = all('SELECT id, ico, title, text, go, t, lu FROM notifs WHERE user_id=? ORDER BY id DESC LIMIT 30', [$me['id']]);
         out(['ok' => true, 'me' => ['id' => (int)$me['id'], 'prenom' => $me['prenom']], 'today' => today(), 'units' => $units, 'team' => $team, 'users' => $techs, 'reports' => $reports, 'requests' => $reqs,
-            'quotes' => $quotes, 'invoices' => $inv, 'low' => $low, 'clients' => $clients, 'catalog' => all('SELECT * FROM catalog ORDER BY sorte DESC, id'), 'notifs' => $notifs, 'demo' => setting('demo') === '1',
+            'quotes' => $quotes, 'invoices' => $inv, 'low' => $low, 'clients' => $clients, 'catalog' => all('SELECT * FROM catalog ORDER BY sorte DESC, id'), 'notifs' => $notifs, 'demo' => setting('demo') === '1', 'rev' => (int)setting('rev'),
             'labels' => array_column(all('SELECT l.id FROM labels l LEFT JOIN units u ON u.id=l.id WHERE u.id IS NULL ORDER BY l.id'), 'id')]);
 
     case 'planning':
@@ -331,18 +411,21 @@ try {
         audit((int)$me['id'], 'appareil ' . $id);
         out(['ok' => true, 'id' => $id]);
 
-    case 'thread':
-        auth('admin');
-        q("UPDATE messages SET read_office=1 WHERE tech_id=? AND sender='tech'", [$I('tech')]);
-        out(['ok' => true, 'msgs' => all('SELECT id, sender, who, text, t FROM messages WHERE tech_id=? ORDER BY t', [$I('tech')])]);
-
     case 'message_bureau':
         $me = auth('admin');
-        $txt = $P('text', 1000); $tech = $I('tech_id');
-        if (!$txt || !one("SELECT id FROM users WHERE id=? AND role='tech'", [$tech])) fail('Message vide.');
-        q('INSERT INTO messages(tech_id,sender,who,text,t,read_office) VALUES(?,?,?,?,?,1)', [$tech, 'bureau', $me['prenom'], $txt, now_ms()]);
-        notify([$tech], 'inbox', 'Message de ' . $me['prenom'], $txt, 'msgs');
-        out(['ok' => true]);
+        $tech = $I('tech_id');
+        $ids = $tech ? [$tech] : array_map('intval', array_column(all("SELECT id FROM users WHERE role='tech' AND actif=1"), 'id'));
+        if ($tech && !one("SELECT id FROM users WHERE id=? AND role='tech'", [$tech])) fail('Technicien introuvable.');
+        $first = null;
+        foreach ($ids as $t) {
+            if (!$first) { $in = $IN; if (!$tech && !empty($IN['cid'])) $in['cid'] = $IN['cid'] . '-all'; $m = msg_insert($t, 'bureau', $me['prenom'], $in); $first = $m; }
+            else {
+                q('INSERT INTO messages(tech_id,sender,who,text,t,read_tech,read_office,kind,file,fname,ftype,fsize) VALUES(?,?,?,?,?,0,1,?,?,?,?,?)', [$t, 'bureau', $me['prenom'], $first['text'], now_ms(), $first['kind'], $first['file'], $first['fname'], $first['ftype'], $first['fsize']]);
+                $m = one('SELECT * FROM messages WHERE id=?', [(int)db()->lastInsertId()]);
+            }
+            notify([$t], 'inbox', ($tech ? 'Message de ' : 'À toute l’équipe · ') . $me['prenom'], msg_preview($m), 'msgs');
+        }
+        out(['ok' => true, 'msg' => $first ? message_out($first) : null, 'n' => count($ids)]);
 
     case 'rappels':
         $me = auth('admin');
@@ -367,10 +450,14 @@ try {
         out(['ok' => true]);
 
     case 'facture_creer':
-        $me = auth('admin');
-        $lines = []; $client = 0; $rid = null; $qid = null;
+        $me = auth();
+        $isTech = $me['role'] !== 'admin';
+        $lines = []; $client = 0; $rid = null; $qid = null; $techId = null;
+        if ($isTech && !$I('report_id')) fail('Réservé au bureau.', 403);
         if ($I('report_id')) {
             $r = one('SELECT * FROM reports WHERE id=?', [$I('report_id')]); if (!$r) fail('Rapport introuvable.');
+            if ($isTech && (int)$r['tech_id'] !== (int)$me['id']) fail('Ce rapport n’est pas le vôtre.', 403);
+            $techId = (int)$r['tech_id'];
             if ($r['facture_id']) out(['ok' => true, 'invoice' => invoice_out(one('SELECT * FROM invoices WHERE id=?', [$r['facture_id']]))]);
             $client = (int)$r['client_id']; $rid = (int)$r['id'];
             if ($r['type'] === 'Entretien') $lines[] = ['Entretien annuel', 1, (float)val("SELECT prix FROM catalog WHERE nom='Entretien annuel'")];
@@ -390,11 +477,31 @@ try {
         $sub = array_sum(array_map(fn($l) => $l[1] * $l[2], $lines));
         [$s, $tps, $tvq, $tot] = taxes($sub);
         $no = next_no('invoices', 'FAC-');
-        q('INSERT INTO invoices(no,client_id,report_id,quote_id,date,echeance,lines,sub,tps,tvq,total,created) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)', [$no, $client, $rid, $qid, today(), today(30), jd($lines), $s, $tps, $tvq, $tot, now_ms()]);
+        q('INSERT INTO invoices(no,client_id,report_id,quote_id,date,echeance,lines,sub,tps,tvq,total,created,token,tech_id) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)', [$no, $client, $rid, $qid, today(), today(30), jd($lines), $s, $tps, $tvq, $tot, now_ms(), bin2hex(random_bytes(16)), $techId]);
         $fid = (int)db()->lastInsertId();
         if ($rid) q('UPDATE reports SET facture_id=? WHERE id=?', [$fid, $rid]);
         audit((int)$me['id'], 'facture ' . $no);
+        if ($isTech) notify(admins(), 'tag', 'Facture faite sur place · ' . (string)val('SELECT nom FROM clients WHERE id=?', [$client]), user_name((int)$me['id']) . ' · ' . $no . ' · ' . number_format($tot, 2, ',', ' ') . ' $', 'factures');
         out(['ok' => true, 'invoice' => invoice_out(one('SELECT * FROM invoices WHERE id=?', [$fid]))]);
+
+    case 'facture_nouvelle':
+    case 'soumission_nouvelle':
+        $me = auth('admin');
+        $client = $I('client_id'); if (!one('SELECT id FROM clients WHERE id=?', [$client])) fail('Choisissez un client.');
+        $lines = []; foreach ((is_array($IN['lines'] ?? null) ? $IN['lines'] : []) as $l) { $n = clean($l[0] ?? '', 120); $qq = (float)($l[1] ?? 0); $pp = (float)($l[2] ?? 0); if ($n && $qq > 0 && $pp >= 0) $lines[] = [$n, $qq, round($pp, 2)]; }
+        if (!$lines) fail('Ajoutez au moins une ligne.');
+        [$s2, $tps, $tvq, $tot] = taxes(array_sum(array_map(fn($l) => $l[1] * $l[2], $lines)));
+        $unit = strtoupper($P('unit', 12)) ?: null; if ($unit && !one('SELECT id FROM units WHERE id=? AND client_id=?', [$unit, $client])) $unit = null;
+        if ($a === 'facture_nouvelle') {
+            $no = next_no('invoices', 'FAC-');
+            q('INSERT INTO invoices(no,client_id,date,echeance,lines,sub,tps,tvq,total,created,token,note) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)', [$no, $client, today(), today(max(0, min(90, $I('jours') ?: 30))), jd($lines), $s2, $tps, $tvq, $tot, now_ms(), bin2hex(random_bytes(16)), $P('note', 600)]);
+            audit((int)$me['id'], 'facture ' . $no);
+            out(['ok' => true, 'invoice' => invoice_out(one('SELECT * FROM invoices WHERE no=?', [$no]))]);
+        }
+        $no = next_no('quotes', 'SOU-');
+        q("INSERT INTO quotes(no,client_id,unit_id,tech_id,date,lines,note,sub,tps,tvq,total,statut,created,token) VALUES(?,?,?,NULL,?,?,?,?,?,?,?,'envoyée',?,?)", [$no, $client, $unit, today(), jd($lines), $P('note', 600), $s2, $tps, $tvq, $tot, now_ms(), bin2hex(random_bytes(16))]);
+        audit((int)$me['id'], 'soumission ' . $no);
+        out(['ok' => true, 'quote' => quote_out(one('SELECT * FROM quotes WHERE no=?', [$no]))]);
 
     case 'facture_maj':
         $me = auth('admin');
@@ -408,7 +515,9 @@ try {
         out(['ok' => true, 'invoice' => invoice_out(one('SELECT * FROM invoices WHERE id=?', [$f['id']]))]);
 
     case 'facture_payee':
-        $me = auth('admin');
+        $me = auth();
+        if ($me['role'] !== 'admin' && (int)val('SELECT tech_id FROM invoices WHERE id=?', [$I('id')]) !== (int)$me['id']) fail('Réservé au bureau.', 403);
+        if ($me['role'] !== 'admin') { $fx = one('SELECT no, total, client_id FROM invoices WHERE id=?', [$I('id')]); notify(admins(), 'check', 'Paiement reçu sur place · ' . (string)val('SELECT nom FROM clients WHERE id=?', [$fx['client_id']]), $fx['no'] . ' · ' . number_format((float)$fx['total'], 2, ',', ' ') . ' $ · ' . $P('mode', 20) . ' · ' . $me['prenom'], 'factures'); }
         $mode = in_array($P('mode', 20), ['Interac', 'Carte', 'Comptant', 'Chèque'], true) ? $P('mode', 20) : 'Interac';
         q("UPDATE invoices SET statut='payée', paid_at=?, mode=? WHERE id=?", [today(), $mode, $I('id')]);
         audit((int)$me['id'], 'facture payée ' . $I('id'), $mode);
@@ -458,8 +567,8 @@ try {
     case 'demo_reset':
         $me = auth('admin');
         if (setting('demo') !== '1') fail('Réservé à la démonstration.', 403);
-        foreach (['tokens', 'push_subs', 'messages', 'notifs', 'reports', 'quotes', 'invoices', 'requests', 'reminders', 'clock', 'stock', 'jobs', 'units', 'labels', 'clients', 'catalog', 'audit', 'ratelimit', 'users', 'settings'] as $t) db()->exec("DELETE FROM $t");
-        db()->exec("INSERT INTO settings(k,v) VALUES('schema','1')");
+        foreach (['typing', 'tokens', 'messages', 'notifs', 'reports', 'quotes', 'invoices', 'requests', 'reminders', 'clock', 'stock', 'jobs', 'units', 'labels', 'clients', 'catalog', 'audit', 'ratelimit', 'users', 'settings'] as $t) db()->exec("DELETE FROM $t");
+        db()->exec("INSERT INTO settings(k,v) VALUES('schema','2'),('rev','1')");
         seed();
         out(['ok' => true]);
 
@@ -486,10 +595,11 @@ function report_out(array $r, bool $office = false): array {
 function quote_out(array $x, bool $office = false): array {
     $c = $x['client_id'] ? one('SELECT nom, quartier FROM clients WHERE id=?', [$x['client_id']]) : null;
     return ['id' => (int)$x['id'], 'no' => $x['no'], 'date' => $x['date'], 'unit' => $x['unit_id'], 'site' => $c['nom'] ?? '', 'quartier' => $c['quartier'] ?? '', 'client_id' => (int)$x['client_id'], 'tech' => $x['tech_id'] ? user_name((int)$x['tech_id']) : '',
-        'lines' => jdec($x['lines']), 'note' => $x['note'], 'sub' => (float)$x['sub'], 'tps' => (float)$x['tps'], 'tvq' => (float)$x['tvq'], 'total' => (float)$x['total'], 'sig' => photo_url($x['sig']), 'signed' => (bool)$x['sig'], 'statut' => $x['statut']];
+        'lines' => jdec($x['lines']), 'note' => $x['note'], 'sub' => (float)$x['sub'], 'tps' => (float)$x['tps'], 'tvq' => (float)$x['tvq'], 'total' => (float)$x['total'], 'sig' => photo_url($x['sig']), 'signed' => (bool)$x['sig'], 'statut' => $x['statut'], 'signed_by' => $x['signed_by'] ?? null, 'signed_at' => isset($x['signed_at']) ? (int)$x['signed_at'] : null, 'lien' => '/qrcode/f/?t=' . doc_token('quotes', $x),
+        'courriel' => $x['client_id'] ? val('SELECT courriel FROM clients WHERE id=?', [$x['client_id']]) : null, 'tel' => $x['client_id'] ? val('SELECT tel FROM clients WHERE id=?', [$x['client_id']]) : null];
 }
 function invoice_out(array $x): array {
     $c = $x['client_id'] ? one('SELECT nom, quartier, rue, tel, courriel FROM clients WHERE id=?', [$x['client_id']]) : null;
     return ['id' => (int)$x['id'], 'no' => $x['no'], 'date' => $x['date'], 'echeance' => $x['echeance'], 'client' => $c, 'client_id' => (int)$x['client_id'], 'report_id' => $x['report_id'] ? (int)$x['report_id'] : null,
-        'lines' => jdec($x['lines']), 'sub' => (float)$x['sub'], 'tps' => (float)$x['tps'], 'tvq' => (float)$x['tvq'], 'total' => (float)$x['total'], 'statut' => $x['statut'], 'paid_at' => $x['paid_at'], 'mode' => $x['mode']];
+        'lines' => jdec($x['lines']), 'sub' => (float)$x['sub'], 'tps' => (float)$x['tps'], 'tvq' => (float)$x['tvq'], 'total' => (float)$x['total'], 'statut' => $x['statut'], 'paid_at' => $x['paid_at'], 'mode' => $x['mode'], 'note' => $x['note'] ?? null, 'tech_id' => isset($x['tech_id']) ? (int)$x['tech_id'] : null, 'lien' => '/qrcode/f/?t=' . doc_token('invoices', $x)];
 }

@@ -36,7 +36,14 @@ function db(): PDO {
     return $pdo;
 }
 
-function q(string $sql, array $p = []): PDOStatement { $s = db()->prepare($sql); $s->execute($p); return $s; }
+function q(string $sql, array $p = []): PDOStatement {
+    $s = db()->prepare($sql); $s->execute($p);
+    if (preg_match('/^\s*(?:INSERT|UPDATE|DELETE)(?:\s+OR\s+\w+)?\s+(?:INTO\s+|FROM\s+)?(\w+)/i', $sql, $m) && $s->rowCount() > 0
+        && !in_array(strtolower($m[1]), ['settings', 'tokens', 'ratelimit', 'typing', 'audit', 'push_subs'], true)) bump();
+    return $s;
+}
+/* Compteur de révision : chaque écriture utile l'augmente, les écrans le surveillent (synchronisation instantanée). */
+function bump(): void { static $n = 0; if ($n++) return; db()->exec("UPDATE settings SET v=CAST(v AS INTEGER)+1 WHERE k='rev'"); }
 function all(string $sql, array $p = []): array { return q($sql, $p)->fetchAll(); }
 function one(string $sql, array $p = []): ?array { $r = q($sql, $p)->fetch(); return $r ?: null; }
 function val(string $sql, array $p = []) { $r = q($sql, $p)->fetchColumn(); return $r === false ? null : $r; }
@@ -64,7 +71,8 @@ function audit(?int $uid, string $action, string $detail = ''): void {
 /* ---------- schéma ---------- */
 function schema(PDO $pdo): void {
     $v = (int)($pdo->query("SELECT name FROM sqlite_master WHERE type='table' AND name='settings'")->fetchColumn() ? $pdo->query("SELECT v FROM settings WHERE k='schema'")->fetchColumn() : 0);
-    if ($v >= 1) return;
+    if ($v >= 2) return;
+    if ($v < 1) {
     $pdo->exec(<<<SQL
 CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT);
 CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, prenom TEXT NOT NULL, nom TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'tech', pin_hash TEXT NOT NULL, camion TEXT, tel TEXT, actif INTEGER NOT NULL DEFAULT 1, fails INTEGER NOT NULL DEFAULT 0, lock_until INTEGER NOT NULL DEFAULT 0, created INTEGER);
@@ -90,7 +98,23 @@ CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY, user_id INTEGER, action
 CREATE TABLE IF NOT EXISTS ratelimit(k TEXT PRIMARY KEY, n INTEGER, t INTEGER);
 SQL);
     $pdo->exec("INSERT INTO settings(k,v) VALUES('schema','1') ON CONFLICT(k) DO UPDATE SET v='1'");
+    $pdo->exec("INSERT INTO settings(k,v) VALUES('rev','1') ON CONFLICT(k) DO NOTHING");
     seed();
+    }
+    migrate_v2($pdo);
+}
+/* v2 : pièces jointes dans le chat, chiffrement des notifications, liens clients des factures et soumissions. */
+function migrate_v2(PDO $pdo): void {
+    $cols = function ($t) use ($pdo) { return array_column($pdo->query("PRAGMA table_info($t)")->fetchAll(PDO::FETCH_ASSOC), 'name'); };
+    $add = function ($t, $defs) use ($pdo, $cols) { $have = $cols($t); foreach ($defs as $c => $type) if (!in_array($c, $have, true)) $pdo->exec("ALTER TABLE $t ADD COLUMN $c $type"); };
+    $add('messages', ['kind' => 'TEXT', 'file' => 'TEXT', 'fname' => 'TEXT', 'ftype' => 'TEXT', 'fsize' => 'INTEGER', 'cid' => 'TEXT']);
+    $add('push_subs', ['p256dh' => 'TEXT', 'auth' => 'TEXT', 'last_code' => 'INTEGER', 'last_t' => 'INTEGER', 'ua' => 'TEXT']);
+    $add('quotes', ['token' => 'TEXT', 'signed_at' => 'INTEGER', 'signed_by' => 'TEXT']);
+    $add('invoices', ['token' => 'TEXT', 'tech_id' => 'INTEGER', 'note' => 'TEXT']);
+    $pdo->exec('CREATE TABLE IF NOT EXISTS typing(tech_id INTEGER NOT NULL, side TEXT NOT NULL, t INTEGER NOT NULL, PRIMARY KEY(tech_id, side))');
+    $pdo->exec('CREATE INDEX IF NOT EXISTS messages_tech ON messages(tech_id, id)');
+    $pdo->exec("INSERT INTO settings(k,v) VALUES('rev','1') ON CONFLICT(k) DO NOTHING");
+    $pdo->exec("INSERT INTO settings(k,v) VALUES('schema','2') ON CONFLICT(k) DO UPDATE SET v='2'");
 }
 
 /* ---------- authentification ---------- */
@@ -122,6 +146,55 @@ function save_photo(string $dataUrl): ?string {
     $id = bin2hex(random_bytes(12)) . ($info[2] === IMAGETYPE_PNG ? 'p' : 'j');
     file_put_contents(priv_dir() . '/media/' . $id, $bin);
     return $id;
+}
+const FILE_TYPES = ['image/jpeg' => 'j', 'image/png' => 'p', 'image/webp' => 'w', 'image/gif' => 'g', 'application/pdf' => 'f',
+    'audio/webm' => 'a', 'audio/ogg' => 'o', 'audio/mp4' => 'm', 'audio/x-m4a' => 'm', 'audio/aac' => 'c', 'audio/mpeg' => 'u', 'audio/wav' => 'r',
+    'video/mp4' => 'v', 'video/quicktime' => 'q', 'video/webm' => 'e', 'text/plain' => 't',
+    'application/msword' => 'd', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => 'd',
+    'application/vnd.ms-excel' => 'x', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' => 'x'];
+/** Pièce jointe du chat (data URL) : type vérifié, 20 Mo au plus, nom aléatoire hors du site public. */
+function save_file(string $dataUrl): ?array {
+    if (!preg_match('#^data:([a-z0-9.+/-]+)((?:;(?!base64,)[^;,]+)*);base64,#i', $dataUrl, $m)) return null;
+    $mime = strtolower($m[1]); if ($mime === 'audio/x-m4a') $mime = 'audio/mp4';
+    if (!isset(FILE_TYPES[$mime])) return null;
+    $bin = base64_decode(substr($dataUrl, strlen($m[0])), true);
+    if ($bin === false || $bin === '' || strlen($bin) > 20 * 1024 * 1024) return null;
+    if (str_starts_with($mime, 'image/') && !@getimagesizefromstring($bin)) return null;
+    if ($mime === 'application/pdf' && !str_starts_with($bin, '%PDF')) return null;
+    $id = bin2hex(random_bytes(12)) . FILE_TYPES[$mime];
+    file_put_contents(priv_dir() . '/media/' . $id, $bin);
+    return [$id, $mime, strlen($bin)];
+}
+function message_out(array $m): array {
+    return ['id' => (int)$m['id'], 'sender' => $m['sender'], 'who' => $m['who'], 'text' => $m['text'], 't' => (int)$m['t'], 'kind' => $m['kind'] ?: 'text',
+        'file' => $m['file'] ? '/qrcode/api/?a=fichier&id=' . $m['file'] : null, 'fname' => $m['fname'], 'ftype' => $m['ftype'], 'fsize' => (int)$m['fsize'],
+        'read_tech' => (int)$m['read_tech'], 'read_office' => (int)$m['read_office'], 'cid' => $m['cid'], 'tech_id' => (int)$m['tech_id']];
+}
+/** Enregistre un message (texte et/ou pièce jointe) dans le fil d'un technicien. */
+function msg_insert(int $tech, string $side, string $who, array $IN): array {
+    $cid = clean($IN['cid'] ?? '', 40);
+    if ($cid && ($d = one('SELECT * FROM messages WHERE tech_id=? AND cid=?', [$tech, $cid]))) return $d;
+    $txt = clean($IN['text'] ?? '', 2000);
+    $f = null; $fname = null; $kind = 'text';
+    if (!empty($IN['file']) && is_string($IN['file'])) {
+        $f = save_file($IN['file']); if (!$f) fail('Ce fichier ne peut pas être envoyé (type non accepté ou plus de 20 Mo).');
+        $fname = clean($IN['fname'] ?? '', 120) ?: 'fichier';
+        $kind = str_starts_with($f[1], 'image/') ? 'image' : (str_starts_with($f[1], 'audio/') ? 'audio' : (str_starts_with($f[1], 'video/') ? 'video' : 'file'));
+    }
+    if ($txt === '' && !$f) fail('Message vide.');
+    q('INSERT INTO messages(tech_id,sender,who,text,t,read_tech,read_office,kind,file,fname,ftype,fsize,cid) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)',
+        [$tech, $side, $who, $txt, now_ms(), $side === 'tech' ? 1 : 0, $side === 'bureau' ? 1 : 0, $kind, $f[0] ?? null, $fname, $f[1] ?? null, $f[2] ?? null, $cid ?: null]);
+    q('DELETE FROM typing WHERE tech_id=? AND side=?', [$tech, $side]);
+    return one('SELECT * FROM messages WHERE id=?', [(int)db()->lastInsertId()]);
+}
+function msg_preview(array $m): string {
+    $k = $m['kind'] ?: 'text';
+    $p = ['image' => '📷 Photo', 'audio' => '🎤 Message vocal', 'video' => '🎬 Vidéo', 'file' => '📎 ' . ($m['fname'] ?: 'Fichier')][$k] ?? '';
+    return trim(($p ? $p . ' ' : '') . $m['text']);
+}
+function doc_token(string $table, array $row): string {
+    if (!empty($row['token'])) return $row['token'];
+    $t = bin2hex(random_bytes(16)); q("UPDATE $table SET token=? WHERE id=?", [$t, $row['id']]); return $t;
 }
 function photo_url(?string $p): ?string {
     if (!$p) return null;
@@ -171,7 +244,7 @@ function user_name(int $id): string { $u = one('SELECT prenom, nom FROM users WH
 function notify(array $userIds, string $ico, string $title, string $text, string $go = 'today'): void {
     foreach (array_unique($userIds) as $uid) q('INSERT INTO notifs(user_id,ico,title,text,go,t) VALUES(?,?,?,?,?,?)', [$uid, $ico, $title, mb_substr($text, 0, 300), $go, now_ms()]);
     require_once __DIR__ . '/push.php';
-    push_users($userIds);
+    push_users($userIds, ['title' => $title, 'text' => mb_substr($text, 0, 180), 'go' => $go]);
 }
 function admins(): array { return array_map('intval', array_column(all("SELECT id FROM users WHERE role='admin' AND actif=1"), 'id')); }
 

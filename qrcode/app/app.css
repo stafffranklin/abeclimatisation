@@ -409,3 +409,7 @@ body.app{margin:0;background:var(--navy-900);overscroll-behavior:none}
 .install .ic{width:44px;height:44px;border-radius:12px;background:#fdeedf;color:var(--orange-600);display:grid;place-items:center;flex:none}
 .install .ic .ico{width:22px;height:22px}
 .msg.pend{opacity:.65}
+
+/* ===== v4 : messagerie ===== */
+.ap-main.chatmode{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.ap-main.chatmode .ch-host{flex:1;min-height:0}
