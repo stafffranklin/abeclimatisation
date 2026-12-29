@@ -399,30 +399,80 @@
     else toast('Menu du navigateur › « Installer l’application »');
   }
 
-  /* ---------- Agenda (simple : la semaine en haut, la liste du jour en dessous) ---------- */
-  var agDay = 0, agMode = 'jour';
+  /* ---------- Agenda : jour, semaine, 2 semaines, mois (simple à lire) ---------- */
+  var agDay = 0, agMode = 'jour', agOff = 0, agSel = null, agCache = {};
+  function dIso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function dAdd(isoS, n) { var d = new Date(isoS + 'T12:00:00'); d.setDate(d.getDate() + n); return dIso(d); }
+  function dLong(isoS, opt) { var d = new Date(isoS + 'T12:00:00'); var t = d.toLocaleDateString('fr-CA', opt || { weekday: 'long', day: 'numeric', month: 'long' }); return t.charAt(0).toUpperCase() + t.slice(1); }
+  function rangeJobs(from, to, cb) {
+    var max = dAdd(today(), 6);
+    if (from >= today() && to <= max) return cb(D.jobs.filter(function (j) { return j.date >= from && j.date <= to; }), true);
+    var k = from + '|' + to;
+    if (agCache[k]) return cb(agCache[k], true);
+    if (offline()) return cb(D.jobs.filter(function (j) { return j.date >= from && j.date <= to; }), false);
+    cb(null);
+    api('mes_rdv', null, { q: '&from=' + from + '&to=' + to }).then(function (j) { if (j.ok) { agCache[k] = j.jobs; if (current === 'agenda' && !sheets.length) vAgenda(); } });
+  }
+  function agRow(j) {
+    var u = jobUnit(j), ti = tinfo(j.type);
+    return '<button type="button" class="ag-i ' + ti.c + ' ' + j.statut + '" data-unit="' + esc(j.unit) + '"><span class="t">' + heure(j.heure) + '</span><span class="c"><b>' + esc(u.site) + '</b><small><em class="tg ' + ti.c + '">' + esc(j.type) + '</em>' + esc(u.quartier) + '</small></span>' + (j.statut === 'todo' ? ico('chev') : '<span class="st ' + j.statut + '">' + stLbl(j.statut) + '</span>') + '</button>';
+  }
   function vAgenda() {
-    var days = [];
-    for (var k = 0; k < 7; k++) { var dt = new Date(today() + 'T12:00:00'); dt.setDate(dt.getDate() + k); days.push(dt); }
-    var iso = function (dt) { return dt.toISOString().slice(0, 10); };
-    var jobsOf = function (dt) { return D.jobs.filter(function (j) { return j.date === iso(dt); }); };
-    header('Agenda', 'Mes 7 prochains jours', { noSync: true });
-    var dt0 = days[agDay], L2 = jobsOf(dt0);
-    var lbl = agDay === 0 ? 'Aujourd’hui' : agDay === 1 ? 'Demain' : dt0.toLocaleDateString('fr-CA', { weekday: 'long', day: 'numeric', month: 'long' });
-    var last = L2[L2.length - 1];
-    var html = '<div class="wk3">' + days.map(function (dt, k) {
-      var n = jobsOf(dt).length;
-      return '<button type="button" data-d="' + k + '" class="' + (k === agDay ? 'on' : '') + (k === 0 ? ' td' : '') + '"><small>' + (k === 0 ? 'Auj.' : dt.toLocaleDateString('fr-CA', { weekday: 'short' }).replace('.', '')) + '</small><b>' + dt.getDate() + '</b><em>' + (n || '') + '</em></button>';
-    }).join('') + '</div>' +
-      '<div class="ag-h"><h2>' + lbl.charAt(0).toUpperCase() + lbl.slice(1) + '</h2><span>' + (L2.length ? L2.length + ' visite' + (L2.length > 1 ? 's' : '') + ' · ' + heure(L2[0].heure) + ' à ' + minTo(toMin(last.heure) + tinfo(last.type).d) : 'Journée libre') + '</span></div>';
-    if (L2.length) {
-      html += '<div class="ag-l">' + L2.map(function (j) {
-        var u = jobUnit(j), ti = tinfo(j.type);
-        return '<button type="button" class="ag-i ' + ti.c + ' ' + j.statut + '" data-unit="' + esc(j.unit) + '"><span class="t">' + heure(j.heure) + '</span><span class="c"><b>' + esc(u.site) + '</b><small><em class="tg ' + ti.c + '">' + esc(j.type) + '</em>' + esc(u.quartier) + '</small></span>' + (j.statut === 'todo' ? ico('chev') : '<span class="st ' + j.statut + '">' + stLbl(j.statut) + '</span>') + '</button>';
-      }).join('') + '</div>';
-    } else html += '<div class="vide">' + ico('cal') + '<b>Rien de prévu</b><span>Le bureau vous préviendra s’il ajoute un rendez-vous.</span></div>';
+    var seg = '<div class="seg4">' + [['jour', 'Jour'], ['semaine', 'Semaine'], ['2sem', '2 semaines'], ['mois', 'Mois']].map(function (m) { return '<button type="button" data-m="' + m[0] + '" class="' + (agMode === m[0] ? 'on' : '') + '">' + m[1] + '</button>'; }).join('') + '</div>';
+    var html = seg, from, to;
+    if (agMode === 'jour') {
+      header('Agenda', 'Mes 7 prochains jours', { noSync: true });
+      var days = []; for (var k = 0; k < 7; k++) days.push(dAdd(today(), k));
+      var jobsOf = function (d) { return D.jobs.filter(function (j) { return j.date === d; }); };
+      var d0 = days[agDay], L2 = jobsOf(d0), last = L2[L2.length - 1];
+      var lbl = agDay === 0 ? 'Aujourd’hui' : agDay === 1 ? 'Demain' : dLong(d0);
+      html += '<div class="wk3">' + days.map(function (d, k) { var dt = new Date(d + 'T12:00:00'), n = jobsOf(d).length; return '<button type="button" data-d="' + k + '" class="' + (k === agDay ? 'on' : '') + (k === 0 ? ' td' : '') + '"><small>' + (k === 0 ? 'Auj.' : dt.toLocaleDateString('fr-CA', { weekday: 'short' }).replace('.', '')) + '</small><b>' + dt.getDate() + '</b><em>' + (n || '') + '</em></button>'; }).join('') + '</div>' +
+        '<div class="ag-h"><h2>' + lbl + '</h2><span>' + (L2.length ? L2.length + ' visite' + (L2.length > 1 ? 's' : '') + ' · ' + heure(L2[0].heure) + ' à ' + minTo(toMin(last.heure) + tinfo(last.type).d) : 'Journée libre') + '</span></div>' +
+        (L2.length ? '<div class="ag-l">' + L2.map(agRow).join('') + '</div>' : '<div class="vide">' + ico('cal') + '<b>Rien de prévu</b><span>Le bureau vous préviendra s’il ajoute un rendez-vous.</span></div>');
+    } else if (agMode === 'semaine' || agMode === '2sem') {
+      var n = agMode === 'semaine' ? 7 : 14;
+      // la période commence le lundi de la semaine en cours
+      var t0 = new Date(today() + 'T12:00:00'), mon = dAdd(today(), -((t0.getDay() + 6) % 7));
+      from = dAdd(mon, agOff * n); to = dAdd(from, n - 1);
+      header('Agenda', agMode === 'semaine' ? 'Vue de la semaine' : 'Vue sur 2 semaines', { noSync: true });
+      html += '<div class="agnav"><button type="button" data-nav="-1" aria-label="Période précédente">' + ico('back') + '</button><b>' + dLong(from, { day: 'numeric', month: 'short' }) + ' – ' + dLong(to, { day: 'numeric', month: 'short', year: 'numeric' }) + '</b><button type="button" data-nav="1" aria-label="Période suivante" class="nx">' + ico('back') + '</button></div>';
+      rangeJobs(from, to, function (J) {
+        if (!J) { html += '<p class="empty">Chargement…</p>'; return; }
+        html += '<div class="ag-h"><h2>' + J.length + ' visite' + (J.length > 1 ? 's' : '') + '</h2>' + (agOff ? '<button type="button" class="lnk" data-today>Revenir à aujourd’hui</button>' : '<span>' + (agMode === 'semaine' ? 'cette semaine' : 'ces 2 semaines') + '</span>') + '</div>';
+        for (var i = 0; i < n; i++) {
+          var d = dAdd(from, i), Ld = J.filter(function (j) { return j.date === d; });
+          var past = d < today(), isT = d === today();
+          html += '<section class="agd' + (Ld.length ? '' : ' libre') + (isT ? ' td' : '') + (past ? ' past' : '') + '"><div class="agd-h"><b>' + dLong(d, { weekday: 'long', day: 'numeric', month: 'short' }) + '</b><span>' + (isT ? '<em>Aujourd’hui</em>' : '') + (Ld.length ? Ld.length + ' visite' + (Ld.length > 1 ? 's' : '') : 'Libre') + '</span></div>' + (Ld.length ? '<div class="ag-l">' + Ld.map(agRow).join('') + '</div>' : '') + '</section>';
+        }
+      });
+    } else {
+      var base = new Date(today() + 'T12:00:00'); base.setDate(1); base.setMonth(base.getMonth() + agOff);
+      from = dIso(base); var endM = new Date(base); endM.setMonth(endM.getMonth() + 1); endM.setDate(0); to = dIso(endM);
+      if (!agSel || agSel < from || agSel > to) agSel = (today() >= from && today() <= to) ? today() : from;
+      var mt = base.toLocaleDateString('fr-CA', { month: 'long', year: 'numeric' });
+      header('Agenda', 'Vue du mois', { noSync: true });
+      html += '<div class="agnav"><button type="button" data-nav="-1" aria-label="Mois précédent">' + ico('back') + '</button><b>' + mt.charAt(0).toUpperCase() + mt.slice(1) + '</b><button type="button" data-nav="1" aria-label="Mois suivant" class="nx">' + ico('back') + '</button></div>';
+      rangeJobs(from, to, function (J) {
+        if (!J) { html += '<p class="empty">Chargement…</p>'; return; }
+        var lead = (base.getDay() + 6) % 7, cells = '';
+        for (var e = 0; e < lead; e++) cells += '<span class="mc-x"></span>';
+        for (var dd = 1; dd <= endM.getDate(); dd++) {
+          var di = from.slice(0, 8) + String(dd).padStart(2, '0'), c = J.filter(function (j) { return j.date === di; }).length;
+          cells += '<button type="button" data-sel="' + di + '" class="mc' + (di === today() ? ' td' : '') + (di === agSel ? ' on' : '') + (di < today() ? ' past' : '') + '"><b>' + dd + '</b>' + (c ? '<em>' + c + '</em>' : '<i></i>') + '</button>';
+        }
+        var Ls = J.filter(function (j) { return j.date === agSel; });
+        html += '<div class="mcal"><div class="mc-w">' + ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</div><div class="mc-g">' + cells + '</div></div>' +
+          '<div class="ag-h"><h2>' + (agSel === today() ? 'Aujourd’hui' : dLong(agSel)) + '</h2><span>' + (Ls.length ? Ls.length + ' visite' + (Ls.length > 1 ? 's' : '') : 'Libre') + '</span></div>' +
+          (Ls.length ? '<div class="ag-l">' + Ls.map(agRow).join('') + '</div>' : '<div class="vide sm">' + ico('cal') + '<span>Aucune visite ce jour-là.</span></div>') +
+          '<p class="mc-t">' + J.length + ' visite' + (J.length > 1 ? 's' : '') + ' ce mois-ci</p>';
+      });
+    }
     main.innerHTML = '<div class="ap-view">' + html + '</div>';
+    main.querySelectorAll('[data-m]').forEach(function (b) { b.onclick = function () { buzz(); agMode = b.dataset.m; agOff = 0; main.scrollTop = 0; vAgenda(); }; });
     main.querySelectorAll('[data-d]').forEach(function (b) { b.onclick = function () { buzz(); agDay = +b.dataset.d; vAgenda(); }; });
+    main.querySelectorAll('[data-nav]').forEach(function (b) { b.onclick = function () { buzz(); agOff += +b.dataset.nav; main.scrollTop = 0; vAgenda(); }; });
+    main.querySelectorAll('[data-sel]').forEach(function (b) { b.onclick = function () { buzz(); agSel = b.dataset.sel; vAgenda(); }; });
+    var tb = main.querySelector('[data-today]'); if (tb) tb.onclick = function () { agOff = 0; vAgenda(); };
     bindCommon();
   }
 

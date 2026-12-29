@@ -158,6 +158,19 @@ try {
             'jobs' => $jobs, 'units' => $units, 'msgs' => array_reverse($msgs), 'invoices' => $inv, 'rev' => (int)setting('rev'), 'entreprise' => entreprise(), 'notifs' => $notifs, 'stock' => $stock, 'catalog' => $cat, 'quotes' => $quotes, 'reports' => $reports,
             'clock' => $ck, 'week' => $week, 'blanks' => $blanks, 'demo' => setting('demo') === '1', 'checklist' => CHECKLIST]);
 
+    case 'mes_rdv':
+        $me = auth();
+        $from = preg_match('/^\d{4}-\d{2}-\d{2}$/', $P('from', 10)) ? $P('from', 10) : today();
+        $to = preg_match('/^\d{4}-\d{2}-\d{2}$/', $P('to', 10)) ? $P('to', 10) : today(30);
+        if (strtotime($to) - strtotime($from) > 62 * 86400) $to = date('Y-m-d', strtotime($from) + 62 * 86400);
+        $tech = ($me['role'] === 'admin' && $I('tech')) ? $I('tech') : (int)$me['id'];
+        $rows = all('SELECT j.*, c.nom AS site, c.quartier, c.rue, c.tel, c.acces FROM jobs j LEFT JOIN clients c ON c.id=j.client_id WHERE j.tech_id=? AND j.date BETWEEN ? AND ? ORDER BY j.date, j.heure', [$tech, $from, $to]);
+        out(['ok' => true, 'from' => $from, 'to' => $to, 'jobs' => array_map(function ($j) {
+            $u = $j['unit_id'] ? one('SELECT type, marque FROM units WHERE id=?', [$j['unit_id']]) : null;
+            return ['id' => (int)$j['id'], 'date' => $j['date'], 'heure' => $j['heure'], 'type' => $j['type'], 'note' => $j['note'], 'statut' => $j['statut'], 'unit' => $j['unit_id'], 'blank' => !$u,
+                'site' => $j['site'], 'quartier' => $j['quartier'], 'rue' => $j['rue'], 'tel' => $j['tel'], 'acces' => $j['acces'], 'u' => $u ? ['type' => $u['type'], 'marque' => $u['marque'], 'photo' => null] : null];
+        }, $rows)]);
+
     case 'appareil':
         auth();
         $id = strtoupper($P('id', 12));
