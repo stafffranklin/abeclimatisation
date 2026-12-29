@@ -687,3 +687,11 @@ i.tg.rep{background:var(--orange)}i.tg.ins{background:var(--green)}i.tg.isp{back
 .ap-hd .sub.typ{color:#ffb27a;font-weight:600}
 [data-tab="msgs"].typ em{color:var(--orange-600);font-weight:700}
 [data-tab="msgs"].typ .ico{color:var(--orange)}
+/* écran de chargement */
+.ap-splash{grid-template-rows:1fr auto auto 1fr;align-content:center;justify-items:center}
+.ap-splash .mk{grid-row:2}
+.ap-splash .ld{grid-row:3;width:120px;height:4px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:30px;position:relative}
+.ap-splash .ld i{position:absolute;top:0;bottom:0;width:40%;border-radius:4px;background:var(--orange);animation:ldb 1.1s cubic-bezier(.45,0,.55,1) infinite}
+.ap-splash .ldt{grid-row:4;align-self:start;margin:14px 0 0;color:rgba(255,255,255,.72);font-size:14px;font-weight:500}
+@keyframes ldb{0%{left:-40%}100%{left:100%}}
+@media (prefers-reduced-motion:reduce){.ap-splash .ld i{animation-duration:2.4s}}

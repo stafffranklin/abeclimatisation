@@ -132,3 +132,13 @@
 .ch-sh button:hover{background:#e7ecf3}.ch-sh button.no:hover{background:#f2f5f9}
 @keyframes chf{from{opacity:0}}@keyframes chu{from{transform:translateY(30px);opacity:0}}
 @media (prefers-reduced-motion:reduce){.ch-sheet,.ch-sh{animation:none}}
+/* tirer pour actualiser */
+.pl-ind{position:absolute;left:50%;top:0;z-index:60;width:40px;height:40px;border-radius:50%;background:#fff;box-shadow:0 3px 12px rgba(12,29,54,.22);display:grid;place-items:center;transform:translate(-50%,-46px);opacity:0;pointer-events:none;color:#8a96a8}
+.pl-ind.fixed{position:fixed}
+.pl-ind span{display:grid;place-items:center;width:22px;height:22px}
+.pl-ind svg{width:22px;height:22px}
+.pl-ind.ready{color:#E8680A}
+.pl-ind.spin{color:#E8680A}
+.pl-ind.spin span{animation:plr .7s linear infinite}
+@keyframes plr{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.pl-ind.spin span{animation-duration:1.6s}}

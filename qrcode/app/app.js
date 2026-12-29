@@ -67,7 +67,7 @@
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferredInstall = e; });
 
   ap.innerHTML =
-    '<div class="ap-splash" id="splash"><div class="mk"><img src="/assets/img/logo/icon-192.png" alt=""></div><small>ABE Technicien</small></div>' +
+    '<div class="ap-splash" id="splash"><div class="mk"><img src="/assets/img/logo/icon-192.png" alt=""></div><div class="ld"><i></i></div><p class="ldt">Chargement de votre journée…</p><small>ABE Technicien</small></div>' +
     '<div class="ap-login" id="login" hidden></div>' +
     '<div id="off" class="offline-b" hidden></div>' +
     '<div class="bnr" id="bnr" hidden></div>' +
@@ -152,13 +152,29 @@
   }, 3000);
   setInterval(function () { if (!document.hidden) flush(); }, 20000);
 
-  setTimeout(function () {
-    document.getElementById('splash').classList.add('out');
-    if (!TOK) return showLogin();
-    var cached = ls('cache-' + (ls('uid') || 0));
-    if (cached) { D = cached; afterLogin(); }
-    refresh().then(function () { if (!D) { if (TOK) showLogin(); } else if (!cached) afterLogin(); flush(); });
-  }, 900);
+  var t0 = Date.now();
+  function splashOut() { var s = document.getElementById('splash'); setTimeout(function () { s.classList.add('out'); }, Math.max(0, 900 - (Date.now() - t0))); }
+  (function () {
+    if (!TOK) { setTimeout(function () { splashOut(); showLogin(); }, 700); return; }
+    var cached = ls('cache-' + (ls('uid') || 0)), shown = false;
+    var fallback = setTimeout(function () { if (!shown && cached) { shown = true; D = cached; afterLogin(); splashOut(); } }, offline() ? 600 : 4000);
+    refresh().then(function () {
+      clearTimeout(fallback);
+      if (!D) { if (cached) { D = cached; afterLogin(); } else if (TOK) showLogin(); }
+      else if (!shown) afterLogin();
+      shown = true; splashOut(); flush();
+    });
+  })();
+
+  /* tirer vers le bas pour actualiser */
+  var pullInd = ABEPull.attach({ scroller: main, host: ap, enabled: function () {
+    if (!D || sheets.length || main.classList.contains('chatmode') || !document.getElementById('login').hidden) return false;
+    pullInd.style.top = hd.offsetHeight + 'px'; return true;
+  }, onRefresh: function () {
+    agCache = {};
+    if (offline()) { toast('Pas de réseau · les données du téléphone sont affichées'); return; }
+    return Promise.all([flush(), refresh()]);
+  } });
 
   function showLogin(note) {
     var Lg = document.getElementById('login'), users = ls('users') || [], sel = L.lastTech || null, pin = '', msg = note || '', busy = false, loaded = false;

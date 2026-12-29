@@ -170,13 +170,22 @@
       var unread = D.notifs.filter(function (n) { return !+n.lu; }).length;
       if (silent && unreadPrev >= 0 && unread > unreadPrev) { var n = D.notifs.find(function (x) { return !+x.lu; }); if (n && !(view === 'messages' && n.go === 'messages')) banner(n); }
       unreadPrev = unread;
-      if (first) { shell(); go((location.hash || '#aujourdhui').slice(1)); syncPush(); }
+      if (first) { shell(); go((location.hash || '#aujourdhui').slice(1)); syncPush(); pullSetup(); }
       else if (silent) {
         var typing = document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
         if (!document.querySelector('.dw') && !typing && ['planning', 'messages', 'reglages', 'etiquettes'].indexOf(view) < 0) go(view, true); else badges();
         if (view === 'messages') msgList();
       } else go(view, true);
     });
+  }
+  /* tirer vers le bas pour actualiser (téléphone et tablette) */
+  var pullOn = false;
+  function pullSetup() {
+    if (pullOn || !window.ABEPull) return; pullOn = true;
+    var ind = ABEPull.attach({ scroller: null, host: document.body, enabled: function () {
+      if (innerWidth >= 900 || document.querySelector('.dw') || document.body.classList.contains('chat-open')) return false;
+      var h = document.querySelector('.bu-mbar'); ind.style.top = (h && getComputedStyle(h).position !== 'static' ? h.getBoundingClientRect().bottom : 0) + 'px'; return true;
+    }, onRefresh: function () { return load(true).then(function () { if (['planning', 'messages', 'reglages', 'etiquettes'].indexOf(view) >= 0) go(view, true); }); } });
   }
   function start() {
     document.onkeydown = null;
