@@ -306,3 +306,4 @@ body.bu{background:#eef1f5;min-height:100vh}
   body.bu.chat-open .bu-main{padding-top:0;padding-bottom:0}
   body.bu.chat-open .ms{height:calc(100dvh - 62px);margin-bottom:0}
 }
+.ms-l small.typ,.ms-hd small.typ{color:var(--orange-600,#c85507);font-weight:600}

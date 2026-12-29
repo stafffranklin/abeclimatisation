@@ -187,7 +187,7 @@
       setInterval(function () {
         if (document.hidden || !D || pinging || bchat) return;
         pinging = true;
-        api('ping').then(function (j) { pinging = false; if (j.ok && j.rev !== D.rev) load(true); });
+        api('ping').then(function (j) { pinging = false; if (!j.ok) return; var ty = (j.typing_ids || []).join(','); if (ty !== (D.typing || []).join(',')) { D.typing = j.typing_ids || []; if (view === 'messages') msgList(); } if (j.rev !== D.rev) load(true); });
       }, 3000);
       document.addEventListener('visibilitychange', function () { if (!document.hidden) load(true); });
     });
@@ -568,8 +568,8 @@
   function msgList() {
     var l = document.querySelector('.ms-l'); if (!l) return;
     l.innerHTML = D.team.map(function (t) {
-      var on = t.clock && t.clock.in_t && !t.clock.out_t;
-      return '<button type="button" data-t="' + t.id + '" class="' + (t.id === thread ? 'on' : '') + '"><i>' + esc(t.nom[0]) + '<em class="' + (on ? 'on' : '') + '"></em></i><span><b>' + esc(t.nom) + '</b><small>' + (t.cur ? esc(({ route: 'En route · ', site: 'Sur place · ', todo: '' }[t.cur.statut] || '') + t.cur.site) : esc(t.camion || '')) + '</small></span>' + (t.unread && t.id !== thread ? '<span class="n">' + t.unread + '</span>' : '<span></span>') + '</button>';
+      var on = t.clock && t.clock.in_t && !t.clock.out_t, ty = (D.typing || []).indexOf(t.id) >= 0;
+      return '<button type="button" data-t="' + t.id + '" class="' + (t.id === thread ? 'on' : '') + '"><i>' + esc(t.nom[0]) + '<em class="' + (on ? 'on' : '') + '"></em></i><span><b>' + esc(t.nom) + '</b><small' + (ty ? ' class="typ"><span class="dots3"><i></i><i></i><i></i></span>En train d’écrire…</small>' : '>' + (t.cur ? esc(({ route: 'En route · ', site: 'Sur place · ', todo: '' }[t.cur.statut] || '') + t.cur.site) : esc(t.camion || '')) + '</small>') + '</span>' + (t.unread && t.id !== thread ? '<span class="n">' + t.unread + '</span>' : '<span></span>') + '</button>';
     }).join('') + '<button type="button" data-all class="all"><i>' + ico('send') + '</i><span><b>Toute l’équipe</b><small>Message à tous les techniciens</small></span><span></span></button>';
     l.querySelectorAll('[data-t]').forEach(function (b) { b.onclick = function () { thread = +b.dataset.t; views.messages(document.getElementById('main')); }; });
     l.querySelector('[data-all]').onclick = broadcast;
@@ -582,7 +582,7 @@
     var u = t ? D.users.find(function (x) { return +x.id === t.id; }) || {} : {};
     m.innerHTML = top('Messages', 'Instantané · photos, documents et messages vocaux · le technicien est prévenu sur son téléphone') +
       '<section class="pn ms' + (t ? ' open' : '') + '"><div class="ms-l"></div><div class="ms-r">' +
-      (t ? '<div class="ms-hd"><button class="ib ms-back" type="button" aria-label="Retour">' + ico('back') + '</button><i>' + esc(t.nom[0]) + '</i><div><b>' + esc(t.nom) + '</b><small>' + esc(t.camion || '') + (t.cur ? ' · ' + esc(t.cur.site) : '') + '</small></div>' + (u.tel ? '<a class="ib" href="tel:' + esc(String(u.tel).replace(/[^\d+]/g, '')) + '" aria-label="Appeler">' + ico('phone') + '</a>' : '') + '</div><div class="ms-chat"></div>'
+      (t ? '<div class="ms-hd"><button class="ib ms-back" type="button" aria-label="Retour">' + ico('back') + '</button><i>' + esc(t.nom[0]) + '</i><div><b>' + esc(t.nom) + '</b><small class="ms-st" data-def="' + esc((t.camion || '') + (t.cur ? ' · ' + t.cur.site : '')) + '">' + esc(t.camion || '') + (t.cur ? ' · ' + esc(t.cur.site) : '') + '</small></div>' + (u.tel ? '<a class="ib" href="tel:' + esc(String(u.tel).replace(/[^\d+]/g, '')) + '" aria-label="Appeler">' + ico('phone') + '</a>' : '') + '</div><div class="ms-chat"></div>'
         : '<p class="pn-e" style="margin:auto">Choisissez un technicien pour lui écrire.</p>') + '</div></section>';
     msgList();
     document.body.classList.toggle('chat-open', !!t);
@@ -593,6 +593,7 @@
       emptyTitle: 'Écrivez à ' + t.nom.split(' ')[0], emptyText: 'Il reçoit une notification sur son téléphone, même application fermée.',
       quick: ['Appelle-moi quand tu peux', 'Rendez-vous ajouté à ta journée', 'Le client t’attend', 'Pièce prête au bureau', 'Merci 👍'],
       onRead: function () { t.unread = 0; if (D.notifs.some(function (n) { return n.go === 'messages' && !+n.lu; })) api('lu', { type: 'notifs', go: 'messages' }); D.notifs.forEach(function (n) { if (n.go === 'messages') n.lu = 1; }); badges(); msgList(); },
+      onTyping: function (on) { var s = m.querySelector('.ms-st'); if (!s) return; s.classList.toggle('typ', on); s.innerHTML = on ? '<span class="dots3"><i></i><i></i><i></i></span>En train d’écrire…' : esc(s.dataset.def); D.typing = (D.typing || []).filter(function (x) { return x !== t.id; }).concat(on ? [t.id] : []); msgList(); },
       onRev: function (r) { if (r !== D.rev) { D.rev = r; load(true); } } });
   };
   function broadcast() {

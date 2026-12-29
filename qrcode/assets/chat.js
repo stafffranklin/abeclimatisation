@@ -134,7 +134,10 @@
         if (!j || !j.ok) return;
         var wasBottom = nearBottom();
         var added = merge(j.msgs), changed = added || (j.msgs && j.msgs.length) || (j.read_upto || 0) !== readUpto || !!j.typing !== typing;
+        var was = typing;
         readUpto = j.read_upto || readUpto; typing = !!j.typing;
+        if (was !== typing && o.onTyping) o.onTyping(typing);
+        if (added && typing) { typing = false; if (o.onTyping) o.onTyping(false); }
         if (changed) render();
         if (added && !wasBottom) { unseen += added; downB.hidden = false; var b = downB.querySelector('b'); b.hidden = false; b.textContent = unseen; }
         if (added && o.onIncoming) o.onIncoming(added);

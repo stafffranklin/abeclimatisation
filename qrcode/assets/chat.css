@@ -101,3 +101,10 @@
 .ch-lb header a,.ch-lb header button{width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center;cursor:pointer}
 .ch-lb img{flex:1;min-height:0;object-fit:contain;width:100%;padding:0 10px 20px}
 @media (min-width:900px){.ch-list{padding:18px 22px 10px}.ch-cmp{padding:10px 14px 14px}}
+
+/* en train d'écrire */
+.dots3{display:inline-flex;gap:3px;margin-right:7px;vertical-align:middle}
+.dots3 i{width:5px;height:5px;border-radius:50%;background:currentColor;animation:dt3 1.2s infinite ease-in-out}
+.dots3 i:nth-child(2){animation-delay:.15s}.dots3 i:nth-child(3){animation-delay:.3s}
+@keyframes dt3{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-2px)}}
+@media (prefers-reduced-motion:reduce){.dots3 i{animation:none;opacity:.8}}

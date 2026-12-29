@@ -263,6 +263,9 @@ try {
         $admin = $me['role'] === 'admin';
         $res = ['ok' => true, 'rev' => (int)setting('rev')];
         $tech = $admin ? $I('tech') : (int)$me['id'];
+        $lim = now_ms() - 5000;
+        if ($admin) $res['typing_ids'] = array_map('intval', array_column(all("SELECT tech_id FROM typing WHERE side='tech' AND t>?", [$lim]), 'tech_id'));
+        else $res['typing'] = (int)val("SELECT t FROM typing WHERE tech_id=? AND side='bureau'", [$tech]) > $lim;
         if ($tech && isset($_GET['since'])) {
             if ($I('open')) q($admin ? "UPDATE messages SET read_office=1 WHERE tech_id=? AND sender='tech' AND read_office=0" : "UPDATE messages SET read_tech=1 WHERE tech_id=? AND sender='bureau' AND read_tech=0", [$tech]);
             $res['msgs'] = array_map('message_out', all('SELECT * FROM messages WHERE tech_id=? AND id>? ORDER BY id LIMIT 100', [$tech, (int)$_GET['since']]));

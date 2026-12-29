@@ -684,3 +684,6 @@ i.tg.rep{background:var(--orange)}i.tg.ins{background:var(--green)}i.tg.isp{back
 .mc-t{text-align:center;font-size:12.5px;color:var(--sub);margin-top:12px}
 .vide.sm{padding:18px;grid-auto-flow:column;justify-content:center;align-items:center;gap:10px}
 .vide.sm>.ico{width:34px;height:34px;padding:8px;margin:0}
+.ap-hd .sub.typ{color:#ffb27a;font-weight:600}
+[data-tab="msgs"].typ em{color:var(--orange-600);font-weight:700}
+[data-tab="msgs"].typ .ico{color:var(--orange)}

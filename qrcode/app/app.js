@@ -148,7 +148,7 @@
   setInterval(function () {
     if (document.hidden || !TOK || !D || offline() || pinging || chat) return;
     pinging = true;
-    api('ping').then(function (j) { pinging = false; if (j.ok && j.rev !== D.rev) refresh(true); }).catch(function () { pinging = false; });
+    api('ping').then(function (j) { pinging = false; if (!j.ok) return; tabTyping(!!j.typing && current !== 'msgs'); if (j.rev !== D.rev) refresh(true); }).catch(function () { pinging = false; });
   }, 3000);
   setInterval(function () { if (!document.hidden) flush(); }, 20000);
 
@@ -260,6 +260,12 @@
     ({ today: vToday, agenda: vAgenda, msgs: vMsgs, plus: vPlus })[t]();
     if (keepScroll && t !== 'msgs') main.scrollTop = st;
     refreshBadges();
+  }
+  function tabTyping(on) {
+    var t = document.querySelector('[data-tab="msgs"]'); if (!t) return;
+    t.classList.toggle('typ', on);
+    var lb = t.querySelector('em');
+    if (lb) { if (!lb.dataset.txt) lb.dataset.txt = lb.textContent; lb.textContent = on ? 'Écrit…' : lb.dataset.txt; }
   }
   function header(title, sub, opts) {
     opts = opts || {};
@@ -480,7 +486,7 @@
   var chat = null;
   function vMsgs() {
     header('Messages', 'Bureau ABE · en direct', { noSync: true });
-    main.classList.add('chatmode');
+    main.classList.add('chatmode'); tabTyping(false);
     main.innerHTML = '<div class="ch-host"></div>';
     if (chat) chat.destroy();
     chat = ABEChat.create({ el: main.firstChild, side: 'tech', api: function (a, b, q) { return api(a, b, { q: q || '' }); }, toast: toast, otherName: 'Le bureau', placeholder: 'Écrire au bureau…',
@@ -488,6 +494,7 @@
       quick: ['Je suis en route', 'J’ai 15 min de retard', 'Besoin d’une pièce', 'Client absent', 'Terminé chez le client'],
       onRead: function () { D.msgs.forEach(function (m) { m.read_tech = 1; }); if (D.notifs.some(function (n) { return n.go === 'msgs' && !+n.lu; })) api('lu', { type: 'notifs', go: 'msgs' }); D.notifs.forEach(function (n) { if (n.go === 'msgs') n.lu = 1; }); refreshBadges(); },
       onIncoming: function () { if (navigator.vibrate) navigator.vibrate(25); },
+      onTyping: function (on) { var s = hd.querySelector('.sub'); if (s) { s.classList.toggle('typ', on); s.innerHTML = on ? '<span class="dots3"><i></i><i></i><i></i></span>Le bureau est en train d’écrire…' : 'Bureau ABE · en direct'; } },
       onRev: function (r) { if (D && r !== D.rev) { D.rev = r; refresh(true); } } });
     refreshBadges();
   }

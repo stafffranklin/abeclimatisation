@@ -1,7 +1,7 @@
 /* ABE Technicien : hors réseau + notifications push. */
-const CACHE = 'abe-tech-v8';
+const CACHE = 'abe-tech-v9';
 const SHELL = [
-  '/qrcode/app/', '/qrcode/app/app.js?v=8', '/qrcode/app/app.css?v=7', '/qrcode/assets/chat.js?v=1', '/qrcode/assets/chat.css?v=1',
+  '/qrcode/app/', '/qrcode/app/app.js?v=9', '/qrcode/app/app.css?v=8', '/qrcode/assets/chat.js?v=2', '/qrcode/assets/chat.css?v=2',
   '/qrcode/assets/qr.css?v=5', '/qrcode/assets/qr-data.js?v=2', '/qrcode/assets/qr-ui.js?v=4',
   '/qrcode/assets/icons.svg', '/qrcode/assets/vendor/jsQR.min.js', '/qrcode/assets/vendor/qrcode.js',
   '/assets/img/logo/abe-logo.png', '/assets/img/logo/icon-192.png',
