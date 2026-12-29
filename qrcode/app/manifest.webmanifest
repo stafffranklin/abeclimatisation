@@ -1,0 +1,16 @@
+{
+  "name": "ABE Technicien",
+  "short_name": "ABE Tech",
+  "description": "Application des techniciens d'ABE Climatisation : rendez-vous, scan des étiquettes, rapports d'intervention.",
+  "lang": "fr-CA",
+  "start_url": "/qrcode/app/",
+  "scope": "/qrcode/app/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0c1d36",
+  "theme_color": "#1B3F72",
+  "icons": [
+    { "src": "/assets/img/logo/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/img/logo/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
