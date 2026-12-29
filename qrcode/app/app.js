@@ -263,6 +263,7 @@
   }
   function header(title, sub, opts) {
     opts = opts || {};
+    hd.className = 'ap-hd safe-top';
     hd.innerHTML = '<div class="row"><div style="flex:1;min-width:0"><h1>' + title + '</h1>' + (sub ? '<div class="sub">' + sub + '</div>' : '') + '</div>' +
       '<button class="bell" type="button" aria-label="Notifications">' + ico('bell') + '<b hidden></b></button>' +
       '<button class="av" type="button" data-prof aria-label="Profil">' + esc((tech().prenom || ' ')[0]) + '</button></div>' +
@@ -273,43 +274,102 @@
   }
 
   /* ---------- Journée ---------- */
-  function vToday() {
+  var TYPES = { 'Entretien': { c: 'ent', d: 60 }, 'Réparation': { c: 'rep', d: 90 }, 'Installation': { c: 'ins', d: 240 }, 'Inspection': { c: 'isp', d: 45 } };
+  function tinfo(t) { return TYPES[t] || { c: 'ent', d: 60 }; }
+  function toMin(h) { var p = (h || '0:0').split(':'); return +p[0] * 60 + +p[1]; }
+  function minTo(m) { m = Math.round(m); return Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + String(m % 60).padStart(2, '0') : ''); }
+  function durTxt(m) { return m >= 60 ? Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + String(m % 60).padStart(2, '0') : '') : m + ' min'; }
+  function inTxt(mins) { if (mins <= 0) return 'maintenant'; if (mins < 60) return 'dans ' + mins + ' min'; var h = Math.floor(mins / 60), m = mins % 60; return 'dans ' + h + ' h' + (m ? ' ' + String(m).padStart(2, '0') : ''); }
+  function nowMin() { var d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
+  function stLbl(s) { return { todo: 'Prévu', route: 'En route', site: 'Sur place', done: 'Terminé' }[s] || ''; }
+  // Météo du secteur (Open-Meteo, sans clé), gardée 30 min : utile à un technicien en climatisation et chauffage.
+  var METEO = ls('meteo');
+  function meteo(cb) {
+    if (METEO && Date.now() - METEO.t < 1800000) return cb(METEO);
+    fetch('https://api.open-meteo.com/v1/forecast?latitude=45.58&longitude=-73.60&current=temperature_2m,weather_code&daily=temperature_2m_min,temperature_2m_max&forecast_days=1&timezone=America%2FToronto')
+      .then(function (r) { return r.json(); }).then(function (j) { if (!j.current) return; METEO = { t: Date.now(), temp: Math.round(j.current.temperature_2m), code: j.current.weather_code, min: Math.round(j.daily.temperature_2m_min[0]), max: Math.round(j.daily.temperature_2m_max[0]) }; ls('meteo', METEO); cb(METEO); }).catch(function () {});
+  }
+  function meteoMot(c) { return c === 0 ? 'Ciel dégagé' : c <= 3 ? 'Nuageux' : c <= 48 ? 'Brouillard' : c <= 67 ? 'Pluie' : c <= 77 ? 'Neige' : c <= 82 ? 'Averses' : c <= 86 ? 'Averses de neige' : 'Orages'; }
+  function meteoHtml(m) { return '<span class="wx">' + ico(m.code >= 71 && m.code <= 86 ? 'snow' : 'gauge') + '<b>' + m.temp + ' °C</b>' + meteoMot(m.code) + ' · min ' + m.min + ' °</span>'; }
+
+  function homeHeader() {
     var d = new Date().toLocaleDateString('fr-CA', { weekday: 'long', day: 'numeric', month: 'long' });
-    header('Bonjour ' + esc(tech().prenom), d.charAt(0).toUpperCase() + d.slice(1));
+    hd.className = 'ap-hd hd-home safe-top';
+    hd.innerHTML = '<div class="row"><img class="hl" src="/assets/img/logo/icon-192.png" alt=""><div style="flex:1;min-width:0"><div class="hdate">' + d.charAt(0).toUpperCase() + d.slice(1) + '</div></div>' +
+      '<button class="bell" type="button" aria-label="Notifications">' + ico('bell') + '<b hidden></b></button>' +
+      '<button class="av" type="button" data-prof aria-label="Profil">' + esc((tech().prenom || ' ')[0]) + '</button></div>';
+    hd.querySelector('[data-prof]').onclick = function () { buzz(); openProfile(); };
+    hd.querySelector('.bell').onclick = function () { buzz(); openNotifs(); };
+  }
+  function vToday() {
+    homeHeader();
     var J = todayJobs(), done = J.filter(function (j) { return j.statut === 'done'; }).length;
     var next = J.find(function (j) { return j.statut !== 'done'; });
     var mins = D.reports.filter(function (r) { return r.date === today(); }).reduce(function (a, r) { return a + r.dur; }, 0);
-    var ck = D.clock;
-    var html = installBanner();
-    if (L.push !== 1 && pushState() !== 'non' && pushState() !== 'denied') html += '<div class="install"><span class="ic">' + ico('bell') + '</span><div><b>Activer les notifications</b>Messages du bureau et nouveaux rendez-vous, même application fermée.</div><button type="button" data-push>Activer</button></div>';
-    if (!ck || !ck.in_t) html += '<div class="clock"><div>' + ico('clock') + '<span><b>Commencer ma journée</b>Le pointage compte vos heures pour la paie.</span></div><button class="btn" type="button" data-clockin>Pointer</button></div>';
-    else if (!ck.out_t) html += '<div class="clock on"><div>' + ico('clock') + '<span><b>Journée commencée à ' + hhmm(new Date(+ck.in_t)) + '</b>' + hFr((Date.now() - ck.in_t) / 60000) + ' au travail · ' + esc(tech().camion || '') + '</span></div></div>';
-    html += '<div class="stats"><div><b>' + J.length + '</b><span>visites</span></div><div><b>' + done + '</b><span>terminées</span></div><div><b>' + (mins ? hFr(mins) : '0 h') + '</b><span>sur place</span></div></div>';
+    var ck = D.clock || {}, nm = nowMin();
+    var pct = J.length ? done / J.length : 0, C = 2 * Math.PI * 30;
+    var hr = new Date().getHours(), salut = hr < 12 ? 'Bonjour' : hr < 18 ? 'Bon après-midi' : 'Bonsoir';
+    var lowN = lowStock().length, unread = unreadMsgs();
+    // héros : salutation, météo, carte de la journée
+    var nextLine = next ? (next.statut === 'site' ? 'Intervention en cours chez <b>' + esc(next.site) + '</b>' : next.statut === 'route' ? 'En route vers <b>' + esc(next.site) + '</b>' : 'Prochaine visite <b>' + inTxt(toMin(next.heure) - nm) + '</b> · ' + heure(next.heure)) : (J.length ? '<b>Journée terminée.</b> Bravo !' : 'Aucune visite prévue aujourd’hui');
+    var endJob = J[J.length - 1], endMin = endJob ? toMin(endJob.heure) + tinfo(endJob.type).d : 0;
+    var html = '<section class="hero"><h1>' + salut + ' ' + esc(tech().prenom) + '</h1><div class="hero-l"><span class="sy' + (offline() ? ' off' : '') + '"><i></i>' + (offline() ? 'Hors ligne · ' + QUEUE.length + ' en attente' : 'Synchronisé') + '</span><span id="wx"></span></div></section>' +
+      '<section class="day">' +
+        '<div class="ring"><svg viewBox="0 0 72 72"><circle cx="36" cy="36" r="30" class="tr"/><circle cx="36" cy="36" r="30" class="pr" stroke-dasharray="' + C + '" stroke-dashoffset="' + C * (1 - pct) + '"/></svg><b>' + done + '<small>/' + J.length + '</small></b></div>' +
+        '<div class="day-t"><p>' + nextLine + '</p><div class="day-k"><span>' + ico('wrench') + J.length + ' visite' + (J.length > 1 ? 's' : '') + '</span><span>' + ico('clock') + (mins ? hFr(mins) : '0 h') + ' sur place</span>' + (endJob ? '<span>' + ico('home') + 'Fin vers ' + minTo(endMin) + '</span>' : '') + '</div></div>' +
+        (!ck.in_t ? '<button class="day-ck" type="button" data-clockin>' + ico('clock') + '<span>Commencer ma journée</span><small>Pointer mon arrivée</small></button>'
+          : '<div class="day-ck on">' + ico('check') + '<span>Pointé à ' + hhmm(new Date(+ck.in_t)) + '</span><small>' + hFr(((ck.out_t || Date.now()) - ck.in_t) / 60000) + ' au travail' + (tech().camion ? ' · ' + esc(tech().camion) : '') + '</small></div>') +
+      '</section>';
+    // rappels à faire une fois (installation, notifications)
+    var once = '';
+    if (L.push !== 1 && pushState() !== 'non' && pushState() !== 'denied') once += '<button class="once" type="button" data-push><span class="oi">' + ico('bell') + '</span><span><b>Activer les notifications</b>Pour recevoir le bureau même application fermée</span>' + ico('chev') + '</button>';
+    if (!isStandalone && !L.noInstall) once += '<button class="once" type="button" data-install><span class="oi"><img src="/assets/img/logo/icon-192.png" alt=""></span><span><b>Installer l’application</b>Icône sur l’écran d’accueil, plein écran</span>' + ico('chev') + '</button>';
+    if (once) html += '<div class="onces">' + once + '</div>';
+    // prochain rendez-vous
     if (next) {
-      var u = jobUnit(next), st = next.statut;
-      var btn = { todo: ico('nav') + 'Je suis en route', route: ico('clock') + 'Je suis arrivé · commencer', site: ico('wrench') + 'Reprendre l’intervention' }[st] || ico('nav') + 'Je suis en route';
-      html += '<div class="sec-t">Prochain rendez-vous <small>' + heure(next.heure) + '</small></div>' +
-        '<div class="nxt"><div class="ph" style="background-image:url(' + u.photo + ')"><span>' + esc(next.type) + ' · ' + esc(next.unit || '') + '</span></div><div class="in"><h2>' + esc(u.site) + '</h2><p>' + esc(u.rue) + ', ' + esc(u.quartier) + '</p>' +
-        '<div class="tags"><span>' + esc(u.type) + (u.marque ? ' · ' + esc(u.marque) : '') + '</span>' + (u.statusLabel ? '<span>' + esc(u.statusLabel) + '</span>' : '<span>Nouvelle étiquette</span>') + '</div>' +
-        (next.acces ? '<div class="acc">' + ico('key') + '<span><b>Consignes d’accès</b>' + esc(next.acces) + '</span></div>' : '') +
-        (next.note ? '<p class="nt">' + esc(next.note) + '</p>' : '') +
-        '<div class="acts"><a href="' + maps(u) + '" target="_blank" rel="noopener">' + ico('nav') + 'Itinéraire</a>' + (next.tel ? '<a href="tel:' + next.tel.replace(/[^\d+]/g, '') + '">' + ico('phone') + 'Appeler</a>' : '<a href="tel:+14389388530">' + ico('phone') + 'Bureau</a>') + '<button type="button" data-unit="' + esc(next.unit) + '">' + ico('tag') + 'Fiche</button></div>' +
-        '<button class="btn go" type="button" data-step="' + next.id + '">' + btn + '</button>' + (st === 'route' ? '<p class="eta">Le client a été prévenu que vous êtes en route.</p>' : '') + '</div></div>';
+      var u = jobUnit(next), st = next.statut, ti = tinfo(next.type), dmin = toMin(next.heure) - nm;
+      var btn = { todo: ico('nav') + 'Je suis en route', route: ico('check') + 'Je suis arrivé · commencer', site: ico('wrench') + 'Reprendre l’intervention' }[st] || ico('nav') + 'Je suis en route';
+      html += '<div class="sec-t">' + (st === 'todo' ? 'Prochain rendez-vous' : 'En cours') + '<small>' + heure(next.heure) + ' · ≈ ' + durTxt(ti.d) + '</small></div>' +
+        '<article class="nx2 ' + ti.c + '"><div class="ph" style="background-image:url(' + u.photo + ')"><span class="ty">' + esc(next.type) + '</span><span class="cd' + (st !== 'todo' ? ' live' : dmin < 30 ? ' soon' : '') + '">' + (st === 'route' ? '<i></i>En route' : st === 'site' ? '<i></i>Sur place' : inTxt(dmin)) + '</span>' +
+          '<div class="ph-t"><h2>' + esc(u.site) + '</h2><p>' + ico('pin') + esc(u.rue) + ', ' + esc(u.quartier) + '</p></div></div>' +
+        '<div class="in"><div class="eq"><span class="eqi">' + ico('snow') + '</span><span><b>' + esc(u.type) + (u.marque ? ' · ' + esc(u.marque) : '') + '</b><small>' + esc(next.unit || 'Nouvelle étiquette à activer') + '</small></span>' + (u.statusLabel ? '<span class="pill pill--' + (u.status || 'ok') + '">' + esc(u.statusLabel) + '</span>' : '<span class="pill pill--soon">À activer</span>') + '</div>' +
+          (next.acces ? '<div class="acc">' + ico('key') + '<span><b>Consignes d’accès</b>' + esc(next.acces) + '</span></div>' : '') +
+          (next.note ? '<div class="nt2">' + ico('inbox') + '<span><b>Note du bureau</b>' + esc(next.note) + '</span></div>' : '') +
+          '<div class="acts4"><a href="' + maps(u) + '" target="_blank" rel="noopener"><i>' + ico('nav') + '</i>Itinéraire</a>' + (next.tel ? '<a href="tel:' + next.tel.replace(/[^\d+]/g, '') + '"><i>' + ico('phone') + '</i>Appeler</a>' : '<a href="tel:+14389388530"><i>' + ico('phone') + '</i>Bureau</a>') +
+          '<button type="button" data-go="msgs"><i>' + ico('inbox') + '</i>Message</button><button type="button" data-unit="' + esc(next.unit) + '"><i>' + ico('tag') + '</i>Fiche</button></div>' +
+          '<button class="btn go" type="button" data-step="' + next.id + '">' + btn + '</button>' + (st === 'route' ? '<p class="eta">' + ico('check') + 'Le client a été prévenu que vous êtes en route.</p>' : '') + '</div></article>';
     } else if (J.length) {
-      html += '<div class="card" style="text-align:center;margin-top:16px"><div class="ok-box"><div class="big">' + ico('check') + '</div><h3>Journée terminée</h3><p>Tous les rapports sont envoyés. Pensez à pointer votre départ dans Plus › Feuille de temps.</p></div></div>';
-    } else html += '<div class="card" style="text-align:center;margin-top:16px"><p class="empty">Aucun rendez-vous aujourd’hui. Le bureau vous préviendra s’il en ajoute un.</p></div>';
-    html += '<div class="sec-t">Aujourd’hui <small>' + done + ' sur ' + J.length + '</small></div>' + J.map(function (j) {
-      var u = jobUnit(j);
-      return '<button class="job' + (j.statut === 'done' ? ' done' : '') + '" type="button" data-unit="' + esc(j.unit) + '"><span class="t">' + heure(j.heure) + '</span><span><strong>' + esc(u.site) + '</strong><span>' + esc(j.type) + ' · ' + esc(u.quartier) + '</span></span><span class="st ' + j.statut + '">' + ({ todo: 'À faire', route: 'En route', site: 'Sur place', done: 'Terminé' }[j.statut] || '') + '</span></button>';
-    }).join('');
+      html += '<div class="fin"><div class="big">' + ico('check') + '</div><h3>Journée terminée</h3><p>' + done + ' visite' + (done > 1 ? 's' : '') + ', tous les rapports sont au bureau.</p>' + (ck.in_t && !ck.out_t ? '<button class="btn btn--navy" type="button" data-open-time>' + ico('logout') + 'Terminer ma journée</button>' : '') + '</div>';
+    } else html += '<div class="fin"><div class="big">' + ico('cal') + '</div><h3>Rien de prévu aujourd’hui</h3><p>Le bureau vous préviendra s’il ajoute un rendez-vous.</p></div>';
+    // actions rapides
+    html += '<div class="qa"><button type="button" data-qa="scan"><i class="o">' + ico('scan') + '</i>Scanner</button><button type="button" data-qa="msgs"><i>' + ico('inbox') + (unread ? '<b>' + unread + '</b>' : '') + '</i>Bureau</button><button type="button" data-qa="quote"><i>' + ico('tag') + '</i>Soumission</button><button type="button" data-qa="stock"><i>' + ico('box') + (lowN ? '<b>!</b>' : '') + '</i>Camion</button></div>';
+    // la journée en frise
+    if (J.length) {
+      html += '<div class="sec-t">Ma journée<small>' + done + ' sur ' + J.length + ' terminée' + (done > 1 ? 's' : '') + '</small></div><ol class="fr">';
+      J.forEach(function (j, i) {
+        var u2 = jobUnit(j), t2 = tinfo(j.type), cur = next && j.id === next.id;
+        if (i > 0) { var p = J[i - 1], gap = toMin(j.heure) - (toMin(p.heure) + tinfo(p.type).d); if (gap >= 45) html += '<li class="gap"><span>' + (toMin(p.heure) + tinfo(p.type).d <= 12 * 60 + 30 && toMin(j.heure) >= 12 * 60 ? 'Dîner · ' : 'Temps libre · ') + durTxt(gap) + '</span></li>'; }
+        html += '<li class="' + j.statut + (cur ? ' cur' : '') + '" data-unit="' + esc(j.unit) + '"><span class="dot">' + (j.statut === 'done' ? ico('check') : '') + '</span><span class="h">' + heure(j.heure) + '<small>≈ ' + durTxt(t2.d) + '</small></span><span class="c"><b>' + esc(u2.site) + '</b><span><em class="tg ' + t2.c + '">' + esc(j.type) + '</em>' + esc(u2.quartier) + '</span></span><span class="st ' + j.statut + '">' + stLbl(j.statut) + '</span></li>';
+      });
+      html += '</ol>';
+    }
+    // demain
     var tomD = new Date(today() + 'T12:00:00'); tomD.setDate(tomD.getDate() + 1); var tomI = tomD.toISOString().slice(0, 10);
-    var tom = D.jobs.filter(function (j) { return j.date === tomI; }).length;
-    html += '<button class="more" type="button" data-agenda>' + ico('cal') + '<span>Demain : ' + tom + ' visite' + (tom > 1 ? 's' : '') + ' prévue' + (tom > 1 ? 's' : '') + '</span>' + ico('chev') + '</button>';
-    main.innerHTML = '<div class="ap-view">' + html + '</div>';
+    var tom = D.jobs.filter(function (j) { return j.date === tomI; });
+    html += '<button class="tmw" type="button" data-agenda><span class="tmw-d"><small>' + tomD.toLocaleDateString('fr-CA', { weekday: 'short' }).replace('.', '') + '</small><b>' + tomD.getDate() + '</b></span><span class="tmw-t"><b>Demain · ' + (tom.length ? tom.length + ' visite' + (tom.length > 1 ? 's' : '') : 'journée libre') + '</b>' + (tom.length ? 'Premier départ ' + heure(tom[0].heure) + ' · ' + esc(tom[0].site) : 'Aucun rendez-vous pour le moment') + '</span>' + ico('chev') + '</button>';
+    main.innerHTML = '<div class="ap-view home">' + html + '</div>';
+    meteo(function (m) { var w = main.querySelector('#wx'); if (w) w.innerHTML = meteoHtml(m); });
     bindCommon();
-    var pb = main.querySelector('[data-push]'); if (pb) pb.onclick = enablePush;
+    main.querySelectorAll('[data-push]').forEach(function (b) { b.onclick = enablePush; });
     var ci = main.querySelector('[data-clockin]'); if (ci) ci.onclick = function () { buzz(); D.clock = { in_t: Date.now() }; send('pointage', { action: 'in' }); vToday(); toast('Journée commencée à ' + hhmm()); };
-    var ag = main.querySelector('[data-agenda]'); if (ag) ag.onclick = function () { agDay = 1; go('agenda'); };
+    var ag = main.querySelector('[data-agenda]'); if (ag) ag.onclick = function () { agDay = 1; agMode = 'jour'; go('agenda'); };
+    var ot = main.querySelector('[data-open-time]'); if (ot) ot.onclick = openTime;
+    main.querySelectorAll('[data-go]').forEach(function (b) { b.onclick = function () { buzz(); go(b.dataset.go); }; });
+    main.querySelectorAll('[data-qa]').forEach(function (b) { b.onclick = function () {
+      buzz(); var k = b.dataset.qa;
+      if (k === 'scan') openCam(); else if (k === 'msgs') go('msgs'); else if (k === 'stock') openStock();
+      else { var n2 = todayJobs().find(function (j) { return j.statut !== 'done' && !j.blank; }); var uu = n2 ? unitById(n2.unit) : D.units[0]; if (uu) newQuote(uu); }
+    }; });
     var sb = main.querySelector('[data-step]');
     if (sb) sb.onclick = function () {
       buzz(); var j = D.jobs.find(function (x) { return x.id === +sb.dataset.step; });
@@ -340,23 +400,55 @@
   }
 
   /* ---------- Agenda ---------- */
-  var agDay = 0;
+  var agDay = 0, agMode = 'jour';
   function vAgenda() {
-    header('Agenda', 'Semaine de ' + esc(tech().prenom));
     var days = [];
     for (var k = 0; k < 7; k++) { var dt = new Date(today() + 'T12:00:00'); dt.setDate(dt.getDate() + k); days.push(dt); }
     var iso = function (dt) { return dt.toISOString().slice(0, 10); };
-    var list = D.jobs.filter(function (j) { return j.date === iso(days[agDay]); });
-    main.innerHTML = '<div class="ap-view"><div class="wk">' + days.map(function (dt, k) {
-      var n = D.jobs.filter(function (j) { return j.date === iso(dt); }).length;
-      return '<button type="button" data-d="' + k + '" class="' + (k === agDay ? 'on' : '') + (dt.getDay() === 0 || dt.getDay() === 6 ? ' we' : '') + '"><small>' + dt.toLocaleDateString('fr-CA', { weekday: 'short' }).replace('.', '') + '</small><b>' + dt.getDate() + '</b><i>' + (n ? '•'.repeat(Math.min(n, 4)) : '') + '</i></button>';
-    }).join('') + '</div>' +
-      '<div class="sec-t">' + (agDay === 0 ? 'Aujourd’hui' : agDay === 1 ? 'Demain' : days[agDay].toLocaleDateString('fr-CA', { weekday: 'long', day: 'numeric', month: 'long' })) + ' <small>' + list.length + ' visite' + (list.length > 1 ? 's' : '') + '</small></div>' +
-      (list.length ? '<div class="tline">' + list.map(function (j) {
-        var u = jobUnit(j);
-        return '<button type="button" class="tl-i ' + j.statut + '" data-unit="' + esc(j.unit) + '"><span class="h">' + heure(j.heure) + '</span><span class="c"><strong>' + esc(u.site) + '</strong><span>' + esc(j.type) + ' · ' + esc(u.type) + ' · ' + esc(u.quartier) + '</span></span><span class="st ' + j.statut + '">' + ({ todo: 'Prévu', route: 'En route', site: 'Sur place', done: 'Terminé' }[j.statut] || '') + '</span></button>';
-      }).join('') + '</div>' : '<p class="empty">Aucune visite prévue ce jour-là.</p>') + '</div>';
-    main.querySelectorAll('[data-d]').forEach(function (b) { b.onclick = function () { buzz(); agDay = +b.dataset.d; vAgenda(); }; });
+    var jobsOf = function (dt) { return D.jobs.filter(function (j) { return j.date === iso(dt); }); };
+    var mois = days[0].toLocaleDateString('fr-CA', { month: 'long', year: 'numeric' });
+    var total = D.jobs.length, totMin = D.jobs.reduce(function (a, j) { return a + tinfo(j.type).d; }, 0);
+    header('Agenda', mois.charAt(0).toUpperCase() + mois.slice(1) + ' · ' + total + ' visite' + (total > 1 ? 's' : '') + ' cette semaine', { noSync: true });
+    var maxN = Math.max(4, Math.max.apply(null, days.map(function (d) { return jobsOf(d).length; })));
+    var strip = '<div class="wk2">' + days.map(function (dt, k) {
+      var n = jobsOf(dt).length, we = dt.getDay() === 0 || dt.getDay() === 6;
+      return '<button type="button" data-d="' + k + '" class="' + (k === agDay && agMode === 'jour' ? 'on' : '') + (we ? ' we' : '') + (k === 0 ? ' td' : '') + '"><small>' + (k === 0 ? 'Auj.' : dt.toLocaleDateString('fr-CA', { weekday: 'short' }).replace('.', '')) + '</small><b>' + dt.getDate() + '</b><span class="ld"><i style="width:' + Math.min(100, n / maxN * 100) + '%"></i></span><em>' + (n ? n : '–') + '</em></button>';
+    }).join('') + '</div>';
+    var seg = '<div class="seg2"><button type="button" data-m="jour" class="' + (agMode === 'jour' ? 'on' : '') + '">Jour</button><button type="button" data-m="semaine" class="' + (agMode === 'semaine' ? 'on' : '') + '">Semaine</button></div>';
+    var legend = '<div class="lgd">' + Object.keys(TYPES).map(function (t) { return '<span><i class="tg ' + TYPES[t].c + '"></i>' + t + '</span>'; }).join('') + '</div>';
+    var body = '';
+    if (agMode === 'jour') {
+      var dt0 = days[agDay], L2 = jobsOf(dt0);
+      var lbl = agDay === 0 ? 'Aujourd’hui' : agDay === 1 ? 'Demain' : dt0.toLocaleDateString('fr-CA', { weekday: 'long' });
+      var work = L2.reduce(function (a, j) { return a + tinfo(j.type).d; }, 0);
+      var first = L2[0], last = L2[L2.length - 1];
+      body += '<section class="dsum"><div class="dsum-d"><small>' + lbl.charAt(0).toUpperCase() + lbl.slice(1) + '</small><b>' + dt0.getDate() + '</b><span>' + dt0.toLocaleDateString('fr-CA', { month: 'long' }) + '</span></div>' +
+        '<div class="dsum-k">' + (L2.length ? '<div><b>' + L2.length + '</b><span>visite' + (L2.length > 1 ? 's' : '') + '</span></div><div><b>' + durTxt(work) + '</b><span>de travail</span></div><div><b>' + heure(first.heure) + '</b><span>départ</span></div><div><b>' + minTo(toMin(last.heure) + tinfo(last.type).d) + '</b><span>fin prévue</span></div>' : '<p>Journée libre : aucun rendez-vous pour le moment.</p>') + '</div></section>';
+      if (L2.length) {
+        body += '<div class="sch">';
+        L2.forEach(function (j, i) {
+          var u = jobUnit(j), ti = tinfo(j.type), st = toMin(j.heure), en = st + ti.d;
+          if (i > 0) { var p = L2[i - 1], pe = toMin(p.heure) + tinfo(p.type).d, gap = st - pe; if (gap >= 30) body += '<div class="sgap"><span class="h">' + minTo(pe) + '</span><span class="g">' + (pe <= 12 * 60 + 30 && st >= 12 * 60 ? ico('clock') + 'Dîner possible · ' : ico('clock') + 'Libre · ') + durTxt(gap) + '</span></div>'; }
+          body += '<div class="sj ' + ti.c + ' ' + j.statut + '"><span class="h">' + heure(j.heure) + '<small>' + minTo(en) + '</small></span>' +
+            '<div class="card2" data-unit="' + esc(j.unit) + '"><div class="c-top"><em class="tg ' + ti.c + '">' + esc(j.type) + '</em><span class="du">≈ ' + durTxt(ti.d) + '</span><span class="st ' + j.statut + '">' + stLbl(j.statut) + '</span></div>' +
+            '<b>' + esc(u.site) + '</b><p>' + esc(u.rue) + ', ' + esc(u.quartier) + '</p><div class="c-eq">' + ico('snow') + esc(u.type) + (u.marque ? ' · ' + esc(u.marque) : '') + (j.unit ? ' · ' + esc(j.unit) : '') + '</div>' +
+            (j.note ? '<div class="c-nt">' + esc(j.note) + '</div>' : '') +
+            '<div class="c-act"><a href="' + maps(u) + '" target="_blank" rel="noopener" data-stop>' + ico('nav') + 'Itinéraire</a>' + (j.tel ? '<a href="tel:' + j.tel.replace(/[^\d+]/g, '') + '" data-stop>' + ico('phone') + 'Appeler</a>' : '') + '<span class="op">Fiche ' + ico('chev') + '</span></div></div></div>';
+        });
+        body += '</div>';
+      }
+    } else {
+      body += '<section class="wsum"><div><b>' + total + '</b><span>visites</span></div><div><b>' + durTxt(totMin) + '</b><span>de travail prévu</span></div><div><b>' + D.jobs.filter(function (j) { return j.type === 'Réparation'; }).length + '</b><span>réparations</span></div></section>';
+      days.forEach(function (dt, k) {
+        var L3 = jobsOf(dt), lb = k === 0 ? 'Aujourd’hui' : k === 1 ? 'Demain' : dt.toLocaleDateString('fr-CA', { weekday: 'long' });
+        body += '<section class="wday' + (L3.length ? '' : ' empty') + '"><button type="button" class="wd-h" data-d="' + k + '"><span class="wd-n"><b>' + dt.getDate() + '</b><small>' + dt.toLocaleDateString('fr-CA', { month: 'short' }).replace('.', '') + '</small></span><span class="wd-t"><b>' + lb.charAt(0).toUpperCase() + lb.slice(1) + '</b>' + (L3.length ? L3.length + ' visite' + (L3.length > 1 ? 's' : '') + ' · ' + heure(L3[0].heure) + ' à ' + minTo(toMin(L3[L3.length - 1].heure) + tinfo(L3[L3.length - 1].type).d) : 'Journée libre') + '</span>' + ico('chev') + '</button>' +
+          (L3.length ? '<div class="wd-l">' + L3.map(function (j) { var u = jobUnit(j), ti = tinfo(j.type); return '<button type="button" class="wd-j" data-unit="' + esc(j.unit) + '"><i class="bar ' + ti.c + '"></i><span class="t">' + heure(j.heure) + '</span><span class="c"><b>' + esc(u.site) + '</b><small>' + esc(j.type) + ' · ' + esc(u.quartier) + '</small></span><span class="st ' + j.statut + '">' + stLbl(j.statut) + '</span></button>'; }).join('') + '</div>' : '') + '</section>';
+      });
+    }
+    main.innerHTML = '<div class="ap-view agenda">' + strip + seg + body + legend + '</div>';
+    main.querySelectorAll('[data-d]').forEach(function (b) { b.onclick = function () { buzz(); agDay = +b.dataset.d; agMode = 'jour'; main.scrollTop = 0; vAgenda(); }; });
+    main.querySelectorAll('[data-m]').forEach(function (b) { b.onclick = function () { buzz(); agMode = b.dataset.m; vAgenda(); }; });
+    main.querySelectorAll('[data-stop]').forEach(function (a2) { a2.addEventListener('click', function (e) { e.stopPropagation(); }); });
     bindCommon();
   }
 
