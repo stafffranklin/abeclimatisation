@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Espace technicien · Carnet QR · ABE Climatisation</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#1B3F72">
+<link rel="icon" href="/assets/img/logo/favicon.svg?v=2" type="image/svg+xml">
+<link rel="stylesheet" href="/qrcode/assets/qr.css?v=2">
+</head>
+<body class="tech">
+<div class="t-stage">
+  <aside class="t-side">
+    <div class="k">Espace technicien</div>
+    <h1>Le carnet se remplit depuis le camion</h1>
+    <p>Le technicien scanne l’étiquette avec son téléphone, sans application à installer. En une minute, l’intervention est notée et le client reçoit son rapport.</p>
+    <ol>
+      <li>Scannez une étiquette vierge pour activer un nouveau carnet.</li>
+      <li>Scannez une étiquette déjà active pour ajouter un entretien ou une réparation.</li>
+      <li>Faites signer le client sur l’écran : le rapport part tout seul.</li>
+    </ol>
+    <div class="links">
+      <a class="btn" href="/qrcode/tableau/">Tableau de bord d’ABE</a>
+      <a class="btn btn--ghost" href="/qrcode/">Présentation</a>
+    </div>
+    <p style="margin-top:26px;font-size:14px;opacity:.7">Essayez sur votre téléphone : scannez ce code, puis l’étiquette d’un appareil.</p>
+    <img src="/qrcode/assets/qr/tech.svg" alt="Code QR de l’espace technicien" width="120" height="120" style="background:#fff;padding:10px;border-radius:6px;margin-top:10px">
+  </aside>
+  <div class="t-phone" id="phone">
+    <header class="t-top" id="top"></header>
+    <div class="t-body" id="body"></div>
+    <div class="t-foot" id="foot" hidden></div>
+  </div>
+</div>
+
+<script src="/qrcode/assets/qr-data.js?v=2"></script>
+<script src="/qrcode/assets/qr-ui.js?v=2"></script>
+<script>
+(function () {
+  'use strict';
+  var Q = ABEQR, esc = Q.esc, ico = Q.ico;
+  var top = document.getElementById('top'), body = document.getElementById('body'), foot = document.getElementById('foot');
+  var ME = 'Jonathan B.';
+  var stack = [], stream = null, raf = null;
+  Q.demoBar('<a href="/qrcode/">Présentation</a>');
+
+  function header(title, back, sub) {
+    top.innerHTML = (back ? '<button class="back" type="button" data-back aria-label="Retour">' + ico('back') + '</button>' : '') +
+      '<h1>' + title + (sub ? '<span class="who">' + sub + '</span>' : '') + '</h1>' +
+      '<img src="/assets/img/logo/abe-logo.png" alt="ABE Climatisation">';
+  }
+  function show(html, footer) {
+    stopCam();
+    body.innerHTML = '<div class="t-scr">' + html + '</div>';
+    body.scrollTop = 0;
+    if (footer) { foot.hidden = false; foot.innerHTML = footer; } else { foot.hidden = true; foot.innerHTML = ''; }
+  }
+  function go(fn, arg) { stack.push([fn, arg]); fn(arg); }
+  function back() { stack.pop(); var p = stack[stack.length - 1] || [home]; p[0](p[1]); }
+  top.addEventListener('click', function (e) { if (e.target.closest('[data-back]')) back(); });
+
+  /* ---------- Accueil ---------- */
+  function home() {
+    var units = Q.all();
+    var late = units.filter(function (u) { return u.status !== 'ok'; }).slice(0, 2);
+    var today = new Date().toLocaleDateString('fr-CA', { weekday: 'long', day: 'numeric', month: 'long' });
+    header('Bonjour Jonathan', false, today.charAt(0).toUpperCase() + today.slice(1));
+    var route = late.map(function (u, i) {
+      return '<button class="t-card" type="button" data-open="' + u.id + '"><span class="tm">' + (i ? '13 h 30' : '9 h') + '</span>' +
+        '<span><strong>' + esc(u.site) + '</strong><span>Entretien · ' + esc(u.type) + ' · ' + esc(u.quartier) + '</span></span>' + ico('chev') + '</button>';
+    }).join('') +
+      '<button class="t-card" type="button" data-open="ABE-0601"><span class="tm">15 h 30</span><span><strong>Résidence Nguyen</strong><span>Installation · Thermopompe murale · Anjou</span></span>' + ico('chev') + '</button>';
+    show('<button class="t-scan-btn" type="button" data-scan>' + ico('scan') + 'Scanner une étiquette<small>Pointez la caméra vers le code QR de l’appareil</small></button>' +
+      '<div class="t-h">Rendez-vous d’aujourd’hui <small>3 visites</small></div>' + route +
+      '<div class="t-h">Sans caméra ? Simulez un scan</div>' +
+      '<div class="t-sim">' + ['ABE-0413', 'ABE-0415', 'ABE-0420'].map(function (i) { return '<button type="button" data-open="' + i + '">' + i + '</button>'; }).join('') +
+      Q.blanks.slice(0, 3).filter(function (i) { return Q.isBlank(i); }).map(function (i) { return '<button class="blankid" type="button" data-open="' + i + '">' + i + ' · vierge</button>'; }).join('') + '</div>' +
+      '<p class="t-msg">Les étiquettes « vierges » ouvrent l’activation d’un nouveau carnet.</p>');
+  }
+
+  body.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-open],[data-scan],[data-visit],[data-act]');
+    if (!t) return;
+    if (t.dataset.open) open(t.dataset.open);
+    else if (t.hasAttribute('data-scan')) go(scan);
+    else if (t.dataset.visit) go(visit, t.dataset.visit);
+    else if (t.dataset.act) go(activate, { id: t.dataset.act, step: 1, d: {} });
+  });
+
+  function open(id) {
+    id = id.toUpperCase();
+    if (Q.isBlank(id)) go(blankFound, id);
+    else if (Q.get(id)) go(unit, id);
+    else { Q.toast('Code non reconnu : ' + esc(id)); }
+  }
+
+  /* ---------- Caméra ---------- */
+  function scan() {
+    header('Scanner', true);
+    show('<div class="t-cam"><video id="v" playsinline muted></video><div class="frame"></div><p id="cm">Centrez le code QR dans le cadre</p></div>' +
+      '<p class="t-msg" id="cerr"></p><div class="t-h">Ou choisissez une étiquette de démo</div><div class="t-sim">' +
+      ['ABE-0412', 'ABE-0416', 'ABE-0423'].map(function (i) { return '<button type="button" data-open="' + i + '">' + i + '</button>'; }).join('') +
+      Q.blanks.filter(function (i) { return Q.isBlank(i); }).slice(0, 2).map(function (i) { return '<button class="blankid" type="button" data-open="' + i + '">' + i + ' · vierge</button>'; }).join('') + '</div>');
+    var v = document.getElementById('v'), err = document.getElementById('cerr');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { err.textContent = 'La caméra n’est pas disponible sur cet appareil. Utilisez les étiquettes de démo ci-dessous.'; return; }
+    loadJsQR(function () {
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(function (s) {
+        stream = s; v.srcObject = s; v.play();
+        var c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true });
+        (function tick() {
+          if (!stream) return;
+          if (v.readyState === v.HAVE_ENOUGH_DATA) {
+            c.width = v.videoWidth; c.height = v.videoHeight; x.drawImage(v, 0, 0);
+            var code = window.jsQR(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height, { inversionAttempts: 'dontInvert' });
+            if (code && code.data) {
+              var m = code.data.match(/ABE-\d{4}/i);
+              if (m) { if (navigator.vibrate) navigator.vibrate(60); stopCam(); stack.pop(); open(m[0]); return; }
+            }
+          }
+          raf = requestAnimationFrame(tick);
+        })();
+      }).catch(function () { err.textContent = 'Accès à la caméra refusé. Utilisez les étiquettes de démo ci-dessous.'; });
+    });
+  }
+  function loadJsQR(cb) {
+    if (window.jsQR) return cb();
+    var s = document.createElement('script'); s.src = '/qrcode/assets/vendor/jsQR.min.js'; s.onload = cb; document.head.appendChild(s);
+  }
+  function stopCam() { if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; } if (raf) cancelAnimationFrame(raf); }
+
+  /* ---------- Appareil trouvé ---------- */
+  function unit(id) {
+    var u = Q.get(id);
+    header(u.id, true, 'Carnet actif');
+    show('<div class="t-unit"><img src="' + u.photo + '" alt=""><div class="in"><h2>' + esc(u.site) + '</h2><p>' + esc(u.rue) + ', ' + esc(u.quartier) + '</p>' +
+      '<p style="margin-top:6px;color:var(--text);font-weight:600">' + esc(u.type) + ' · ' + esc(u.marque) + ' ' + esc(u.modele) + '</p>' +
+      '<span class="pill pill--' + u.status + '">' + u.statusLabel + (u.dueIn < 0 ? ' de ' + Q.duree(u.dueIn) : '') + '</span>' +
+      '<div class="t-mini"><div><b>' + u.hist.length + '</b>visites</div><div><b>' + Q.fmt(u.lastVisit, { day: 'numeric', month: 'short' }) + '</b>dernière</div><div><b>' + esc(u.refr) + '</b>réfrigérant</div></div></div></div>' +
+      '<div class="t-h">Dernière note</div><div class="t-card" style="grid-template-columns:1fr;cursor:default"><span><strong>' + esc(u.hist[u.hist.length - 1].type) + ' · ' + Q.fmtShort(u.hist[u.hist.length - 1].date) + '</strong><span>' + esc(u.hist[u.hist.length - 1].note) + '</span></span></div>',
+      '<button class="btn btn--block" type="button" data-visit2="' + u.id + '">' + ico('wrench') + 'Nouvelle intervention</button>' +
+      '<a class="btn btn--line btn--block" style="margin-top:8px" href="' + Q.url(u.id) + '">Voir la page du client</a>');
+    foot.querySelector('[data-visit2]').addEventListener('click', function () { go(visit, u.id); });
+  }
+
+  function blankFound(id) {
+    header(id, true, 'Étiquette vierge');
+    show('<div style="padding:6px 8px 0;transform:rotate(-1.5deg)">' + Q.label(id) + '</div>' +
+      '<h2 class="t-q" style="margin-top:22px">Nouvelle étiquette détectée</h2>' +
+      '<p class="t-sub">Ce code n’est relié à aucun appareil. Activez le carnet pour l’appareil sur lequel vous venez de coller l’étiquette.</p>',
+      '<button class="btn btn--block" type="button" data-act2>' + ico('key') + 'Activer ce carnet</button>');
+    foot.querySelector('[data-act2]').addEventListener('click', function () { go(activate, { id: id, step: 1, d: {} }); });
+  }
+
+  /* ---------- Activation en 3 étapes ---------- */
+  function activate(st) {
+    var d = st.d;
+    header('Activer ' + st.id, true, 'Étape ' + st.step + ' sur 3');
+    var bar = '<div class="steps"><i class="on"></i><i' + (st.step > 1 ? ' class="on"' : '') + '></i><i' + (st.step > 2 ? ' class="on"' : '') + '></i></div>';
+    var html, next;
+    if (st.step === 1) {
+      html = bar + '<h2 class="t-q">Le client</h2><p class="t-sub">Ces renseignements servent aux rappels d’entretien.</p>' +
+        fld('site', 'Nom de la résidence ou du commerce', d.site || 'Résidence Nguyen') +
+        '<div class="row2">' + fld('quartier', 'Ville ou quartier', d.quartier || 'Anjou') + fld('rue', 'Rue', d.rue || 'rue Bélanger') + '</div>' +
+        fld('tel', 'Cellulaire du client', d.tel || '514 555-0119', 'tel') +
+        '<label class="tog" style="margin-top:14px"><span>Le client accepte de recevoir les rappels d’entretien par texto</span><input type="checkbox" id="f-ok" checked><span class="sw"></span></label>';
+      next = 'Continuer';
+    } else if (st.step === 2) {
+      html = bar + '<h2 class="t-q">L’appareil</h2><p class="t-sub">Prenez la plaque signalétique en photo : les champs se remplissent seuls.</p>' +
+        '<label class="plate-btn' + (d.marque ? ' done' : '') + '" id="plate">' + ico(d.marque ? 'check' : 'camera') + '<span><strong>' + (d.marque ? 'Plaque lue' : 'Photographier la plaque signalétique') + '</strong><span>Lecture automatique (simulée dans la démo)</span></span>' +
+        '<input type="file" accept="image/*" capture="environment" hidden id="f-plate"></label><div id="rd"></div>' +
+        '<div class="fld"><label for="f-type">Type d’appareil</label><select id="f-type">' + ['Thermopompe murale', 'Thermopompe centrale', 'Thermopompe multizone', 'Climatiseur mural', 'Unité de toiture', 'Fournaise'].map(function (o) { return '<option' + (d.type === o ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select></div>' +
+        '<div class="row2">' + fld('marque', 'Marque', d.marque || '') + fld('modele', 'Modèle', d.modele || '') + '</div>' +
+        fld('serie', 'Numéro de série', d.serie || '') +
+        '<div class="row2">' + fld('btu', 'Capacité (BTU/h)', d.btu || '', 'number') + fld('refr', 'Réfrigérant', d.refr || '') + '</div>';
+      next = 'Continuer';
+    } else {
+      html = bar + '<h2 class="t-q">Garantie et entretien</h2><p class="t-sub">Le client verra ces dates dans son carnet.</p>' +
+        '<div class="row2">' + fld('g1', 'Compresseur (ans)', d.g1 || 10, 'number') + fld('g2', 'Pièces (ans)', d.g2 || 10, 'number') + '</div>' +
+        fld('g3', 'Main-d’œuvre ABE (ans)', d.g3 || 2, 'number') +
+        '<div class="fld"><label>Entretien recommandé</label><div class="seg">' + [6, 12, 24].map(function (m) { return '<label><input type="radio" name="freq" value="' + m + '"' + ((d.freq || 12) == m ? ' checked' : '') + '><span>Aux ' + m + ' mois</span></label>'; }).join('') + '</div></div>' +
+        '<div class="fld"><label for="f-note">Note d’installation</label><textarea id="f-note">' + esc(d.note || 'Installation et mise en service, démonstration de la télécommande au client.') + '</textarea></div>';
+      next = 'Activer le carnet';
+    }
+    show(html, '<button class="btn btn--block" type="button" id="nx">' + (st.step === 3 ? ico('check') : '') + next + '</button>');
+
+    if (st.step === 2) {
+      var plate = document.getElementById('plate');
+      var readPlate = function () {
+        document.getElementById('rd').innerHTML = '<div class="reading"><i></i>Lecture de la plaque…</div>';
+        setTimeout(function () {
+          var vals = { marque: 'Gree', modele: 'Sapphire 12 000', serie: 'GS12-' + (8000 + Math.floor(Math.random() * 999)) + '-QC', btu: 12000, refr: 'R-32' };
+          Object.keys(vals).forEach(function (k) { var el = document.getElementById('f-' + k); el.value = vals[k]; el.classList.add('fill-flash'); });
+          document.getElementById('rd').innerHTML = '';
+          plate.classList.add('done'); plate.querySelector('strong').textContent = 'Plaque lue : 5 champs remplis';
+          plate.querySelector('use').setAttribute('href', '/qrcode/assets/icons.svg#i-check');
+        }, 1400);
+      };
+      document.getElementById('f-plate').addEventListener('change', readPlate);
+      // Sur ordinateur, pas de caméra : on simule directement la lecture
+      plate.addEventListener('click', function (e) { if (!matchMedia('(pointer:coarse)').matches) { e.preventDefault(); readPlate(); } });
+    }
+
+    document.getElementById('nx').addEventListener('click', function () {
+      body.querySelectorAll('input[id^=f-],select[id^=f-],textarea[id^=f-]').forEach(function (el) { if (el.type !== 'checkbox' && el.type !== 'file') d[el.id.slice(2)] = el.value.trim(); });
+      var fr = body.querySelector('input[name=freq]:checked'); if (fr) d.freq = +fr.value;
+      if (st.step === 1 && !d.site) return Q.toast('Indiquez le nom de la résidence');
+      if (st.step === 2 && (!d.marque || !d.modele)) return Q.toast('Photographiez la plaque ou remplissez marque et modèle');
+      if (st.step < 3) { go(activate, { id: st.id, step: st.step + 1, d: d }); return; }
+      var u = {
+        id: st.id, site: d.site, quartier: d.quartier, rue: d.rue, type: d.type, marque: d.marque, modele: d.modele, serie: d.serie || '—',
+        btu: +d.btu || 0, refr: d.refr || '—', photo: '/assets/img/realisations/technicien-installation-zephyr-720.webp', freq: d.freq || 12,
+        garanties: [{ nom: 'Compresseur', ans: +d.g1 || 10 }, { nom: 'Pièces', ans: +d.g2 || 10 }, { nom: 'Main-d’œuvre ABE', ans: +d.g3 || 2 }],
+        hist: [{ date: Q.today, type: 'Installation', tech: ME, note: d.note, checks: [] }], installed: Q.today, scans: 1
+      };
+      Q.saveUnit(u);
+      stack = [[home]];
+      go(done, { id: st.id, kind: 'act', tel: d.tel });
+    });
+  }
+  function fld(k, l, v, type) { return '<div class="fld"><label for="f-' + k + '">' + l + '</label><input id="f-' + k + '" type="' + (type || 'text') + '" value="' + esc(v) + '"></div>'; }
+
+  /* ---------- Nouvelle intervention ---------- */
+  function visit(id) {
+    var u = Q.get(id), photos = [];
+    header('Intervention', true, u.id + ' · ' + u.site);
+    show('<div class="fld" style="margin-top:0"><label>Type d’intervention</label><div class="seg">' + ['Entretien', 'Réparation', 'Inspection'].map(function (t, i) { return '<label><input type="radio" name="vt" value="' + t + '"' + (i ? '' : ' checked') + '><span>' + t + '</span></label>'; }).join('') + '</div></div>' +
+      '<div class="t-h">Points vérifiés</div><div class="toggles">' + Q.checklist.map(function (c, i) { return '<label class="tog"><span>' + esc(c) + '</span><input type="checkbox" value="' + esc(c) + '"' + (i < 4 ? ' checked' : '') + '><span class="sw"></span></label>'; }).join('') + '</div>' +
+      '<div class="fld"><label for="v-note">Note pour le client</label><textarea id="v-note" placeholder="Ce que vous avez fait, ce que le client doit savoir">Entretien complet, appareil en bon état de fonctionnement.</textarea></div>' +
+      '<div class="t-h">Photos</div><div class="phs" id="phs"><label>' + ico('camera') + '<input type="file" accept="image/*" capture="environment" multiple id="v-ph"></label></div>' +
+      '<div class="t-h">Signature du client</div><div class="sigpad"><canvas id="sig"></canvas><span class="hint">Signez ici</span><button type="button" id="sclr">Effacer</button></div>',
+      '<button class="btn btn--block" type="button" id="vsave">' + ico('send') + 'Terminer et envoyer le rapport</button>');
+
+    document.getElementById('v-ph').addEventListener('change', function (e) {
+      [].slice.call(e.target.files, 0, 3 - photos.length).forEach(function (f) {
+        shrink(f, function (url) { photos.push(url); var img = new Image(); img.src = url; img.alt = ''; document.getElementById('phs').prepend(img); });
+      });
+    });
+    var cv = document.getElementById('sig'), cx, drawing = false, signed = false;
+    function size() { var r = cv.getBoundingClientRect(); cv.width = r.width * 2; cv.height = r.height * 2; cx = cv.getContext('2d'); cx.scale(2, 2); cx.lineWidth = 2.2; cx.lineCap = 'round'; cx.strokeStyle = '#0c1d36'; }
+    size();
+    function pt(e) { var r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+    cv.addEventListener('pointerdown', function (e) { drawing = true; signed = true; var p = pt(e); cx.beginPath(); cx.moveTo(p[0], p[1]); cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener('pointermove', function (e) { if (!drawing) return; var p = pt(e); cx.lineTo(p[0], p[1]); cx.stroke(); });
+    cv.addEventListener('pointerup', function () { drawing = false; });
+    document.getElementById('sclr').addEventListener('click', function () { cx.clearRect(0, 0, cv.width, cv.height); signed = false; });
+
+    document.getElementById('vsave').addEventListener('click', function () {
+      var type = body.querySelector('input[name=vt]:checked').value;
+      var checks = [].map.call(body.querySelectorAll('.toggles input:checked'), function (i) { return i.value; });
+      Q.addVisit(u.id, { date: Q.today, type: type, tech: ME, note: document.getElementById('v-note').value.trim() || type + ' effectué.', checks: type === 'Entretien' ? checks : [], photos: photos, sig: signed ? cv.toDataURL('image/png') : null });
+      stack = [[home]];
+      go(done, { id: u.id, kind: 'visit' });
+    });
+  }
+  function shrink(file, cb) {
+    var r = new FileReader();
+    r.onload = function () {
+      var img = new Image();
+      img.onload = function () { var s = Math.min(1, 480 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = img.width * s; c.height = img.height * s; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); cb(c.toDataURL('image/jpeg', .7)); };
+      img.src = r.result;
+    };
+    r.readAsDataURL(file);
+  }
+
+  /* ---------- Confirmation ---------- */
+  function done(o) {
+    var u = Q.get(o.id);
+    header(o.kind === 'act' ? 'Carnet activé' : 'Rapport envoyé', false);
+    var msg = o.kind === 'act'
+      ? 'ABE Climatisation : merci pour votre confiance. Le carnet d’entretien de votre ' + u.type.toLowerCase() + ' est prêt. Historique, garantie et prochain entretien : abeclimatisation.com/qrcode/a/?id=' + u.id
+      : 'ABE Climatisation : votre ' + u.type.toLowerCase() + ' a été vérifiée aujourd’hui. Rapport et prochain entretien (' + Q.fmt(u.next, { month: 'long', year: 'numeric' }) + ') : abeclimatisation.com/qrcode/a/?id=' + u.id;
+    show('<div class="done-scr"><div class="big">' + ico('check') + '</div><h2>' + (o.kind === 'act' ? u.id + ' est actif' : 'Intervention enregistrée') + '</h2>' +
+      '<p>' + (o.kind === 'act' ? 'L’étiquette est reliée à l’appareil. Le prochain entretien est prévu en ' + Q.fmt(u.next, { month: 'long', year: 'numeric' }) + '.' : 'Le carnet est à jour. Prochain entretien : ' + Q.fmt(u.next) + '.') + '</p>' +
+      '<div class="sms"><small>Texto envoyé au client' + (o.tel ? ' · ' + esc(o.tel) : '') + '</small>' + esc(msg) + '</div></div>',
+      '<a class="btn btn--block" href="' + Q.url(u.id) + '&new=1">Voir le carnet du client</a>' +
+      '<button class="btn btn--line btn--block" style="margin-top:8px" type="button" id="hm">Retour à l’accueil</button>');
+    document.getElementById('hm').addEventListener('click', function () { stack = [[home]]; home(); });
+  }
+
+  var start = Q.param('scan');
+  stack = [[home]];
+  if (start) open(start); else home();
+})();
+</script>
+</body>
+</html>

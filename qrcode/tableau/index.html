@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tableau de bord · Carnet QR · ABE Climatisation</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/assets/img/logo/favicon.svg?v=2" type="image/svg+xml">
+<link rel="stylesheet" href="/qrcode/assets/qr.css?v=2">
+</head>
+<body class="dash">
+<div class="d-app">
+  <nav class="d-nav" aria-label="Tableau de bord">
+    <a class="logo" href="/qrcode/"><img src="/assets/img/logo/abe-logo.png" alt="ABE Climatisation Inc."></a>
+    <a href="#vue" class="on"><svg class="ico"><use href="/qrcode/assets/icons.svg#i-home"/></svg>Vue d’ensemble</a>
+    <a href="#appareils"><svg class="ico"><use href="/qrcode/assets/icons.svg#i-list"/></svg>Appareils</a>
+    <a href="#rappels"><svg class="ico"><use href="/qrcode/assets/icons.svg#i-bell"/></svg>Rappels<span class="n" id="n-rem"></span></a>
+    <a href="#demandes"><svg class="ico"><use href="/qrcode/assets/icons.svg#i-inbox"/></svg>Demandes<span class="n" id="n-req"></span></a>
+    <a href="/qrcode/etiquettes/"><svg class="ico"><use href="/qrcode/assets/icons.svg#i-tag"/></svg>Étiquettes</a>
+    <a href="/qrcode/tech/"><svg class="ico"><use href="/qrcode/assets/icons.svg#i-scan"/></svg>Espace technicien</a>
+    <span class="sp"></span>
+    <div class="me"><i>A</i><div>André<small>ABE Climatisation</small></div></div>
+  </nav>
+
+  <main class="d-main" id="vue">
+    <div class="d-head">
+      <div><h1>Bonjour André</h1><p id="today"></p></div>
+      <div class="acts">
+        <a class="btn btn--line" href="/qrcode/etiquettes/"><svg class="ico"><use href="/qrcode/assets/icons.svg#i-print"/></svg>Imprimer des étiquettes</a>
+        <a class="btn btn--navy" href="/qrcode/tech/"><svg class="ico"><use href="/qrcode/assets/icons.svg#i-scan"/></svg>Espace technicien</a>
+      </div>
+    </div>
+
+    <section class="kpis" id="kpis"></section>
+
+    <div class="d-grid">
+      <div>
+        <section class="panel">
+          <div class="panel-h"><h2><svg class="ico"><use href="/qrcode/assets/icons.svg#i-cal"/></svg>Entretiens à venir</h2><p>Visites d’entretien prévues sur les 12 prochains mois, selon la fréquence de chaque appareil.</p></div>
+          <div class="panel-b"><div class="bars" id="bars"></div></div>
+        </section>
+        <section class="panel" id="appareils">
+          <div class="panel-h"><h2><svg class="ico"><use href="/qrcode/assets/icons.svg#i-list"/></svg>Appareils suivis</h2>
+            <div class="tbl-tools"><label class="search"><svg class="ico"><use href="/qrcode/assets/icons.svg#i-search"/></svg><span class="sr">Rechercher</span><input id="q" placeholder="Client, quartier, numéro…"></label>
+              <select id="fs" aria-label="Filtrer par état"><option value="">Tous les états</option><option value="late">En retard</option><option value="soon">À prévoir</option><option value="ok">À jour</option></select></div></div>
+          <div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Étiquette</th><th>Client</th><th class="hide-m">Appareil</th><th>Prochain entretien</th><th class="hide-m">Scans</th></tr></thead><tbody id="rows"></tbody></table></div>
+        </section>
+      </div>
+      <div>
+        <section class="panel" id="rappels">
+          <div class="panel-h"><h2><svg class="ico"><use href="/qrcode/assets/icons.svg#i-bell"/></svg>Rappels d’entretien</h2><p>Clients dont l’entretien est dû dans les 45 prochains jours ou en retard.</p></div>
+          <div class="rem-list" id="rem"></div>
+          <div style="padding-top:14px" class="canal" role="radiogroup" aria-label="Canal"><label><input type="radio" name="canal" value="Texto" checked><span>Texto</span></label><label><input type="radio" name="canal" value="Courriel"><span>Courriel</span></label></div>
+          <div class="preview"><small>Aperçu du message</small><div class="bub" id="prev"></div></div>
+          <div class="rem-foot"><span id="rem-c"></span><button class="btn" type="button" id="send" style="min-height:42px;font-size:16px"><svg class="ico"><use href="/qrcode/assets/icons.svg#i-send"/></svg>Envoyer les rappels</button></div>
+        </section>
+        <section class="panel" id="demandes">
+          <div class="panel-h"><h2><svg class="ico"><use href="/qrcode/assets/icons.svg#i-inbox"/></svg>Demandes reçues par QR</h2><p>Envoyées par les clients depuis l’étiquette, avec la fiche de l’appareil jointe.</p></div>
+          <div id="reqs"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="drawer" id="drawer" aria-hidden="true"><div class="drawer-in" role="dialog" aria-modal="true" aria-label="Fiche de l’appareil" id="dw"></div></div>
+
+<script src="/qrcode/assets/qr-data.js?v=2"></script>
+<script src="/qrcode/assets/qr-ui.js?v=2"></script>
+<script>
+(function () {
+  'use strict';
+  var Q = ABEQR, esc = Q.esc, ico = Q.ico;
+  var PRICE = 175;
+  Q.demoBar('<a href="/qrcode/">Présentation</a>');
+  var d = new Date().toLocaleDateString('fr-CA', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  document.getElementById('today').textContent = d.charAt(0).toUpperCase() + d.slice(1) + ' · Carnets d’entretien QR';
+
+  function render() {
+    var U = Q.all(), R = Q.requests();
+    var late = U.filter(function (u) { return u.status === 'late'; }), soon = U.filter(function (u) { return u.status === 'soon'; });
+    // visites prévues sur 12 mois
+    var months = [], now = new Date(); now.setDate(1);
+    for (var i = 0; i < 12; i++) { var m = new Date(now.getFullYear(), now.getMonth() + i, 1); months.push({ k: m.getFullYear() + '-' + m.getMonth(), l: m.toLocaleDateString('fr-CA', { month: 'short' }).replace('.', ''), n: 0 }); }
+    var total = 0;
+    U.forEach(function (u) {
+      var dt = new Date(u.next + 'T12:00:00'), lim = new Date(now.getFullYear(), now.getMonth() + 12, 1);
+      if (dt < now) dt = new Date(now);
+      while (dt < lim) { var key = dt.getFullYear() + '-' + dt.getMonth(); var mm = months.find(function (x) { return x.k === key; }); if (mm) { mm.n++; total++; } dt.setMonth(dt.getMonth() + u.freq); }
+    });
+    var newReq = R.filter(function (r) { return r.statut === 'nouvelle'; }).length;
+
+    document.getElementById('kpis').innerHTML =
+      kpi('', 'tag', 'Appareils suivis', U.length, U.reduce(function (a, u) { return a + u.scans; }, 0) + ' scans d’étiquettes au total') +
+      kpi('warn', 'cal', 'Entretiens à prévoir', soon.length, 'dans les 45 prochains jours') +
+      kpi('bad', 'alert', 'Entretiens en retard', late.length, 'clients à relancer') +
+      kpi('money', 'wrench', 'Revenus d’entretien à venir', (total * PRICE).toLocaleString('fr-CA') + ' $', total + ' visites sur 12 mois, à ' + PRICE + ' $ la visite (prix à ajuster)');
+
+    var max = Math.max.apply(null, months.map(function (m) { return m.n; })) || 1;
+    var bars = document.getElementById('bars');
+    bars.innerHTML = months.map(function (m, i) { return '<div><i class="' + (i === 0 ? 'cur' : 'fill') + '" data-h="' + Math.max(4, m.n / max * 100) + '"><b>' + m.n + '</b></i><small>' + m.l + '</small></div>'; }).join('');
+    requestAnimationFrame(function () { setTimeout(function () { bars.querySelectorAll('i').forEach(function (b) { b.style.height = b.dataset.h + '%'; }); }, 80); });
+
+    rows(U);
+
+    var due = U.filter(function (u) { return u.status !== 'ok'; }).sort(function (a, b) { return a.dueIn - b.dueIn; });
+    document.getElementById('rem').innerHTML = due.map(function (u) {
+      return '<label class="rem"><input type="checkbox" value="' + u.id + '"' + (u.reminder ? '' : ' checked') + '><span><strong>' + esc(u.site) + '</strong><span>' + esc(u.type) + ' · ' + (u.dueIn < 0 ? 'en retard de ' + Q.duree(u.dueIn) : 'dû le ' + Q.fmtShort(u.next)) + '</span></span>' +
+        (u.reminder ? '<span class="sent">' + ico('check') + u.reminder.canal + ' envoyé</span>' : '<span class="pill pill--' + u.status + '">' + (u.status === 'late' ? 'Retard' : 'Bientôt') + '</span>') + '</label>';
+    }).join('');
+    document.getElementById('n-rem').textContent = due.filter(function (u) { return !u.reminder; }).length || '';
+    preview();
+
+    document.getElementById('reqs').innerHTML = R.map(function (r) {
+      var u = Q.get(r.unit) || { site: r.unit, type: '' };
+      var st = { nouvelle: ['new', 'Nouvelle'], 'planifiée': ['soon', 'Planifiée'], 'terminée': ['done', 'Terminée'] }[r.statut] || ['new', r.statut];
+      return '<div class="req' + (r.statut === 'nouvelle' && r.id >= 'R-1040' ? ' fresh' : '') + '"><div class="top"><strong>' + esc(r.symptoms.join(', ')) + '</strong><span class="pill pill--' + st[0] + '">' + st[1] + '</span></div>' +
+        (r.message ? '<p>« ' + esc(r.message) + ' »</p>' : '') +
+        '<div class="meta"><span>' + esc(r.nom) + ' · ' + esc(r.tel) + '</span><span>' + Q.fmtShort(r.date) + '</span><a href="#" data-u="' + r.unit + '">' + r.unit + ' · ' + esc(u.type) + '</a></div>' +
+        (r.statut !== 'terminée' ? '<div class="acts">' + (r.statut === 'nouvelle' ? '<button class="pri" type="button" data-st="planifiée" data-r="' + r.id + '">Planifier la visite</button>' : '') + '<button type="button" data-st="terminée" data-r="' + r.id + '">Marquer terminée</button></div>' : '') + '</div>';
+    }).join('');
+    document.getElementById('n-req').textContent = newReq || '';
+  }
+
+  function kpi(cls, i, l, v, s) { return '<div class="kpi ' + cls + '"><small>' + ico(i) + l + '</small><b>' + v + '</b><span>' + s + '</span></div>'; }
+
+  function rows(U) {
+    var q = document.getElementById('q').value.trim().toLowerCase(), f = document.getElementById('fs').value;
+    var list = U.filter(function (u) { return (!f || u.status === f) && (!q || (u.id + u.site + u.quartier + u.type + u.marque).toLowerCase().indexOf(q) > -1); })
+      .sort(function (a, b) { return a.dueIn - b.dueIn; });
+    document.getElementById('rows').innerHTML = list.map(function (u) {
+      return '<tr data-u="' + u.id + '" tabindex="0"><td class="uid">' + u.id + '</td><td><strong>' + esc(u.site) + '</strong><span class="s">' + esc(u.quartier) + '</span></td>' +
+        '<td class="hide-m">' + esc(u.type) + '<span class="s">' + esc(u.marque) + '</span></td>' +
+        '<td><span class="pill pill--' + u.status + '">' + Q.fmtShort(u.next) + '</span></td><td class="hide-m">' + u.scans + '</td></tr>';
+    }).join('') || '<tr><td colspan="5" style="color:var(--sub)">Aucun appareil ne correspond.</td></tr>';
+  }
+  document.getElementById('q').addEventListener('input', function () { rows(Q.all()); });
+  document.getElementById('fs').addEventListener('change', function () { rows(Q.all()); });
+
+  function preview() {
+    var first = document.querySelector('#rem input:checked'), canal = document.querySelector('input[name=canal]:checked').value;
+    var n = document.querySelectorAll('#rem input:checked').length;
+    document.getElementById('rem-c').textContent = n + ' client' + (n > 1 ? 's' : '') + ' sélectionné' + (n > 1 ? 's' : '');
+    document.getElementById('send').disabled = !n;
+    if (!first) { document.getElementById('prev').textContent = 'Sélectionnez au moins un client.'; return; }
+    var u = Q.get(first.value);
+    var txt = (canal === 'Courriel' ? 'Objet : Entretien de votre ' + u.type.toLowerCase() + '\n\nBonjour,\n\n' : 'ABE Climatisation : ') +
+      'l’entretien de votre ' + u.type.toLowerCase() + ' ' + u.marque + ' est ' + (u.dueIn < 0 ? 'dû depuis ' + Q.fmt(u.next, { month: 'long', year: 'numeric' }) : 'prévu en ' + Q.fmt(u.next, { month: 'long', year: 'numeric' })) +
+      '. Répondez OUI ou appelez le 438 938-8530 pour choisir votre date. Carnet : abeclimatisation.com/qrcode/a/?id=' + u.id;
+    document.getElementById('prev').innerText = txt;
+  }
+  document.getElementById('rappels').addEventListener('change', preview);
+  document.getElementById('send').addEventListener('click', function () {
+    var ids = [].map.call(document.querySelectorAll('#rem input:checked'), function (i) { return i.value; });
+    var canal = document.querySelector('input[name=canal]:checked').value;
+    Q.markReminded(ids, canal); render();
+    Q.toast(ids.length + ' rappel' + (ids.length > 1 ? 's' : '') + ' envoyé' + (ids.length > 1 ? 's' : '') + ' par ' + canal.toLowerCase());
+  });
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-st]');
+    if (b) { Q.setRequestStatus(b.dataset.r, b.dataset.st); render(); Q.toast(b.dataset.st === 'planifiée' ? 'Visite planifiée' : 'Demande terminée'); return; }
+    var t = e.target.closest('[data-u]');
+    if (t) { e.preventDefault(); openDrawer(t.dataset.u); return; }
+    if (e.target.id === 'drawer' || e.target.closest('[data-close]')) closeDrawer();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeDrawer();
+    if (e.key === 'Enter' && e.target.matches('tr[data-u]')) openDrawer(e.target.dataset.u);
+  });
+
+  var dr = document.getElementById('drawer');
+  function openDrawer(id) {
+    var u = Q.get(id); if (!u) return;
+    var ICO = { Installation: 'home', Entretien: 'wrench', 'Réparation': 'alert', Inspection: 'search' };
+    document.getElementById('dw').innerHTML = '<div class="hd"><img src="' + u.photo + '" alt=""><button type="button" data-close aria-label="Fermer">' + ico('x') + '</button></div>' +
+      '<div class="bd"><span class="pill pill--' + u.status + '">' + u.statusLabel + '</span><h2 style="margin-top:8px">' + esc(u.site) + '</h2><p style="color:var(--sub)">' + esc(u.rue) + ', ' + esc(u.quartier) + '</p>' +
+      '<p style="margin-top:6px;font-weight:600">' + esc(u.type) + ' · ' + esc(u.marque) + ' ' + esc(u.modele) + ' · série ' + esc(u.serie) + '</p>' +
+      '<div class="qrbox"><img src="' + Q.qr(u.id) + '" alt="Code QR ' + u.id + '"><div><b class="mono" style="font-size:20px;color:var(--navy)">' + u.id + '</b><p>Prochain entretien le ' + Q.fmt(u.next) + ' · ' + u.scans + ' scans de l’étiquette.</p>' +
+      '<a class="btn btn--navy" style="min-height:40px;font-size:15px;margin-top:8px" href="' + Q.url(u.id) + '">Page du client</a></div></div>' +
+      '<h3 style="font-size:20px;color:var(--navy-900)">Historique</h3><ol class="tl">' + u.hist.slice().reverse().map(function (h) {
+        return '<li data-t="' + esc(h.type) + '"><span class="dot">' + ico(ICO[h.type] || 'wrench') + '</span><div class="when">' + Q.fmt(h.date) + ' · ' + esc(h.tech) + '</div><h3>' + esc(h.type) + '</h3><p>' + esc(h.note) + '</p></li>';
+      }).join('') + '</ol></div>';
+    dr.classList.add('on'); dr.setAttribute('aria-hidden', 'false');
+    dr.querySelector('[data-close]').focus();
+  }
+  function closeDrawer() { dr.classList.remove('on'); dr.setAttribute('aria-hidden', 'true'); }
+
+  // surlignage du menu
+  var links = document.querySelectorAll('.d-nav a[href^="#"]');
+  links.forEach(function (a) { a.addEventListener('click', function () { links.forEach(function (x) { x.classList.remove('on'); }); a.classList.add('on'); }); });
+
+  render();
+  if (location.hash === '#demandes') setTimeout(function () { document.getElementById('demandes').scrollIntoView({ behavior: 'smooth' }); }, 300);
+})();
+</script>
+</body>
+</html>

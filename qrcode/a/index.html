@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Carnet d’entretien de l’appareil · ABE Climatisation</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#1B3F72">
+<link rel="icon" href="/assets/img/logo/favicon.svg?v=2" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/qrcode/assets/qr.css?v=2">
+<style>
+@media print{.c-hdr .call,.c-act,.demo-bar,#probleme,.sell .btn,.toast{display:none!important}.c-sec{break-inside:avoid;border:0}.c-hero img{height:200px}body{background:#fff}}
+</style>
+</head>
+<body>
+<header class="c-hdr">
+  <div class="in">
+    <a class="logo" href="/" aria-label="ABE Climatisation, accueil"><img src="/assets/img/logo/abe-logo.webp?v=2" alt="ABE Climatisation Inc." width="461" height="140"></a>
+    <a class="call" href="tel:+14389388530"><svg class="ico" aria-hidden="true"><use href="/qrcode/assets/icons.svg#i-phone"/></svg><span><small>Service ABE</small><strong>438 938-8530</strong></span></a>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<footer class="c-ftr">
+  <a class="logo" href="/"><img src="/assets/img/logo/abe-logo.webp?v=2" alt="ABE Climatisation Inc." width="461" height="140"></a>
+  <p>ABE Climatisation Inc. · 6199 boulevard Métropolitain Est, Saint-Léonard (Québec) H1P 1X7 · <a href="tel:+14389388530">438 938-8530</a> · Licence RBQ 5747-7218-01</p>
+  <div class="legal">
+    <a href="/confidentialite/">Politique de confidentialité</a>
+    <a href="/conditions-utilisation/">Conditions d’utilisation</a>
+    <span>Site conçu par <a href="https://tagvolt.com" target="_blank" rel="noopener">TagVolt Agency</a></span>
+  </div>
+</footer>
+
+<script src="/qrcode/assets/qr-data.js?v=2"></script>
+<script src="/qrcode/assets/qr-ui.js?v=2"></script>
+<script>
+(function () {
+  'use strict';
+  var Q = ABEQR, esc = Q.esc, ico = Q.ico;
+  var app = document.getElementById('app');
+  var id = (Q.param('id') || 'ABE-0412').toUpperCase();
+  Q.demoBar('<a href="/qrcode/">Retour à la présentation</a>');
+
+  if (Q.isBlank(id) || !Q.get(id)) { renderBlank(); return; }
+  var u = Q.get(id);
+  document.title = u.type + ' ' + u.id + ' · Carnet d’entretien ABE';
+
+  var ICO = { Installation: 'home', Entretien: 'wrench', 'Réparation': 'alert', Inspection: 'search' };
+  var total = u.freq * 30.4, elapsed = Math.min(total, Math.max(0, total - u.dueIn));
+  var C = 2 * Math.PI * 42, frac = u.dueIn < 0 ? 1 : elapsed / total;
+  var big = u.dueIn < 0 ? '+' + Math.abs(u.dueIn) : (u.dueIn < 100 ? u.dueIn : Math.round(u.dueIn / 30.4));
+  var unit = u.dueIn < 0 ? 'jours de retard' : (u.dueIn < 100 ? (u.dueIn > 1 ? 'jours' : 'jour') : 'mois');
+  var isNew = Q.param('new') === '1';
+
+  var warr = u.garanties.map(function (g) {
+    var span = g.ans * 365, left = Math.max(0, g.reste), pct = Math.round(left / span * 100);
+    return '<div class="war-row' + (left <= 0 ? ' end' : '') + '"><strong>' + esc(g.nom) + ' · ' + g.ans + ' an' + (g.ans > 1 ? 's' : '') + '</strong>' +
+      '<span>' + (left > 0 ? 'Jusqu’au ' + Q.fmtShort(g.fin) : 'Terminée le ' + Q.fmtShort(g.fin)) + '</span>' +
+      '<div class="war-bar"><i data-w="' + pct + '"></i></div></div>';
+  }).join('');
+
+  var hist = u.hist.slice().reverse().map(function (h, i) {
+    return '<li data-t="' + esc(h.type) + '"' + (i === 0 && isNew ? ' class="new"' : '') + '><span class="dot">' + ico(ICO[h.type] || 'wrench') + '</span>' +
+      '<div class="when">' + Q.fmt(h.date) + '</div><h3>' + esc(h.type) + '</h3><p>' + esc(h.note) + '</p>' +
+      (h.checks && h.checks.length ? (i > 0 ? '<div class="chk sum"><span>' + ico('check') + h.checks.length + ' points vérifiés</span></div>' : '<div class="chk">' + h.checks.map(function (c) { return '<span>' + ico('check') + esc(c) + '</span>'; }).join('') + '</div>') : '') +
+      (h.photos && h.photos.length ? '<div class="ph">' + h.photos.map(function (p) { return '<img src="' + p + '" alt="Photo de l’intervention">'; }).join('') + '</div>' : '') +
+      (h.sig ? '<img class="sig" src="' + h.sig + '" alt="Signature du client">' : '') +
+      '<div class="by">Technicien : ' + esc(h.tech) + '</div></li>';
+  }).join('');
+
+  var SYMS = ['Ne chauffe plus assez', 'Ne refroidit plus', 'Bruit inhabituel', 'Fuite d’eau', 'Code d’erreur affiché', 'Odeur', 'Glace sur l’unité extérieure', 'Entretien annuel'];
+
+  app.innerHTML =
+    '<div class="c-wrap">' +
+    '<aside class="c-side">' +
+      '<div class="c-hero"><img src="' + u.photo + '" alt="' + esc(u.type) + ' ' + esc(u.marque) + '">' +
+        '<div class="c-plate"><i></i>' + u.id + '</div>' +
+        '<div class="c-hero-txt"><small>' + esc(u.site) + ' · ' + esc(u.quartier) + '</small><h1>' + esc(u.type) + '</h1><p>' + esc(u.marque) + ' ' + esc(u.modele) + ' · installé par ABE le ' + Q.fmt(u.installed) + '</p></div></div>' +
+      '<div class="c-due"><div class="ring" data-s="' + u.status + '"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="42"/><circle class="pr" cx="50" cy="50" r="42" stroke-dasharray="' + C + '" stroke-dashoffset="' + C + '" data-o="' + (C * (1 - frac)) + '"/></svg><b>' + big + '<small>' + unit + '</small></b></div>' +
+        '<div><h2>Prochain entretien recommandé</h2><div class="date">' + Q.fmt(u.next) + '</div><span class="pill pill--' + u.status + '">' + u.statusLabel + '</span></div></div>' +
+      '<div class="c-act">' +
+        '<a class="btn" href="#probleme">' + ico('wrench') + 'Demander un service</a>' +
+        '<a class="btn btn--navy" href="tel:+14389388530">' + ico('phone') + 'Appeler ABE</a>' +
+        '<button class="btn btn--line" type="button" data-ics>' + ico('cal') + 'Rappel agenda</button>' +
+      '</div>' +
+    '</aside>' +
+    '<div class="c-main">' +
+      '<section class="c-sec"><h2>' + ico('list') + 'Historique de l’appareil</h2><p class="lead">' + u.hist.length + ' intervention' + (u.hist.length > 1 ? 's' : '') + ' d’ABE depuis l’installation, il y a ' + Q.duree(Q.daysUntil(u.installed)) + '.</p><ol class="tl">' + hist + '</ol></section>' +
+      '<section class="c-sec"><h2>' + ico('shield') + 'Garanties</h2><div class="war">' + warr + '</div><p class="lead" style="margin:14px 0 0;font-size:13.5px">Les garanties du fabricant demandent souvent un entretien régulier. Cet historique en fait la preuve.</p></section>' +
+      '<section class="c-sec"><h2>' + ico('tag') + 'Fiche de l’appareil</h2><dl class="spec">' +
+        spec('Marque', u.marque) + spec('Modèle', u.modele) +
+        '<div><dt>Numéro de série</dt><dd>' + esc(u.serie) + ' <button type="button" data-copy="' + esc(u.serie) + '" aria-label="Copier le numéro de série">' + ico('copy') + '</button></dd></div>' +
+        spec('Capacité', u.btu.toLocaleString('fr-CA') + ' BTU/h') + spec('Réfrigérant', u.refr) + spec('Installation', Q.fmtShort(u.installed)) +
+        spec('Fréquence d’entretien', 'Aux ' + u.freq + ' mois') + spec('Dernière visite', Q.fmtShort(u.lastVisit)) +
+      '</dl></section>' +
+      '<section class="c-sec" id="probleme"><h2>' + ico('alert') + 'Un problème avec l’appareil&nbsp;?</h2><p class="lead">Touchez ce que vous remarquez. ABE reçoit la demande avec la fiche et l’historique de cet appareil, vous n’avez rien à expliquer deux fois.</p>' +
+        '<form id="req" novalidate><div class="chips">' + SYMS.map(function (s, i) { return '<label><input type="checkbox" name="s" value="' + esc(s) + '"><span>' + esc(s) + '</span></label>'; }).join('') + '</div>' +
+        '<div class="fld"><label for="r-msg">Précisions (facultatif)</label><textarea id="r-msg" placeholder="Ex. : code E5 affiché depuis ce matin"></textarea></div>' +
+        '<div class="row2"><div class="fld"><label for="r-nom">Votre nom</label><input id="r-nom" autocomplete="name" required></div>' +
+        '<div class="fld"><label for="r-tel">Téléphone</label><input id="r-tel" type="tel" autocomplete="tel" required></div></div>' +
+        '<div class="prefill">' + ico('tag') + '<span>Appareil joint à la demande : <b>' + u.id + '</b> · ' + esc(u.marque) + ' ' + esc(u.modele) + '</span></div>' +
+        '<p id="r-err" class="lead" style="color:var(--red);margin:12px 0 0" hidden>Indiquez votre nom, votre téléphone et au moins un symptôme.</p>' +
+        '<button class="btn btn--block" style="margin-top:16px" type="submit">' + ico('send') + 'Envoyer à ABE</button></form></section>' +
+      '<section class="c-sec"><h2>' + ico('snow') + 'Bons gestes pour cet appareil</h2><div class="tips">' +
+        tip('filter', 'Filtres', 'Rincez les filtres de l’unité intérieure à l’eau tiède environ une fois par mois quand l’appareil fonctionne beaucoup.') +
+        tip('snow', 'En hiver', 'Gardez l’unité extérieure dégagée de la neige. Ne cassez jamais la glace sur l’appareil : appelez plutôt ABE.') +
+        tip('alert', 'Code d’erreur', 'Notez le code affiché sur l’écran ou la télécommande et ajoutez-le à votre demande de service.') +
+        tip('cal', 'Entretien', 'Un entretien aux ' + u.freq + ' mois garde l’appareil efficace et protège votre garantie.') +
+      '</div></section>' +
+      '<section class="c-sec sell"><h2>' + ico('home') + 'Vous vendez la propriété&nbsp;?</h2><p>Le carnet reste collé sur l’appareil. Le nouveau propriétaire retrouve tout l’historique d’entretien en un scan, un argument de plus dans votre dossier de vente.</p><button class="btn" type="button" data-print>' + ico('print') + 'Imprimer le carnet</button> <button class="btn btn--ghost" type="button" data-share>' + ico('share') + 'Partager</button></section>' +
+    '</div></div>';
+
+  function spec(k, v) { return '<div><dt>' + k + '</dt><dd>' + esc(v) + '</dd></div>'; }
+  function tip(i, h, p) { return '<div class="tip">' + ico(i) + '<div><h3>' + h + '</h3><p>' + p + '</p></div></div>'; }
+
+  // animations d'arrivée (anneau, barres de garantie)
+  requestAnimationFrame(function () {
+    setTimeout(function () {
+      var pr = app.querySelector('.ring .pr'); pr.style.strokeDashoffset = pr.dataset.o;
+      app.querySelectorAll('.war-bar i').forEach(function (b) { b.style.width = b.dataset.w + '%'; });
+    }, 150);
+  });
+  if (isNew) setTimeout(function () { app.querySelector('.tl li.new').scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 500);
+
+  app.addEventListener('click', function (e) {
+    var t = e.target.closest('button,a'); if (!t) return;
+    if (t.hasAttribute('data-copy')) { navigator.clipboard && navigator.clipboard.writeText(t.dataset.copy); Q.toast('Numéro de série copié'); }
+    if (t.hasAttribute('data-print')) window.print();
+    if (t.hasAttribute('data-share')) {
+      var data = { title: 'Carnet ' + u.id + ' · ABE Climatisation', url: location.href };
+      if (navigator.share) navigator.share(data).catch(function () {});
+      else { navigator.clipboard && navigator.clipboard.writeText(location.href); Q.toast('Lien du carnet copié'); }
+    }
+    if (t.hasAttribute('data-ics')) ics();
+  });
+
+  function ics() {
+    var d = u.next.replace(/-/g, ''), d2 = new Date(u.next + 'T12:00:00'); d2.setDate(d2.getDate() + 1);
+    var end = d2.toISOString().slice(0, 10).replace(/-/g, '');
+    var body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ABE Climatisation//Carnet QR//FR', 'BEGIN:VEVENT',
+      'UID:' + u.id + '-' + d + '@abeclimatisation.com', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z',
+      'DTSTART;VALUE=DATE:' + d, 'DTEND;VALUE=DATE:' + end,
+      'SUMMARY:Entretien ' + u.type + ' (' + u.id + ') · ABE Climatisation',
+      'DESCRIPTION:Prenez rendez-vous avec ABE Climatisation au 438 938-8530. Carnet : https://abeclimatisation.com/qrcode/a/?id=' + u.id,
+      'BEGIN:VALARM', 'TRIGGER:-P14D', 'ACTION:DISPLAY', 'DESCRIPTION:Entretien de votre appareil dans 2 semaines', 'END:VALARM',
+      'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([body], { type: 'text/calendar' }));
+    a.download = 'entretien-' + u.id + '.ics'; document.body.appendChild(a); a.click(); a.remove();
+    Q.toast('Rappel ajouté : ' + Q.fmt(u.next));
+  }
+
+  document.getElementById('req').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = e.target, syms = [].map.call(f.querySelectorAll('input[name=s]:checked'), function (i) { return i.value; });
+    var nom = f.querySelector('#r-nom').value.trim(), tel = f.querySelector('#r-tel').value.trim();
+    if (!syms.length || !nom || !tel) { f.querySelector('#r-err').hidden = false; return; }
+    var r = Q.addRequest({ unit: u.id, symptoms: syms, message: f.querySelector('#r-msg').value.trim(), nom: nom, tel: tel });
+    f.outerHTML = '<div class="ok-box"><div class="big">' + ico('check') + '</div><h3>Demande envoyée à ABE</h3><p>Référence ' + r.id + '. ABE vous rappelle au ' + esc(tel) + ' pour fixer le rendez-vous.</p>' +
+      '<a class="btn btn--line" style="margin-top:16px" href="/qrcode/tableau/#demandes">Voir la demande côté ABE</a></div>';
+  });
+
+  function renderBlank() {
+    var blank = Q.isBlank(id);
+    app.innerHTML = '<div class="blank">' + Q.label(blank ? id : 'ABE-0601') +
+      '<h1>' + (blank ? 'Étiquette pas encore activée' : 'Étiquette introuvable') + '</h1>' +
+      '<p>' + (blank ? 'Ce carnet sera activé par le technicien d’ABE au moment de l’installation ou de l’entretien de l’appareil.' : 'Le code ' + esc(id) + ' ne correspond à aucun appareil. Appelez ABE, nous retrouverons votre appareil.') + '</p>' +
+      '<a class="btn" href="tel:+14389388530">' + ico('phone') + '438 938-8530</a>' +
+      (blank ? '<a class="btn btn--line" href="/qrcode/tech/?scan=' + id + '">' + ico('key') + 'Je suis technicien ABE</a>' : '') + '</div>';
+  }
+})();
+</script>
+</body>
+</html>

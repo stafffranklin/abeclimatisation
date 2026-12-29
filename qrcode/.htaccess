@@ -1,0 +1,5 @@
+# Démo carnet QR : la caméra est permise ici (scan des étiquettes par le technicien).
+<IfModule mod_headers.c>
+  Header always set Permissions-Policy "camera=(self), microphone=(), geolocation=()"
+  Header always set X-Robots-Tag "noindex, nofollow"
+</IfModule>
